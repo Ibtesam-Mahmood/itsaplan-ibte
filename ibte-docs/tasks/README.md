@@ -15,6 +15,14 @@ Branch: `ibte/litask`. Each task follows the repo rules in `AGENTS.md` and the `
 | 10 Inbox + email | `notification`, `notification_delivery`, `packages/mailer` |
 | 13 Versions, webhooks, search per entity | `project_document_revision`, `webhook`, `/issues/search`, `/documents/search` |
 
+## P0: infrastructure, first
+
+| # | Task | Priority | Size | Status |
+|---|---|---|---|---|
+| 00 | [Backups: Oracle → Proxmox, and Proxmox's own backups](00-backups.md) | P0 | 🟡 1–2 days | todo |
+
+Task 00 needs access to Oracle, Proxmox and Tailscale, so it is done in an ops session, not by `/litask-dev` (which never deploys). It must be `done` before real data goes into the deployed instance. It does not block the code tasks below.
+
 ## Gaps, in build order
 
 Status is the source of truth for `/litask-dev`: `todo`, `doing`, `review` or `done`.
