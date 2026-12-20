@@ -3368,6 +3368,35 @@ export const webhookDelivery = pgTable(
   ],
 );
 
+// One change a person or an agent made through the api, written by the api's request
+// tracker (apps/api/src/modules/audit/track.ts) and deleted by the worker after
+// AUDIT_RETENTION_DAYS. A deleted account leaves its events with no actor. `diff` holds the
+// names of the fields a request sent, never their values.
+export const auditEvent = pgTable(
+  'audit_event',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    workspaceId: integer('workspace_id')
+      .notNull()
+      .references(() => workspace.id, { onDelete: 'cascade' }),
+    actorUserId: text('actor_user_id').references(() => user.id, { onDelete: 'set null' }),
+    actorIsAgent: boolean('actor_is_agent').notNull().default(false),
+    action: text('action').notNull(),
+    targetType: text('target_type'),
+    targetId: text('target_id'),
+    via: text('via').notNull(),
+    ip: text('ip'),
+    diff: jsonb('diff'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('audit_event_via_check', sql`${t.via} IN ('web', 'api', 'mcp')`),
+    index('audit_event_workspace_created_idx').on(t.workspaceId, t.createdAt),
+    // Backs the retention delete across every workspace.
+    index('audit_event_created_idx').on(t.createdAt),
+  ],
+);
+
 // Background job that imports issues from an external tracker into a project. The
 // worker claims due rows the same way as webhook_delivery, and cursor is the
 // job's own per-phase resumability checkpoint, not the source API's pagination

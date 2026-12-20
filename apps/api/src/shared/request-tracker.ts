@@ -39,6 +39,17 @@ export function setRequestTracker(next?: RequestTracker): void {
 }
 
 const pending = new WeakMap<Request, FinishTracking>();
+const projects = new WeakMap<Headers, { projectId: number; teamId?: number }>();
+
+// Notes the project an access guard resolved for the request, and its team where the guard
+// read the project row: a request that deletes the project still names its team.
+export function noteRequestProject(headers: Headers, projectId: number, teamId?: number): void {
+  projects.set(headers, { projectId, teamId });
+}
+
+export function requestProjectOf(headers: Headers): { projectId: number; teamId?: number } | null {
+  return projects.get(headers) ?? null;
+}
 
 // Elysia reads a request's body only for the routes whose handler or hooks name `body`,
 // and a hook on every route that named it would read the body of each one, which leaves

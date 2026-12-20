@@ -28,7 +28,8 @@ import { syncOidcGroupsAfterCallback } from './modules/scim/oidc-sync';
 import { createGettingStarted } from './modules/getting-started/service';
 import { joinNewAccount } from './modules/join-requests/auto-join';
 import { normalizeOpenApiResponse } from './openapi';
-import { requestTracking } from './shared/request-tracker';
+import { requestTracking, setRequestTracker } from './shared/request-tracker';
+import { trackAudit } from './modules/audit/track';
 import { requestUser } from './shared/auth-context';
 import pkg from '../../../package.json';
 
@@ -233,6 +234,10 @@ export const app = new Elysia()
               },
               { name: 'Agent Schedules', description: 'Recurring tasks for internal agents' },
               { name: 'Model Prices', description: 'The prices a workspace costs model calls at' },
+              {
+                name: 'Audit log',
+                description: 'The changes people and agents made in a workspace',
+              },
               { name: 'Dashboards', description: 'Saved analytics dashboards' },
               { name: 'Home dashboards', description: 'Dashboards over several projects' },
               { name: 'Documents', description: 'Shared project Docs pages' },
@@ -443,6 +448,9 @@ mountMcp(app);
 // tools from the same mcpTool() routes and dispatches them in process. It cannot
 // import this module without a cycle, so the reference is passed here.
 setMcpApp(app);
+
+// Every successful write goes to the workspace's audit log.
+setRequestTracker(trackAudit);
 
 // A new account joins the team the auth settings name, through the api's seat and lock checks.
 // The first one of the instance gets the guide project.

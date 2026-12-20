@@ -42,6 +42,7 @@ data:
   SERVICE_URL_API: {{ include "itsaplan.internalApiUrl" . | quote }}
   TELEMETRY_DISABLED: {{ .Values.api.env.TELEMETRY_DISABLED | quote }}
   DO_NOT_TRACK: {{ .Values.worker.env.DO_NOT_TRACK | default "1" | quote }}
+  AUDIT_RETENTION_DAYS: {{ .Values.worker.env.AUDIT_RETENTION_DAYS | default "90" | quote }}
   {{- if and .Values.pro .Values.customTools.enabled }}
   CUSTOM_TOOLS_URL: "http://{{ include "itsaplan.fullname" . }}-custom-tools:{{ .Values.customTools.port }}"
   {{- end }}

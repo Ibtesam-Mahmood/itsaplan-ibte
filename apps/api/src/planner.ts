@@ -46,6 +46,7 @@ import { settingsRoutes } from './modules/settings';
 import { godRoutes } from './modules/god';
 import { agentScheduleRoutes } from './modules/agents/schedules';
 import { modelPriceRoutes } from './modules/agents/prices';
+import { auditRoutes } from './modules/audit';
 import { runnerQueueRoutes } from './modules/agents/queue';
 import { agentRunnerRoutes } from './modules/agents/runner';
 import { agentChatRoutes } from './modules/agents/chat';
@@ -119,6 +120,7 @@ export const planner = new Elysia({ name: 'planner' })
   .use(gitAccountRoutes)
   .use(agentScheduleRoutes)
   .use(modelPriceRoutes)
+  .use(auditRoutes)
   .use(agentRunnerRoutes)
   .use(runnerQueueRoutes)
   .use(agentChatRoutes)

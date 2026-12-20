@@ -1036,6 +1036,33 @@
       "description": "Il suo proprietario ha più workspace di quanti ne consenta questa istanza. Non viene eliminato nulla: si riapre con It's a Plan Pro.",
       "badge": "Bloccato",
       "named": "{name} (bloccato)"
+    },
+    "auditLog": {
+      "title": "Registro di audit",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Ora",
+        "actor": "Chi",
+        "action": "Azione",
+        "target": "Target",
+        "via": "Da"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Chi",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

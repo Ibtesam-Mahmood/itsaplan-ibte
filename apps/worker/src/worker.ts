@@ -12,9 +12,16 @@ import {
   markFailed,
   markSkippedInactive,
   cleanupOldDeliveries,
+  cleanupOldAuditEvents,
 } from './store';
 
+const DAY_MS = 24 * 60 * 60_000;
+// decision: D-08, 90 days unless the operator sets another number.
+const auditRetentionDays = Math.max(1, Number(process.env.AUDIT_RETENTION_DAYS) || 90);
+
 let lastCleanupAt = Date.now();
+// Starts due, so a restarted worker does not hold old events another day.
+let lastAuditCleanupAt = 0;
 // Starts due, so an install is visible even if the instance is removed minutes later.
 let ticksSinceTelemetry = TELEMETRY_CHECK_EVERY_TICKS;
 
@@ -35,6 +42,11 @@ async function tick(): Promise<void> {
     lastCleanupAt = Date.now();
     const removed = await cleanupOldDeliveries(webhooks.retentionDays);
     if (removed > 0) console.log(`[worker] cleaned up ${removed} old deliveries`);
+  }
+  if (Date.now() - lastAuditCleanupAt >= DAY_MS) {
+    lastAuditCleanupAt = Date.now();
+    const removed = await cleanupOldAuditEvents(auditRetentionDays);
+    if (removed > 0) console.log(`[worker] deleted ${removed} old audit events`);
   }
   if (++ticksSinceTelemetry >= TELEMETRY_CHECK_EVERY_TICKS) {
     ticksSinceTelemetry = 0;

@@ -142,3 +142,11 @@ export async function cleanupOldDeliveries(retentionDays: number): Promise<numbe
   `);
   return (res as unknown as { count?: number }).count ?? 0;
 }
+
+// Deletes audit events older than the retention window; returns the number removed.
+export async function cleanupOldAuditEvents(retentionDays: number): Promise<number> {
+  const res = await db.execute(sql`
+    DELETE FROM audit_event WHERE created_at < now() - make_interval(days => ${retentionDays})
+  `);
+  return (res as unknown as { count?: number }).count ?? 0;
+}

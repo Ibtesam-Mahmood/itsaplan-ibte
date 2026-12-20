@@ -1036,6 +1036,33 @@
       "description": "其所有者拥有的工作区超过了此实例允许的数量。内容不会被删除，使用 It's a Plan Pro 即可重新打开。",
       "badge": "已锁定",
       "named": "{name}（已锁定）"
+    },
+    "auditLog": {
+      "title": "审计日志",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "时间",
+        "actor": "操作人",
+        "action": "操作",
+        "target": "Target",
+        "via": "来源"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "操作人",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

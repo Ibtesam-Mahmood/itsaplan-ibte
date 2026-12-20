@@ -1036,6 +1036,33 @@
       "description": "Su propietario tiene más espacios de trabajo de los que permite esta instancia. No se elimina nada y se abre de nuevo con It's a Plan Pro.",
       "badge": "Bloqueado",
       "named": "{name} (bloqueado)"
+    },
+    "auditLog": {
+      "title": "Registro de auditoría",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Fecha",
+        "actor": "Quién",
+        "action": "Acción",
+        "target": "Target",
+        "via": "Origen"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Quién",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

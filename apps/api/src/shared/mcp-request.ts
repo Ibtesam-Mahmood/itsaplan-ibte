@@ -15,6 +15,7 @@ export const AGENT_PROJECT_HEADER = 'x-agent-project';
 
 const oauthTokens = new WeakMap<Request, string>();
 const clientRequests = new WeakMap<Request, Request>();
+const toolNames = new WeakMap<Request, string>();
 const workedProjects = new WeakMap<Headers, Set<number>>();
 
 // True when the request came from an MCP tool dispatch.
@@ -61,4 +62,13 @@ export function setMcpClientRequest(request: Request, client: Request): void {
 
 export function getMcpClientRequest(request: Request): Request | undefined {
   return clientRequests.get(request);
+}
+
+// The tool a dispatched request runs, over MCP or in an internal agent's run.
+export function setMcpToolName(request: Request, tool: string): void {
+  toolNames.set(request, tool);
+}
+
+export function getMcpToolName(request: Request): string | undefined {
+  return toolNames.get(request);
 }

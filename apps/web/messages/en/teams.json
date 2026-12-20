@@ -1036,6 +1036,33 @@
       "description": "Its owner has more workspaces than this instance allows. Nothing is deleted, and it opens again with It's a Plan Pro.",
       "badge": "Locked",
       "named": "{name} (locked)"
+    },
+    "auditLog": {
+      "title": "Audit log",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Time",
+        "actor": "Who",
+        "action": "Action",
+        "target": "Target",
+        "via": "From"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Who",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

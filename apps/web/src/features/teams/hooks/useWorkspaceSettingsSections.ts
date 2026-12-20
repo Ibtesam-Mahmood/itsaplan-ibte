@@ -6,6 +6,7 @@ import {
   Info,
   LayoutTemplate,
   MessagesSquare,
+  ScrollText,
   ShieldCheck,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -16,7 +17,8 @@ import type { WorkspaceSection } from '../types/workspaceSection';
 // In menu order: the first entry is the page a workspace opens on (WorkspaceFirstSection),
 // and the AI sections are listed in the order AI Team shows them.
 // Only the workspace's owner and its admins open them (WorkspaceLayout), and both read
-// what the agents spent, keep its project templates and set the model prices it is costed at.
+// what the agents spent and what people and agents changed, keep its project templates and set
+// the model prices it is costed at.
 export function useWorkspaceSettingsSections(workspace: WorkspaceSummary): WorkspaceSection[] {
   const t = useTranslations('teams.workspace');
   const tSections = useTranslations('teams.sections');
@@ -29,6 +31,7 @@ export function useWorkspaceSettingsSections(workspace: WorkspaceSummary): Works
       icon: LayoutTemplate,
       group: 'overview',
     },
+    { id: 'audit-log', label: t('auditLog.title'), icon: ScrollText, group: 'overview' },
     { id: 'info', label: t('general'), icon: Info, group: 'workspace' },
     { id: 'managers', label: t('managers.title'), icon: ShieldCheck, group: 'workspace' },
     { id: 'model-prices', label: t('modelPrices.title'), icon: BadgeDollarSign, group: 'ai' },

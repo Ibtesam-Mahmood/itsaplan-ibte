@@ -1036,6 +1036,33 @@
       "description": "Son propriétaire a plus d'espaces de travail que cette instance ne le permet. Rien n'est supprimé, et il rouvre avec It's a Plan Pro.",
       "badge": "Verrouillé",
       "named": "{name} (verrouillé)"
+    },
+    "auditLog": {
+      "title": "Journal d'audit",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Date",
+        "actor": "Qui",
+        "action": "Action",
+        "target": "Target",
+        "via": "Origine"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Qui",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

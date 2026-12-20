@@ -1036,6 +1036,33 @@
       "description": "Його власник має більше воркспейсів, ніж дозволяє цей інстанс. Нічого не видалено: він відкриється знову з It's a Plan Pro.",
       "badge": "Заблоковано",
       "named": "{name} (заблоковано)"
+    },
+    "auditLog": {
+      "title": "Журнал аудиту",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Час",
+        "actor": "Хто",
+        "action": "Дія",
+        "target": "Target",
+        "via": "Звідки"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Хто",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

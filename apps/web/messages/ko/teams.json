@@ -1036,6 +1036,33 @@
       "description": "소유자가 이 인스턴스에서 허용하는 것보다 많은 워크스페이스를 가지고 있습니다. 삭제되는 것은 없으며, It's a Plan Pro에서 다시 열립니다.",
       "badge": "잠김",
       "named": "{name} (잠김)"
+    },
+    "auditLog": {
+      "title": "감사 로그",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "시간",
+        "actor": "사용자",
+        "action": "작업",
+        "target": "Target",
+        "via": "출처"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "사용자",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

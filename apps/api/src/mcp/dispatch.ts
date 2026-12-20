@@ -5,6 +5,7 @@ import {
   MCP_LOOPBACK_HEADER,
   setMcpClientRequest,
   setMcpOAuthToken,
+  setMcpToolName,
   workedProjectsOf,
 } from '../shared/mcp-request';
 import type { McpCredential } from './credential';
@@ -97,6 +98,7 @@ export async function dispatchTool(
   });
   if (credential.kind === 'oauth') setMcpOAuthToken(request, credential.accessToken);
   if (opts.clientRequest) setMcpClientRequest(request, opts.clientRequest);
+  setMcpToolName(request, tool.name);
   const response = await app.handle(request);
   let text = withPublicAttachmentUrls(await response.text());
   if (compact && response.ok) {

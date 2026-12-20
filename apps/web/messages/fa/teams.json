@@ -1036,6 +1036,33 @@
       "description": "مالک آن بیش از تعداد مجاز این نمونه فضای کاری دارد. چیزی حذف نمی‌شود و با It's a Plan Pro دوباره باز می‌شود.",
       "badge": "قفل",
       "named": "{name} (قفل)"
+    },
+    "auditLog": {
+      "title": "گزارش ممیزی",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "زمان",
+        "actor": "چه کسی",
+        "action": "اقدام",
+        "target": "Target",
+        "via": "از کجا"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "چه کسی",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

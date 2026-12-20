@@ -1,0 +1,107 @@
+import { beforeEach, describe, expect, it } from 'bun:test';
+import { authedApi, createProject, ownWorkspaceId } from '#tests/helpers/app';
+import { signUpTestUser } from '#tests/helpers/auth';
+import { resetDb } from '#tests/helpers/db';
+import { createAgent } from '#tests/helpers/agents';
+import { mcpRpc } from '#tests/helpers/mcp';
+
+async function setup() {
+  const owner = await signUpTestUser({ name: 'Owner' });
+  const api = authedApi(owner.cookie);
+  const project = (await createProject(api, { key: 'MKT', name: 'Marketing' })).data!;
+  const workspaceId = await ownWorkspaceId(api);
+  return { owner, api, project, workspaceId };
+}
+
+describe('audit log', () => {
+  beforeEach(resetDb);
+
+  it('records an agent write over MCP with its actor and target', async () => {
+    const { api, workspaceId } = await setup();
+    const created = await createAgent(api, 'MKT', {
+      name: 'Bot',
+      username: 'bot',
+      kind: 'external',
+    });
+    const { agent, apiKey } = created.data!;
+    const columnId = (await api.projects({ projectKey: 'MKT' }).get()).data!.columns[0].id;
+
+    const made = await mcpRpc(apiKey!, 'tools/call', {
+      name: 'create_issue',
+      arguments: { projectKey: 'MKT', columnId, title: 'Secret title' },
+    });
+    expect(made.isError).toBeFalsy();
+    const issueId = made.structuredContent.data.id;
+    await mcpRpc(apiKey!, 'tools/call', {
+      name: 'update_issue',
+      arguments: { issueId, title: 'Renamed' },
+    });
+
+    const res = await api.workspaces({ workspaceId })['audit-events'].get({
+      query: { agentOnly: 'true' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.data).toMatchObject({
+      total: 2,
+      items: [
+        {
+          actor: { id: agent.userId, name: 'Bot' },
+          actorIsAgent: true,
+          action: 'update_issue',
+          targetType: 'issues',
+          targetId: String(issueId),
+          via: 'mcp',
+          diff: { fields: ['title'] },
+        },
+        {
+          actor: { id: agent.userId },
+          action: 'create_issue',
+          targetType: 'issues',
+          targetId: String(issueId),
+          via: 'mcp',
+        },
+      ],
+    });
+    expect(JSON.stringify(res.data)).not.toContain('Secret title');
+  });
+
+  it('records web writes, a deleted project included, and filters them', async () => {
+    const { owner, api, project, workspaceId } = await setup();
+    await api.teams({ teamId: project.teamId }).patch({ name: 'Renamed', slug: 'renamed' });
+    // A refused write is not recorded.
+    await api.teams({ teamId: 999_999 }).patch({ name: 'Nope', slug: 'nope' });
+    expect((await api.projects({ projectKey: 'MKT' }).delete()).status).toBe(204);
+
+    const all = await api.workspaces({ workspaceId })['audit-events'].get({ query: {} });
+    expect(all.data?.items.map((e) => [e.action, e.targetType, e.targetId, e.via])).toEqual([
+      ['projects.delete', 'projects', 'MKT', 'web'],
+      ['teams.update', 'teams', String(project.teamId), 'web'],
+      ['projects.create', 'projects', String(project.id), 'web'],
+    ]);
+    expect(all.data?.items[0].actor).toMatchObject({ id: owner.userId, name: 'Owner' });
+
+    const agents = await api.workspaces({ workspaceId })['audit-events'].get({
+      query: { agentOnly: 'true' },
+    });
+    expect(agents.data?.total).toBe(0);
+    const target = await api.workspaces({ workspaceId })['audit-events'].get({
+      query: { target: 'teams' },
+    });
+    expect(target.data?.items.map((e) => e.action)).toEqual(['teams.update']);
+    const later = await api.workspaces({ workspaceId })['audit-events'].get({
+      query: { from: new Date(Date.now() + 60_000).toISOString() },
+    });
+    expect(later.data?.total).toBe(0);
+    const actors = await api.workspaces({ workspaceId })['audit-events'].actors.options.get();
+    expect(actors.data).toEqual([{ id: owner.userId, name: 'Owner', image: null }]);
+  });
+
+  it('is read by the workspace managers only', async () => {
+    const { workspaceId } = await setup();
+    const stranger = await signUpTestUser();
+    const res = await authedApi(stranger.cookie)
+      .workspaces({ workspaceId })
+      ['audit-events'].get({ query: {} });
+    expect(res.status).toBe(404);
+  });
+});

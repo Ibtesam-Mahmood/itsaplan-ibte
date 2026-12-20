@@ -24,6 +24,7 @@ import { runsTeam, teamMcpEnabled } from '#modules/teams/service';
 import { requireWorkspaceManager } from '#modules/workspaces/service';
 import { boundProjectIds, isMcpRequest, noteWorkedProjects } from './mcp-request';
 import { HttpError } from './lib';
+import { noteRequestProject } from './request-tracker';
 import type { PermissionResource, PermissionAction } from './permissions';
 
 // A [resource, action] pair naming one cell of the role permission matrix.
@@ -120,7 +121,8 @@ export async function assertMcpAllowed(projectId: number, headers: Headers): Pro
   if (project) assertMcpEnabled(project, true);
 }
 
-function assertBoundProject(projectId: number, headers: Headers): void {
+function assertBoundProject(projectId: number, headers: Headers, teamId?: number): void {
+  noteRequestProject(headers, projectId, teamId);
   const bound = boundProjectIds(headers);
   if (bound != null && !bound.includes(projectId)) {
     throw new HttpError(403, 'Outside the projects this run works in');
@@ -131,7 +133,7 @@ function assertBoundProject(projectId: number, headers: Headers): void {
 // What the request carries about a project a :projectKey macro resolved: the projects an
 // internal agent's run works in, and the MCP toggle.
 function assertCarried(project: ProjectRow, headers: Headers): void {
-  assertBoundProject(project.id, headers);
+  assertBoundProject(project.id, headers, project.teamId);
   assertMcpEnabled(project, isMcpRequest(headers));
 }
 

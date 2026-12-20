@@ -1036,6 +1036,33 @@
       "description": "Pemiliknya punya lebih banyak workspace daripada yang diizinkan instans ini. Tidak ada yang dihapus, dan workspace ini terbuka lagi dengan It's a Plan Pro.",
       "badge": "Terkunci",
       "named": "{name} (terkunci)"
+    },
+    "auditLog": {
+      "title": "Log audit",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Waktu",
+        "actor": "Siapa",
+        "action": "Tindakan",
+        "target": "Target",
+        "via": "Asal"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Siapa",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

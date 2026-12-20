@@ -1036,6 +1036,33 @@
       "description": "Sahibinin bu örneğin izin verdiğinden fazla çalışma alanı var. Hiçbir şey silinmez; It's a Plan Pro ile yeniden açılır.",
       "badge": "Kilitli",
       "named": "{name} (kilitli)"
+    },
+    "auditLog": {
+      "title": "Denetim günlüğü",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Zaman",
+        "actor": "Kişi",
+        "action": "Eylem",
+        "target": "Target",
+        "via": "Kaynak"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Kişi",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

@@ -3,6 +3,7 @@ import { app, authedApi } from '../../../__tests__/helpers/app';
 import { signUpTestUser } from '../../../__tests__/helpers/auth';
 import { resetDb } from '../../../__tests__/helpers/db';
 import { setRequestTracker, type TrackedAnswer, type TrackedRequest } from '../../request-tracker';
+import { trackAudit } from '#modules/audit/track';
 
 interface Seen {
   request: Omit<TrackedRequest, 'request'> & { method: string };
@@ -25,7 +26,7 @@ function trackTeams(): Seen[] {
 
 describe('request tracker', () => {
   beforeEach(resetDb);
-  afterEach(() => setRequestTracker());
+  afterEach(() => setRequestTracker(trackAudit));
 
   it('hands over the route, its params and body, then the answer and who asked', async () => {
     const owner = await signUpTestUser();

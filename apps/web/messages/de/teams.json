@@ -1036,6 +1036,33 @@
       "description": "Sein Inhaber hat mehr Workspaces, als diese Instanz erlaubt. Nichts wird gelöscht, und mit It's a Plan Pro öffnet er sich wieder.",
       "badge": "Gesperrt",
       "named": "{name} (gesperrt)"
+    },
+    "auditLog": {
+      "title": "Audit-Protokoll",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Zeit",
+        "actor": "Wer",
+        "action": "Aktion",
+        "target": "Target",
+        "via": "Von"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Wer",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

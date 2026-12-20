@@ -1036,6 +1036,33 @@
       "description": "يملك مالكها مساحات عمل أكثر مما يسمح به هذا الخادم. لم يُحذف شيء، وستُفتح مجددًا مع It's a Plan Pro.",
       "badge": "مقفلة",
       "named": "{name} (مقفلة)"
+    },
+    "auditLog": {
+      "title": "سجل التدقيق",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "الوقت",
+        "actor": "مَن",
+        "action": "الإجراء",
+        "target": "Target",
+        "via": "المصدر"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "مَن",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {

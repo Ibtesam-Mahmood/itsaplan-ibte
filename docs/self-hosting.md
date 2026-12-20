@@ -384,6 +384,32 @@ address for local development.
   objects of the RustFS bucket to the new bucket before step 3.
 - RustFS keeps running and stores no new files.
 
+## Audit log
+
+The api records every successful change to a workspace, its teams and its projects in the
+audit log. A change is a `POST`, `PUT`, `PATCH` or `DELETE` request answered with a 2xx status.
+The owner and the admins of a workspace read its log under **Settings → Audit log**.
+
+Each event holds:
+
+- the account that made the change, and whether that account is an agent
+- the action: the MCP tool name for a tool call, otherwise the target type and a verb
+- the target type and id
+- the channel: `web` for a browser session, `api` for an API key, `mcp` for an MCP tool call
+- the client address, read as in [Client IP](#client-ip)
+- the names of the fields the request sent, never their values
+
+The worker deletes events older than `AUDIT_RETENTION_DAYS` once a day. The default is 90 days.
+Deleting a workspace deletes its events. Deleting an account keeps its events with no actor.
+
+### Limitations
+
+- A change to no workspace, such as an account's own settings or a god-mode setting, is not
+  recorded.
+- Sign-in, and the claims, heartbeats and progress reports of a runner, are not recorded.
+- Behind a chain of proxies listed in `TRUSTED_PROXIES`, an event has no client address unless
+  `CLIENT_IP_HEADER` is set.
+
 ## Updating
 
 ```bash

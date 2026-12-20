@@ -253,6 +253,7 @@ god mode, under **License**.
 | `worker.image.pullPolicy`       | Image pull policy                    | `IfNotPresent`                      |
 | `worker.env.TELEMETRY_DISABLED` | Disable telemetry                    | `"1"`                               |
 | `worker.env.DO_NOT_TRACK`       | Do not track                         | `"1"`                               |
+| `worker.env.AUDIT_RETENTION_DAYS` | Days an audit event is kept      | `"90"`                              |
 | `worker.resources`              | CPU/memory requests and limits       | `{}`                                |
 | `worker.nodeSelector`           | Node selector                        | `{}`                                |
 | `worker.tolerations`            | Tolerations                          | `[]`                                |

@@ -226,6 +226,9 @@ export const qk = {
   usedModelPrices: (workspaceId: number) => ['modelPrices', workspaceId, 'used'] as const,
   modelPriceCatalog: (workspaceId: number, params: unknown) =>
     ['modelPrices', workspaceId, 'catalog', params] as const,
+  auditEvents: (workspaceId: number, params: unknown) =>
+    ['auditEvents', workspaceId, params] as const,
+  auditActors: (workspaceId: number) => ['auditEvents', workspaceId, 'actors'] as const,
   // The metrics of one project, or of several together under their ids.
   analytics: (source: AnalyticsSource, kind: string, params?: unknown) =>
     [

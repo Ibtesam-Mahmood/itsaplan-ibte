@@ -1036,6 +1036,33 @@
       "description": "У его владельца больше воркспейсов, чем позволяет этот инстанс. Ничего не удалено: он откроется снова с It's a Plan Pro.",
       "badge": "Заблокировано",
       "named": "{name} (заблокировано)"
+    },
+    "auditLog": {
+      "title": "Журнал аудита",
+      "description": "What people and agents changed in this workspace, its teams and its projects.",
+      "empty": "No changes match these filters.",
+      "agent": "Agent",
+      "deletedActor": "Deleted account",
+      "columns": {
+        "time": "Время",
+        "actor": "Кто",
+        "action": "Действие",
+        "target": "Target",
+        "via": "Откуда"
+      },
+      "via": {
+        "web": "Web app",
+        "api": "API",
+        "mcp": "MCP"
+      },
+      "filters": {
+        "actor": "Кто",
+        "anyone": "Anyone",
+        "target": "Search action or target",
+        "from": "From",
+        "to": "To",
+        "agentOnly": "Agents only"
+      }
     }
   },
   "cycles": {
