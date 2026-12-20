@@ -30,6 +30,7 @@ Decisions taken during `/litask-dev` runs. Each one is `taken, awaiting review` 
 
 - **Chosen:** `<iframe sandbox="allow-scripts">` without `allow-same-origin`, loaded with `srcdoc`, with the CSP from the task file injected as a `<meta http-equiv>` at the top of the document. Without `allow-same-origin` the frame runs in an opaque origin: it cannot read the app's cookies or storage, reach the parent DOM, or send credentialed requests to the API, and `connect-src` is `'none'`.
 - **Alternatives:** a separate `usercontent.` hostname. Stronger isolation (a real origin boundary even if the sandbox attribute were dropped) but needs one more hostname, a Cloudflare route and a serving endpoint. Switching later changes the iframe `src` and adds that endpoint; stored artifacts stay as they are.
+- **Known limit:** without `allow-top-navigation` an artifact cannot navigate the app's tab, but a script can still navigate its own frame to another page (`location = …`, a form submit), and data can leave that way. The state relay stops answering after the frame's second `load` of the same srcdoc.
 - **Status:** taken, awaiting review.
 
 ## D-06 · Doc kinds extend the `kind` column from task 03 (task 04)

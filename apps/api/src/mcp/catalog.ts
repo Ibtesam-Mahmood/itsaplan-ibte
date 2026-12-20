@@ -89,6 +89,7 @@ export const RESOURCES = [
   'cycle',
   'initiative',
   'document',
+  'artifact',
   'view',
   'dashboard',
   'chart',

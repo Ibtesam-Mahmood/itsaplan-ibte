@@ -79,6 +79,11 @@ describe('catalog tools/list', () => {
     expect(RESOURCES.filter((resource) => resources[resource] === 0)).toEqual([]);
   });
 
+  it('reports the permission of a log or time entry guarded by its own macro', () => {
+    for (const name of ['update_issue_log', 'delete_issue_log', 'update_worklog'])
+      expect(table.find((t) => t.name === name)?.permission).toEqual(['work_items', 'edit']);
+  });
+
   it('gives every route tool a Vertex-compatible, Ajv-compilable input schema', () => {
     const validator = new AjvJsonSchemaValidator();
     const violations: string[] = [];

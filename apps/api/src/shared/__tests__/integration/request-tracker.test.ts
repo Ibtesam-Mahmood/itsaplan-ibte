@@ -78,6 +78,19 @@ describe('request tracker', () => {
     expect(res.data?.name).toBe('Renamed');
   });
 
+  it('answers without waiting for the tracker', async () => {
+    const owner = await signUpTestUser();
+    const teamId = (await authedApi(owner.cookie).teams.get()).data![0].id;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    setRequestTracker(async () => () => held);
+    const res = await authedApi(owner.cookie)
+      .teams({ teamId })
+      .patch({ name: 'Renamed', slug: 'renamed' });
+    release();
+    expect(res.status).toBe(200);
+  });
+
   it('leaves the body to a route that reads the raw request', async () => {
     const owner = await signUpTestUser({ password: 'test-password-123' });
     let body: unknown = 'not handed over';

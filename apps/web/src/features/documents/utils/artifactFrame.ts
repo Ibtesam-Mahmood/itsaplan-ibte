@@ -1,6 +1,7 @@
 // An artifact is HTML and JavaScript written by people and agents, so it runs in a frame with
 // an opaque origin: no allow-same-origin, so it cannot read the app's cookies or storage, reach
-// the parent page or call the API with the viewer's session. The CSP leaves it no network.
+// the parent page or call the API with the viewer's session. The CSP blocks fetch, XHR and
+// external resources, but a script can still navigate its own frame to another page.
 export const ARTIFACT_SANDBOX = 'allow-scripts';
 export const ARTIFACT_CSP =
   "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:";

@@ -16,8 +16,13 @@ import {
 } from './store';
 
 const DAY_MS = 24 * 60 * 60_000;
-// decision: D-08, 90 days unless the operator sets another number.
-const auditRetentionDays = Math.max(1, Number(process.env.AUDIT_RETENTION_DAYS) || 90);
+// decision: D-08, 90 days unless the operator sets another number. make_interval takes whole
+// days only.
+export function auditRetentionDays(value: string | undefined): number {
+  const days = Math.floor(Number(value));
+  return Number.isSafeInteger(days) && days > 0 ? days : 90;
+}
+const retentionDays = auditRetentionDays(process.env.AUDIT_RETENTION_DAYS);
 
 let lastCleanupAt = Date.now();
 // Starts due, so a restarted worker does not hold old events another day.
@@ -45,7 +50,7 @@ async function tick(): Promise<void> {
   }
   if (Date.now() - lastAuditCleanupAt >= DAY_MS) {
     lastAuditCleanupAt = Date.now();
-    const removed = await cleanupOldAuditEvents(auditRetentionDays);
+    const removed = await cleanupOldAuditEvents(retentionDays);
     if (removed > 0) console.log(`[worker] deleted ${removed} old audit events`);
   }
   if (++ticksSinceTelemetry >= TELEMETRY_CHECK_EVERY_TICKS) {

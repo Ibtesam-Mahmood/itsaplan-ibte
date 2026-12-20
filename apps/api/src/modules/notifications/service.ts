@@ -119,7 +119,10 @@ async function actorName(id: string | null): Promise<string | null> {
   return rows[0]?.name ?? null;
 }
 
-async function projectWorkspaces(rows: NewNotificationRow[]): Promise<Map<number, number>> {
+// A row of any type, a post on an agent board included. Only an EventType row is delivered.
+type InboxRow = Omit<NewNotificationRow, 'type'> & { type: NotificationType; boardPostId?: number };
+
+async function projectWorkspaces(rows: InboxRow[]): Promise<Map<number, number>> {
   const ids = [
     ...new Set(rows.flatMap((r) => (r.workspaceId === undefined ? [r.projectId!] : []))),
   ];
@@ -132,15 +135,11 @@ async function projectWorkspaces(rows: NewNotificationRow[]): Promise<Map<number
   return new Map(found.map((row) => [row.id, row.workspaceId]));
 }
 
-// commentId names the comment the event is about, which its email and Telegram link to.
-async function insertNotifications(
-  rows: NewNotificationRow[],
-  commentId: number | null = null,
-): Promise<void> {
-  if (rows.length === 0) return;
+// Writes the rows to the inbox only. Postgres returns the rows of a multi-row VALUES insert in
+// the order of its VALUES, so the ids match the rows.
+async function insertInboxRows(rows: InboxRow[]) {
   const name = await actorName(rows[0].actorUserId);
   const workspaces = await projectWorkspaces(rows);
-  // Postgres returns the rows of a multi-row VALUES insert in the order of its VALUES.
   const inserted = await db
     .insert(notification)
     .values(
@@ -151,6 +150,16 @@ async function insertNotifications(
       })),
     )
     .returning({ id: notification.id });
+  return { name, inserted };
+}
+
+// commentId names the comment the event is about, which its email and Telegram link to.
+async function insertNotifications(
+  rows: NewNotificationRow[],
+  commentId: number | null = null,
+): Promise<void> {
+  if (rows.length === 0) return;
+  const { name, inserted } = await insertInboxRows(rows);
   // Fan out to the project's enabled delivery channels (email, Telegram, push).
   // Best-effort: a delivery failure must not break the inbox insert or the domain mutation.
   try {
@@ -547,22 +556,14 @@ export async function notifyIssueLog(
   const watchers = await watcherUserIds(projectId, log.issueId);
   watchers.delete(log.authorUserId);
   if (watchers.size === 0) return;
-  const [space] = await db
-    .select({ workspaceId: team.workspaceId })
-    .from(project)
-    .innerJoin(team, eq(team.id, project.teamId))
-    .where(eq(project.id, projectId));
-  const name = await actorName(log.authorUserId);
-  await db.insert(notification).values(
+  await insertInboxRows(
     [...watchers].map((userId) => ({
       userId,
       projectId,
-      workspaceId: space!.workspaceId,
       issueId: log.issueId,
       sourceActivityId: log.activityId,
       type: 'logged',
       actorUserId: log.authorUserId,
-      actorName: name,
     })),
   );
 }
@@ -578,21 +579,15 @@ export async function notifyBoardPost(
   types: Map<string, BoardNotificationType>,
 ): Promise<void> {
   if (types.size === 0) return;
-  const [space] = await db
-    .select({ workspaceId: team.workspaceId })
-    .from(project)
-    .innerJoin(team, eq(team.id, project.teamId))
-    .where(eq(project.id, projectId));
-  const name = await actorName(actorUserId);
-  await db.insert(notification).values(
+  await insertInboxRows(
     [...types].map(([userId, type]) => ({
       userId,
       projectId,
-      workspaceId: space!.workspaceId,
+      issueId: null,
+      sourceActivityId: null,
       boardPostId: threadId,
       type,
       actorUserId,
-      actorName: name,
     })),
   );
 }

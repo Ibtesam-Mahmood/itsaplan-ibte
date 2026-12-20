@@ -173,7 +173,7 @@ describe('artifacts', () => {
     const { owner, api } = await setup();
     const client = await connect(owner.userId);
 
-    const created = await callTool(client, 'artifact_create', {
+    const created = await callTool(client, 'create_artifact', {
       projectKey: 'MKT',
       title: 'Poll',
       content: '<p>Vote</p>',
@@ -181,7 +181,7 @@ describe('artifacts', () => {
     expect(created).toMatchObject({ kind: 'artifact', title: 'Poll' });
     const documentId = created.id as number;
 
-    const updated = await callTool(client, 'artifact_update', {
+    const updated = await callTool(client, 'update_artifact', {
       documentId,
       version: created.version,
       content: '<p>Vote now</p>',
@@ -189,7 +189,7 @@ describe('artifacts', () => {
     expect(updated).toMatchObject({ content: '<p>Vote now</p>' });
 
     await state(api, documentId).put({ key: 'votes', value: { yes: 2 } });
-    const read = (await callTool(client, 'artifact_state_get', { documentId })) as unknown;
+    const read = (await callTool(client, 'get_artifact_state', { documentId })) as unknown;
     expect(read).toMatchObject([{ key: 'votes', value: { yes: 2 } }]);
   });
 });

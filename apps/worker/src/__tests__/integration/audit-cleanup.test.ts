@@ -3,8 +3,17 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { db, auditEvent, workspace } from '@repo/db';
 import { cleanupOldAuditEvents } from '../../store';
+import { auditRetentionDays } from '../../worker';
 
 describe('audit retention', () => {
+  it('reads the window as whole days, 90 when it is not a positive number', async () => {
+    expect([undefined, '', 'x', '0', '-3', '0.5', '30', '30.5'].map(auditRetentionDays)).toEqual([
+      90, 90, 90, 90, 90, 90, 30, 30,
+    ]);
+    // The cleanup runs with what it reads.
+    expect(await cleanupOldAuditEvents(auditRetentionDays('30.5'))).toBeGreaterThanOrEqual(0);
+  });
+
   it('deletes the events older than the retention window only', async () => {
     const [ws] = await db
       .insert(workspace)

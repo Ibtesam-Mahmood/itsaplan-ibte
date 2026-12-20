@@ -394,19 +394,23 @@ Each event holds:
 
 - the account that made the change, and whether that account is an agent
 - the action: the MCP tool name for a tool call, otherwise the target type and a verb
-- the target type and id
+- the target type and id; an invite has no target id, since its id is its secret token
 - the channel: `web` for a browser session, `api` for an API key, `mcp` for an MCP tool call
 - the client address, read as in [Client IP](#client-ip)
 - the names of the fields the request sent, never their values
 
-The worker deletes events older than `AUDIT_RETENTION_DAYS` once a day. The default is 90 days.
+The worker deletes events older than `AUDIT_RETENTION_DAYS` once a day. The value is rounded down
+to whole days. The default is 90 days. The worker also uses 90 for a value that is not a number of at least 1.
 Deleting a workspace deletes its events. Deleting an account keeps its events with no actor.
 
 ### Limitations
 
 - A change to no workspace, such as an account's own settings or a god-mode setting, is not
   recorded.
-- Sign-in, and the claims, heartbeats and progress reports of a runner, are not recorded.
+- Sign-in, a page visit, and the claims, heartbeats and progress reports of a runner, are not
+  recorded.
+- The api writes an event after it answers the request. If that write fails, the api logs the
+  error and the event is missing.
 - Behind a chain of proxies listed in `TRUSTED_PROXIES`, an event has no client address unless
   `CLIENT_IP_HEADER` is set.
 

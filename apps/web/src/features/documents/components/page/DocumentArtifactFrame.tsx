@@ -16,13 +16,15 @@ export default function DocumentArtifactFrame({
   canWriteState: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  useArtifactStateRelay(frame, documentId, canWriteState);
+  const onLoad = useArtifactStateRelay(frame, documentId, canWriteState);
+  const srcdoc = artifactSrcdoc(html);
   return (
     <iframe
       ref={frame}
       title={title}
       sandbox={ARTIFACT_SANDBOX}
-      srcDoc={artifactSrcdoc(html)}
+      srcDoc={srcdoc}
+      onLoad={() => onLoad(srcdoc)}
       className="h-[70vh] w-full rounded-md border bg-white"
     />
   );

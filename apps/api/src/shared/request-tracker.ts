@@ -79,24 +79,30 @@ function answerOf(value: unknown, status: unknown): Omit<TrackedAnswer, 'user'> 
   return { status: typeof status === 'number' ? status : 200, value };
 }
 
-async function finishTracking(
+const finishing = new Set<Promise<void>>();
+
+// Resolves once every answer handed over so far is done with. Tests wait on it.
+export async function trackingSettled(): Promise<void> {
+  await Promise.all(finishing);
+}
+
+// Not awaited: the response does not wait for the tracker's own queries and writes.
+function finishTracking(
   request: Request,
   user: SessionUser | null | undefined,
   answer: Omit<TrackedAnswer, 'user'>,
-): Promise<void> {
+): void {
   const finish = pending.get(request);
   if (!finish) return;
   pending.delete(request);
-  try {
-    await finish({ ...answer, user: user ?? null });
-  } catch (error) {
-    console.error('[request-tracker] with the answer:', error);
-  }
+  const done = finish({ ...answer, user: user ?? null })
+    .catch((error: unknown) => console.error('[request-tracker] with the answer:', error))
+    .finally(() => finishing.delete(done));
+  finishing.add(done);
 }
 
-// The answer is handed over before it is sent, so the request ends after the tracker is
-// done with it. An error is handed over before the planner's onError turns it into the
-// response, since this is registered first, and is left to it.
+// The answer is handed over before it is sent. An error is handed over before the planner's
+// onError turns it into the response, since this is registered first, and is left to it.
 export const requestTracking = new Elysia({ name: 'request-tracking' })
   .onBeforeHandle({ as: 'global' }, async (ctx) => {
     if (!tracker) return;

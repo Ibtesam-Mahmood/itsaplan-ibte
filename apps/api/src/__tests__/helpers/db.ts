@@ -10,6 +10,7 @@ import { setPersonalWorkspaces } from '@repo/auth';
 import { sql } from 'drizzle-orm';
 import { forgetApiKeySettings } from '#modules/settings/service';
 import { forgetWorkspaceLocks } from '#shared/workspace-locks';
+import { trackingSettled } from '#shared/request-tracker';
 
 // Empties every table in the test database so each test starts clean. Two
 // guards keep this from ever running against a real database: NODE_ENV must be
@@ -23,6 +24,8 @@ export async function resetDb(): Promise<void> {
       `resetDb refused: expected NODE_ENV=test and a DATABASE_URL whose database name contains "test", got NODE_ENV=${process.env.NODE_ENV} db=${dbName}. Use .env.test.`,
     );
   }
+  // An audit row of the last test is written after its response; it must not land in this one.
+  await trackingSettled();
 
   // All application and better-auth tables live in the public schema. The
   // drizzle migrations bookkeeping table is excluded so migrations are not

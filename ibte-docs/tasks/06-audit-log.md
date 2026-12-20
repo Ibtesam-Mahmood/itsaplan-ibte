@@ -18,6 +18,6 @@
 ## As built
 - `action` is the MCP tool name for a tool call (`update_issue`), otherwise `<route segment>.<verb>` read from the route (`issues.update`, `issues.archive`, `teams.create`). Target types are the plural route segments.
 - Writes come from the api's request tracker (`apps/api/src/modules/audit/track.ts`), set once in `app.ts`. The workspace is read from the route's `:workspaceId`/`:teamId`, else the project a guard resolved, else the answer's `workspaceId`, else the agent's team. A write with none is not recorded.
-- Not recorded: sign-in, `POST /mcp` itself (its tool calls are), and a runner's claim, heartbeat, events and trace posts.
+- Not recorded: sign-in, `POST /mcp` itself (its tool calls are), a page visit, and a runner's claim, heartbeat, events and trace posts. An invite's token is never stored as the target id. The event is written after the response, not awaited by it.
 - `via`: `mcp` for a call through `POST /mcp`, `api` for an API key (internal agent runs included), `web` otherwise. `diff` is `{ fields: [...] }`, the names of the body fields only.
 - The page is **Settings → Audit log** of a workspace (owner and admins); it replaces the Pro preview entry. Non-English locales reuse the translated preview strings and keep the rest in English.

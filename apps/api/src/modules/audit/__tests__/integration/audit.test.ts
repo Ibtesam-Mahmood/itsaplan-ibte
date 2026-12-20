@@ -4,6 +4,7 @@ import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { createAgent } from '#tests/helpers/agents';
 import { mcpRpc } from '#tests/helpers/mcp';
+import { trackingSettled } from '#shared/request-tracker';
 
 async function setup() {
   const owner = await signUpTestUser({ name: 'Owner' });
@@ -37,6 +38,8 @@ describe('audit log', () => {
       arguments: { issueId, title: 'Renamed' },
     });
 
+    // An audit row is written after the response is sent.
+    await trackingSettled();
     const res = await api.workspaces({ workspaceId })['audit-events'].get({
       query: { agentOnly: 'true' },
     });
@@ -72,6 +75,7 @@ describe('audit log', () => {
     await api.teams({ teamId: 999_999 }).patch({ name: 'Nope', slug: 'nope' });
     expect((await api.projects({ projectKey: 'MKT' }).delete()).status).toBe(204);
 
+    await trackingSettled();
     const all = await api.workspaces({ workspaceId })['audit-events'].get({ query: {} });
     expect(all.data?.items.map((e) => [e.action, e.targetType, e.targetId, e.via])).toEqual([
       ['projects.delete', 'projects', 'MKT', 'web'],
@@ -99,10 +103,12 @@ describe('audit log', () => {
   // These routes resolve their object by id outside any project and answer without a
   // workspaceId, so only the workspace their guard notes names it.
   describe('writes resolved by id', () => {
-    const actions = async (api: ReturnType<typeof authedApi>, workspaceId: number) =>
-      (await api.workspaces({ workspaceId })['audit-events'].get({ query: {} })).data?.items.map(
-        (e) => [e.action, e.targetId, e.actor?.id],
-      );
+    const actions = async (api: ReturnType<typeof authedApi>, workspaceId: number) => {
+      await trackingSettled();
+      return (
+        await api.workspaces({ workspaceId })['audit-events'].get({ query: {} })
+      ).data?.items.map((e) => [e.action, e.targetId, e.actor?.id]);
+    };
 
     it('records the permanent delete of an initiative', async () => {
       const { owner, api, workspaceId } = await setup();
@@ -132,7 +138,18 @@ describe('audit log', () => {
       ]);
     });
 
-    it('records the accept of an invite', async () => {
+    it('leaves a page visit out', async () => {
+      const { api, project, workspaceId } = await setup();
+      const page = await api.teams({ teamId: project.teamId }).documents.post({ title: 'Plan' });
+      const documentId = page.data!.id;
+      expect((await api.documents({ documentId }).visit.post()).status).toBe(200);
+      expect((await actions(api, workspaceId))?.map(([action]) => action)).toEqual([
+        'documents.create',
+        'projects.create',
+      ]);
+    });
+
+    it('records the accept of an invite without its secret token', async () => {
       const { api, project, workspaceId } = await setup();
       const invitee = await signUpTestUser({ name: 'Invitee' });
       const invite = await api
@@ -142,7 +159,7 @@ describe('audit log', () => {
       expect((await authedApi(invitee.cookie).invites({ token }).accept.post()).status).toBe(200);
       expect((await actions(api, workspaceId))?.[0]).toEqual([
         'invites.accept',
-        token,
+        null,
         invitee.userId,
       ]);
     });

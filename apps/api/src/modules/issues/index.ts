@@ -10,6 +10,7 @@ import {
   entityGuard,
   assertMcpAllowed,
   assertReachable,
+  permissionDetail,
   requiresPermission,
 } from '#shared/guards';
 import { authContext } from '#shared/auth-context';
@@ -351,6 +352,7 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
     // rule depends on the row, not on the route.
     worklog(_enabled: boolean) {
       return {
+        ...permissionDetail(['work_items', 'edit']),
         async resolve({ params, user, request }) {
           const entry = await getWorklogRef(Number((params as { worklogId: string }).worklogId));
           if (!entry) throw new HttpError(404, 'Time entry not found');
@@ -366,6 +368,7 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
     // it, with the work_items edit this asserts. No owner override, unlike a time entry.
     issueLog(_enabled: boolean) {
       return {
+        ...permissionDetail(['work_items', 'edit']),
         async resolve({ params, user, request }) {
           const entry = await getIssueLogRef(Number((params as { logId: string }).logId));
           if (!entry) throw new HttpError(404, 'Log not found');

@@ -17,9 +17,9 @@ const VERBS: Record<string, string> = {
 };
 
 // Writes no one reads in the log: POST /mcp itself (its tool calls are recorded one by one),
-// sign-in, and a runner's claims, heartbeats and progress reports.
+// sign-in, a page visit, and a runner's claims, heartbeats and progress reports.
 const UNTRACKED =
-  /^\/(mcp|api\/auth\/\*|agent-(runs|chats)\/(claim|:\w+\/(heartbeat|events|trace)))$/;
+  /^\/(mcp|api\/auth\/\*|documents\/:documentId\/visit|agent-(runs|chats)\/(claim|:\w+\/(heartbeat|events|trace)))$/;
 
 const clientIpHeader = process.env.CLIENT_IP_HEADER;
 
@@ -64,6 +64,7 @@ export async function trackAudit({ request, route, params, body }: TrackedReques
 // What a write changed, read from its route: the row it created when it answers 201 on a
 // collection (`POST /projects/:projectKey/issues`), otherwise the object its last path
 // parameter names. A segment after that parameter is the action (`/issues/:issueId/archive`).
+// An invite's `:token` is its secret, so it is never stored as the target.
 export function targetOf(
   method: string,
   route: string,
@@ -84,7 +85,7 @@ export function targetOf(
   const rest = parts.slice(at + 1);
   return {
     type,
-    id: String(params[name]),
+    id: name === 'token' ? null : String(params[name]),
     action: `${type}.${rest.length > 0 ? rest.join('.') : VERBS[method]}`,
   };
 }

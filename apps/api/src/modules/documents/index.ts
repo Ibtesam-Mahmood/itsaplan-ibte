@@ -1239,7 +1239,7 @@ export const documentRoutes = new Elysia({
         description:
           'Create an artifact: a Docs page that is an interactive HTML page with saved state. ' +
           'It has the access, history and comments of other pages.',
-        ...mcpTool('artifact_create'),
+        ...mcpTool('create_artifact'),
       },
     },
   )
@@ -1266,7 +1266,7 @@ export const documentRoutes = new Elysia({
         description:
           "Replace an artifact's HTML or rename it. Send the last version you read. A stale " +
           'version or a locked artifact returns 409. Its saved state stays.',
-        ...mcpTool('artifact_update'),
+        ...mcpTool('update_artifact'),
       },
     },
   )
@@ -1279,7 +1279,7 @@ export const documentRoutes = new Elysia({
       description:
         'Every key the artifact saved with artifactState.set, with its JSON value, who wrote ' +
         'it and when.',
-      ...mcpTool('artifact_state_get'),
+      ...mcpTool('get_artifact_state'),
     },
   })
   .put(
