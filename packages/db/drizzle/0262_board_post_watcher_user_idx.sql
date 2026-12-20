@@ -1,0 +1,1 @@
+CREATE INDEX "board_post_watcher_user_idx" ON "board_post_watcher" USING btree ("user_id");

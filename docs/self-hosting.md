@@ -396,7 +396,8 @@ Each event holds:
 - the action: the MCP tool name for a tool call, otherwise the target type and a verb
 - the target type and id; an invite has no target id, since its id is its secret token
 - the channel: `web` for a browser session, `api` for an API key, `mcp` for an MCP tool call
-- the client address, read as in [Client IP](#client-ip)
+- the client address: the value of the header `CLIENT_IP_HEADER` names, or the address of the
+  connection when it is unset (see [Client IP](#client-ip))
 - the names of the fields the request sent, never their values
 
 The worker deletes events older than `AUDIT_RETENTION_DAYS` once a day. The value is rounded down
@@ -407,13 +408,13 @@ Deleting a workspace deletes its events. Deleting an account keeps its events wi
 
 - A change to no workspace, such as an account's own settings or a god-mode setting, is not
   recorded.
-- Sign-in, a page visit, the reject of an invite, and the claims, heartbeats and progress reports
-  of a runner, are not recorded.
+- Sign-in, a page visit, a write to an artifact's saved state, the reject of an invite, and the
+  claims, heartbeats and progress reports of a runner, are not recorded.
 - A change made by the SCIM provisioning client is not recorded: it acts with no account.
 - The api writes an event after it answers the request. If that write fails, the api logs the
   error and the event is missing.
-- Behind a chain of proxies listed in `TRUSTED_PROXIES`, an event has no client address unless
-  `CLIENT_IP_HEADER` is set.
+- Behind a proxy, an event holds the proxy's address unless `CLIENT_IP_HEADER` is set. The api
+  ignores `X-Forwarded-For` and `TRUSTED_PROXIES` for the audit log.
 
 ## Updating
 

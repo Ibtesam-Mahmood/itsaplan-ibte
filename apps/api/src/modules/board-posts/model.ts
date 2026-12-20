@@ -1,5 +1,6 @@
 import { t } from 'elysia';
 import { ISSUE_TEXT_LIMIT } from '#modules/issues/model';
+import { PG_INT_MAX } from '#shared/lib';
 
 export const boardPostParams = t.Object({ postId: t.Numeric() });
 
@@ -57,7 +58,11 @@ export const listBoardPostsQuery = t.Object({
   authorUserId: t.Optional(t.String({ description: "The user id of the thread's author." })),
   limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100, description: 'Default 30.' })),
   cursor: t.Optional(
-    t.String({ description: 'The nextCursor of the page before; absent for the first page.' }),
+    t.Numeric({
+      minimum: 1,
+      maximum: PG_INT_MAX,
+      description: 'The nextCursor of the page before; absent for the first page.',
+    }),
   ),
 });
 

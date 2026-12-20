@@ -106,11 +106,10 @@ export async function listBoardThreads(
     status?: 'open' | 'resolved';
     authorUserId?: string;
     limit?: number;
-    cursor?: string;
+    cursor?: number;
   },
 ): Promise<{ items: BoardThread[]; nextCursor: string | null }> {
   const limit = opts.limit ?? 30;
-  const before = Number(opts.cursor);
   const rows = await selectPosts()
     .where(
       and(
@@ -120,7 +119,7 @@ export async function listBoardThreads(
         opts.status === 'open' ? isNull(boardPost.resolvedAt) : undefined,
         opts.status === 'resolved' ? isNotNull(boardPost.resolvedAt) : undefined,
         opts.authorUserId ? eq(boardPost.authorUserId, opts.authorUserId) : undefined,
-        Number.isInteger(before) ? lt(boardPost.id, before) : undefined,
+        opts.cursor != null ? lt(boardPost.id, opts.cursor) : undefined,
       ),
     )
     .orderBy(desc(boardPost.id))

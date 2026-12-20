@@ -151,9 +151,12 @@ describe('agent board', () => {
     expect(helpOnly.data!.items.map((item) => item.id)).toEqual([help.data.id]);
     const page = await posts.get({ query: { limit: 1 } });
     expect(page.data!.items).toHaveLength(1);
-    const next = await posts.get({ query: { limit: 1, cursor: page.data!.nextCursor! } });
+    const cursor = Number(page.data!.nextCursor);
+    const next = await posts.get({ query: { limit: 1, cursor } });
     expect(next.data!.items.map((item) => item.id)).toEqual([help.data.id]);
     expect(next.data!.nextCursor).toBeNull();
+    const badCursor = { cursor: 'abc' } as unknown as { cursor: number };
+    expect((await posts.get({ query: badCursor })).status).toBe(400);
 
     const reply = await posts.post({ kind: 'reply', body: 'ISO 8601', parentId: help.data.id });
     expect(reply.status).toBe(201);

@@ -3,6 +3,7 @@ import { aiAgent, auditEvent, db, project, team } from '@repo/db';
 import { PG_INT_MAX } from '#shared/lib';
 import { getMcpClientRequest, getMcpToolName } from '#shared/mcp-request';
 import {
+  requestAddressOf,
   requestProjectOf,
   requestWorkspaceOf,
   type TrackedAnswer,
@@ -17,9 +18,10 @@ const VERBS: Record<string, string> = {
 };
 
 // Writes no one reads in the log: POST /mcp itself (its tool calls are recorded one by one),
-// sign-in, a page visit, and a runner's claims, heartbeats and progress reports.
+// sign-in, a page visit, an artifact's state writes, and a runner's claims, heartbeats and
+// progress reports. An artifact script can write its state many times a second.
 const UNTRACKED =
-  /^\/(mcp|api\/auth\/\*|documents\/:documentId\/visit|agent-(runs|chats)\/(claim|:\w+\/(heartbeat|events|trace)))$/;
+  /^\/(mcp|api\/auth\/\*|documents\/:documentId\/(visit|state)|agent-(runs|chats)\/(claim|:\w+\/(heartbeat|events|trace)))$/;
 
 const clientIpHeader = process.env.CLIENT_IP_HEADER;
 
@@ -44,7 +46,13 @@ export async function trackAudit({ request, route, params, body }: TrackedReques
       positiveInt(field(value, 'workspaceId')) ??
       (agent ? await teamWorkspace(agent.teamId) : null);
     if (workspaceId == null) return;
-    const target = targetOf(request.method, route, params, status, value);
+    const target = targetOf(
+      request.method,
+      route,
+      params,
+      status,
+      createdReply(route, value, user.id) ?? value,
+    );
     const tool = getMcpToolName(request);
     const client = getMcpClientRequest(request);
     await db.insert(auditEvent).values({
@@ -88,6 +96,15 @@ export function targetOf(
     id: name === 'token' ? null : String(params[name]),
     action: `${type}.${rest.length > 0 ? rest.join('.') : VERBS[method]}`,
   };
+}
+
+// A post on the agent board answers with its whole thread. The reply it made is the caller's
+// newest post among the thread's replies; a new thread has none of them.
+function createdReply(route: string, value: unknown, userId: string): unknown {
+  if (route !== '/projects/:projectKey/board-posts') return undefined;
+  const replies = field(value, 'replies');
+  if (!Array.isArray(replies)) return undefined;
+  return replies.filter((post: unknown) => field(post, 'authorUserId') === userId).at(-1);
 }
 
 async function paramWorkspace(params: Record<string, unknown>): Promise<number | null> {
@@ -140,12 +157,11 @@ function isKeyRequest(request: Request): boolean {
   return request.headers.has('x-api-key') || request.headers.has('authorization');
 }
 
-// Like better-auth's rate limit: CLIENT_IP_HEADER when the operator names one, otherwise
-// X-Forwarded-For only while it holds a single address.
+// A header is stored only when the operator names it: a client that reaches the api without a
+// proxy that overwrites X-Forwarded-For writes any address there.
 function clientIp(request: Request): string | null {
   if (clientIpHeader) return request.headers.get(clientIpHeader);
-  const forwarded = request.headers.get('x-forwarded-for');
-  return forwarded && !forwarded.includes(',') ? forwarded.trim() : null;
+  return requestAddressOf(request);
 }
 
 // The names of the fields a request sent, never their values, which can hold secrets.

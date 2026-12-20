@@ -100,6 +100,30 @@ describe('audit log', () => {
     expect(actors.data).toEqual([{ id: owner.userId, name: 'Owner', image: null }]);
   });
 
+  it('records the reply a board post made, not its thread', async () => {
+    const { api, workspaceId } = await setup();
+    const posts = api.projects({ projectKey: 'MKT' })['board-posts'];
+    const thread = (await posts.post({ kind: 'help', body: 'Which format?' })).data!;
+    const reply = (await posts.post({ kind: 'reply', body: 'ISO', parentId: thread.id })).data!;
+    await trackingSettled();
+    const events = await api.workspaces({ workspaceId })['audit-events'].get({ query: {} });
+    expect(events.data?.items.slice(0, 2).map((e) => [e.action, e.targetId])).toEqual([
+      ['board-posts.create', String(reply.replies[0].id)],
+      ['board-posts.create', String(thread.id)],
+    ]);
+  });
+
+  it('stores no address a client wrote in X-Forwarded-For', async () => {
+    const { api, project, workspaceId } = await setup();
+    const headers = { 'x-forwarded-for': '203.0.113.7' };
+    await api
+      .teams({ teamId: project.teamId })
+      .patch({ name: 'Renamed', slug: 'renamed' }, { headers });
+    await trackingSettled();
+    const events = await api.workspaces({ workspaceId })['audit-events'].get({ query: {} });
+    expect(events.data?.items[0]).toMatchObject({ action: 'teams.update', ip: null });
+  });
+
   // These routes resolve their object by id outside any project and answer without a
   // workspaceId, so only the workspace their guard notes names it.
   describe('writes resolved by id', () => {
@@ -145,6 +169,21 @@ describe('audit log', () => {
       expect((await api.documents({ documentId }).visit.post()).status).toBe(200);
       expect((await actions(api, workspaceId))?.map(([action]) => action)).toEqual([
         'documents.create',
+        'projects.create',
+      ]);
+    });
+
+    it("leaves an artifact's state writes out", async () => {
+      const { api, workspaceId } = await setup();
+      const made = await api
+        .projects({ projectKey: 'MKT' })
+        .artifacts.post({ title: 'Counter', content: '<p>0</p>' });
+      const documentId = made.data!.id;
+      expect((await api.documents({ documentId }).state.put({ key: 'n', value: 1 })).status).toBe(
+        204,
+      );
+      expect((await actions(api, workspaceId))?.map(([action]) => action)).toEqual([
+        'artifacts.create',
         'projects.create',
       ]);
     });

@@ -2,8 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import { app, authedApi } from '../../../__tests__/helpers/app';
 import { signUpTestUser } from '../../../__tests__/helpers/auth';
 import { resetDb } from '../../../__tests__/helpers/db';
-import { setRequestTracker, type TrackedAnswer, type TrackedRequest } from '../../request-tracker';
-import { trackAudit } from '#modules/audit/track';
+import { addRequestTracker, type TrackedAnswer, type TrackedRequest } from '../../request-tracker';
+
+let remove: () => void = () => {};
 
 interface Seen {
   request: Omit<TrackedRequest, 'request'> & { method: string };
@@ -13,7 +14,7 @@ interface Seen {
 // Follows every request to a team route and records what the tracker was handed.
 function trackTeams(): Seen[] {
   const seen: Seen[] = [];
-  setRequestTracker(async ({ request, route, params, body }) => {
+  remove = addRequestTracker(async ({ request, route, params, body }) => {
     if (!route.startsWith('/teams')) return undefined;
     const entry: Seen = { request: { method: request.method, route, params, body } };
     seen.push(entry);
@@ -26,7 +27,19 @@ function trackTeams(): Seen[] {
 
 describe('request tracker', () => {
   beforeEach(resetDb);
-  afterEach(() => setRequestTracker(trackAudit));
+  afterEach(() => remove());
+
+  it('runs every tracker added', async () => {
+    const owner = await signUpTestUser();
+    const teamId = (await authedApi(owner.cookie).teams.get()).data![0].id;
+    const first = trackTeams();
+    const removeFirst = remove;
+    const second = trackTeams();
+    await authedApi(owner.cookie).teams({ teamId }).patch({ name: 'Renamed', slug: 'renamed' });
+    removeFirst();
+    expect(first).toMatchObject([{ answer: { status: 200 } }]);
+    expect(second).toMatchObject([{ answer: { status: 200 } }]);
+  });
 
   it('hands over the route, its params and body, then the answer and who asked', async () => {
     const owner = await signUpTestUser();
@@ -68,7 +81,7 @@ describe('request tracker', () => {
   it('does not fail the request when the tracker throws', async () => {
     const owner = await signUpTestUser();
     const teamId = (await authedApi(owner.cookie).teams.get()).data![0].id;
-    setRequestTracker(async () => async () => {
+    remove = addRequestTracker(async () => async () => {
       throw new Error('tracker failed');
     });
     const res = await authedApi(owner.cookie)
@@ -83,7 +96,7 @@ describe('request tracker', () => {
     const teamId = (await authedApi(owner.cookie).teams.get()).data![0].id;
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
-    setRequestTracker(async () => () => held);
+    remove = addRequestTracker(async () => () => held);
     const res = await authedApi(owner.cookie)
       .teams({ teamId })
       .patch({ name: 'Renamed', slug: 'renamed' });
@@ -94,7 +107,7 @@ describe('request tracker', () => {
   it('leaves the body to a route that reads the raw request', async () => {
     const owner = await signUpTestUser({ password: 'test-password-123' });
     let body: unknown = 'not handed over';
-    setRequestTracker(async (request) => {
+    remove = addRequestTracker(async (request) => {
       if (request.route === '/api/auth/*') body = request.body;
       return undefined;
     });

@@ -21,6 +21,7 @@ Three entries from test checks are left on the shared stash, because `git stash 
 
 - The decisions in `ibte-docs/DECISIONS.md`, all `taken, awaiting review`.
 - D-05: decide whether artifacts later move to a separate `usercontent.` hostname.
+- D-05: decide on click-to-run for agent-written artifacts: frame navigation and possibly WebRTC can send data out.
 
 ## Deploy (after the run)
 

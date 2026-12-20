@@ -28,7 +28,7 @@ import { syncOidcGroupsAfterCallback } from './modules/scim/oidc-sync';
 import { createGettingStarted } from './modules/getting-started/service';
 import { joinNewAccount } from './modules/join-requests/auto-join';
 import { normalizeOpenApiResponse } from './openapi';
-import { requestTracking, setRequestTracker } from './shared/request-tracker';
+import { addRequestTracker, requestTracking } from './shared/request-tracker';
 import { trackAudit } from './modules/audit/track';
 import { requestUser } from './shared/auth-context';
 import pkg from '../../../package.json';
@@ -459,7 +459,7 @@ mountMcp(app);
 setMcpApp(app);
 
 // Every successful write goes to the workspace's audit log.
-setRequestTracker(trackAudit);
+addRequestTracker(trackAudit);
 
 // A new account joins the team the auth settings name, through the api's seat and lock checks.
 // The first one of the instance gets the guide project.

@@ -690,9 +690,12 @@ const BLOCK_ELEMENT =
 // keeps each block's element around its text, so the page written back keeps the block. With
 // `json`, the editor JSON gets each block's content in its place, for the reader of a shared link,
 // who has nothing to draw a block with; a block without valid content is left out there.
+// An artifact is left as written: its script reads its own HTML, and the text of a block is read
+// with the viewer's rights.
 export async function expandDocumentBlocks<
-  T extends { content: string; contentJson: Record<string, unknown> | null },
+  T extends { kind: string; content: string; contentJson: Record<string, unknown> | null },
 >(page: T, reader: DocumentBlockReader, json = false): Promise<T> {
+  if (page.kind === 'artifact') return page;
   const blocks = new Map<string, { kind: string; ref: string }>();
   for (const [, kind, ref] of page.content.matchAll(BLOCK_ELEMENT))
     blocks.set(documentBlockKey(kind!, ref!), { kind: kind!, ref: ref! });

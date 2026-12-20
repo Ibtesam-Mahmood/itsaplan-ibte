@@ -4,18 +4,19 @@ import { app } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { getMcpClientRequest } from '#shared/mcp-request';
-import { setRequestTracker } from '#shared/request-tracker';
-import { trackAudit } from '#modules/audit/track';
+import { addRequestTracker } from '#shared/request-tracker';
+
+let remove: () => void = () => {};
 
 describe('a tool call over MCP', () => {
   beforeEach(resetDb);
-  afterEach(() => setRequestTracker(trackAudit));
+  afterEach(() => remove());
 
   it('links the request it dispatches to the one that reached /mcp', async () => {
     const owner = await signUpTestUser({ name: 'Owner' });
     const { key } = await auth.api.createApiKey({ body: { userId: owner.userId, name: 'mcp' } });
     const seen: { route: string; device: string | null | undefined }[] = [];
-    setRequestTracker(({ request, route }) => {
+    remove = addRequestTracker(({ request, route }) => {
       seen.push({ route, device: getMcpClientRequest(request)?.headers.get('user-agent') });
       return undefined;
     });

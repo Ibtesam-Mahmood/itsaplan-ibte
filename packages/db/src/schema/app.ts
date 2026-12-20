@@ -2744,7 +2744,10 @@ export const boardPostWatcher = pgTable(
     subscribed: boolean('subscribed').notNull().default(true),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.postId, t.userId] })],
+  (t) => [
+    primaryKey({ columns: [t.postId, t.userId] }),
+    index('board_post_watcher_user_idx').on(t.userId),
+  ],
 );
 
 // One side of a change: the text the feed shows, and the id of the row behind it

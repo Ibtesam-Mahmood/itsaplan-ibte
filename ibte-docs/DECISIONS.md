@@ -30,7 +30,8 @@ Decisions taken during `/litask-dev` runs. Each one is `taken, awaiting review` 
 
 - **Chosen:** `<iframe sandbox="allow-scripts">` without `allow-same-origin`, loaded with `srcdoc`, with the CSP from the task file injected as a `<meta http-equiv>` at the top of the document. Without `allow-same-origin` the frame runs in an opaque origin: it cannot read the app's cookies or storage, reach the parent DOM, or send credentialed requests to the API, and `connect-src` is `'none'`.
 - **Alternatives:** a separate `usercontent.` hostname. Stronger isolation (a real origin boundary even if the sandbox attribute were dropped) but needs one more hostname, a Cloudflare route and a serving endpoint. Switching later changes the iframe `src` and adds that endpoint; stored artifacts stay as they are.
-- **Known limit:** without `allow-top-navigation` an artifact cannot navigate the app's tab, but a script can still navigate its own frame to another page (`location = …`, a form submit), and data can leave that way. The state relay stops answering after the frame's second `load` of the same srcdoc.
+- **Known limit:** without `allow-top-navigation` an artifact cannot navigate the app's tab, but navigation of its own frame is not contained: a script can navigate the frame to another page (`location = …`), and data can leave that way. A navigated page keeps the artifact's state access. The relay stops answering after the frame's second `load` of the same srcdoc, a partial measure only: the navigated page runs its scripts before its `load` event and can hold that event off. The relay answers at most 10 `artifactState` calls a second per frame.
+- **Not verified:** WebRTC may let a script send data out without navigating. The real fix is click-to-run for agent-written artifacts.
 - **Status:** taken, awaiting review.
 
 ## D-06 · Doc kinds extend the `kind` column from task 03 (task 04)

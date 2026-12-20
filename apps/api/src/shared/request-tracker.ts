@@ -32,13 +32,23 @@ type FinishTracking = (answer: TrackedAnswer) => Promise<void>;
 // change while it is still there.
 type RequestTracker = (request: TrackedRequest) => Promise<FinishTracking | undefined> | undefined;
 
-let tracker: RequestTracker | undefined;
+const trackers = new Set<RequestTracker>();
 
-export function setRequestTracker(next?: RequestTracker): void {
-  tracker = next;
+// Every tracker added runs for every request. The call it returns removes the tracker.
+export function addRequestTracker(next: RequestTracker): () => void {
+  trackers.add(next);
+  return () => trackers.delete(next);
 }
 
-const pending = new WeakMap<Request, FinishTracking>();
+const pending = new WeakMap<Request, FinishTracking[]>();
+const addresses = new WeakMap<Request, string>();
+
+// The address of the connection the request came in on. Behind a proxy it is the proxy's.
+// A request the app handles in process, such as a tool call over MCP, has none.
+export function requestAddressOf(request: Request): string | null {
+  return addresses.get(request) ?? null;
+}
+
 const projects = new WeakMap<Headers, { projectId: number; teamId?: number }>();
 
 // Notes the project an access guard resolved for the request, and its team where the guard
@@ -92,28 +102,36 @@ function finishTracking(
   user: SessionUser | null | undefined,
   answer: Omit<TrackedAnswer, 'user'>,
 ): void {
-  const finish = pending.get(request);
-  if (!finish) return;
+  const finishes = pending.get(request);
+  if (!finishes) return;
   pending.delete(request);
-  const done = finish({ ...answer, user: user ?? null })
-    .catch((error: unknown) => console.error('[request-tracker] with the answer:', error))
-    .finally(() => finishing.delete(done));
-  finishing.add(done);
+  for (const finish of finishes) {
+    const done = finish({ ...answer, user: user ?? null })
+      .catch((error: unknown) => console.error('[request-tracker] with the answer:', error))
+      .finally(() => finishing.delete(done));
+    finishing.add(done);
+  }
 }
 
 // The answer is handed over before it is sent. An error is handed over before the planner's
 // onError turns it into the response, since this is registered first, and is left to it.
 export const requestTracking = new Elysia({ name: 'request-tracking' })
   .onBeforeHandle({ as: 'global' }, async (ctx) => {
-    if (!tracker) return;
-    try {
-      const { request, route } = ctx;
-      const body = (ctx as Record<string, unknown>)[BODY];
-      const finish = await tracker({ request, route, params: ctx.params ?? {}, body });
-      if (finish) pending.set(request, finish);
-    } catch (error) {
-      console.error('[request-tracker] before the handler:', error);
+    if (trackers.size === 0) return;
+    const { request, route } = ctx;
+    const address = ctx.server?.requestIP(request)?.address;
+    if (address) addresses.set(request, address);
+    const body = (ctx as Record<string, unknown>)[BODY];
+    const finishes: FinishTracking[] = [];
+    for (const tracker of trackers) {
+      try {
+        const finish = await tracker({ request, route, params: ctx.params ?? {}, body });
+        if (finish) finishes.push(finish);
+      } catch (error) {
+        console.error('[request-tracker] before the handler:', error);
+      }
     }
+    if (finishes.length > 0) pending.set(request, finishes);
   })
   .onAfterHandle({ as: 'global' }, (ctx) =>
     finishTracking(

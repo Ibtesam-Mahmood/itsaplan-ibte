@@ -104,6 +104,16 @@ describe('artifacts', () => {
     expect(copy.data).toMatchObject({ kind: 'artifact', content: '<p>v2</p>' });
   });
 
+  it('serves the HTML as written, with no block expanded for the viewer', async () => {
+    const { api } = await setup();
+    const html = '<div data-document-block="issues" data-ref="q1">as written</div>';
+    const artifact = (
+      await api.projects({ projectKey: 'MKT' }).artifacts.post({ title: 'Blocks', content: html })
+    ).data!;
+    const read = await api.documents({ documentId: artifact.id }).get();
+    expect(read.data?.content).toBe(html);
+  });
+
   it('saves state per artifact, reads it back and removes a key set to null', async () => {
     const { api } = await setup();
     const artifact = await createArtifact(api);

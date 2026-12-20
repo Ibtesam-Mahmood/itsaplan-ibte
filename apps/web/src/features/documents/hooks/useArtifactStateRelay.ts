@@ -3,6 +3,9 @@ import { toast } from 'sonner';
 import { listArtifactState, setArtifactState } from '@/lib/api/endpoints/documents';
 import { artifactReply, artifactRequest, type ArtifactRequest } from '../utils/artifactFrame';
 
+// Each call runs with the viewer's session, so an artifact may not send them without end.
+const MAX_CALLS_PER_SECOND = 10;
+
 // Answers the `artifactState` calls of the artifact in `frame` with the viewer's session. Only
 // messages from that frame are read. The API also refuses a write by someone who cannot edit.
 // Returns the frame's load handler.
@@ -33,21 +36,34 @@ export function useArtifactStateRelay(
       return Object.fromEntries(entries.map((entry) => [entry.key, entry.value]));
     };
 
+    let windowStart = 0;
+    let calls = 0;
+
     const onMessage = (event: MessageEvent) => {
       const target = frame.current?.contentWindow;
       if (!target || event.source !== target || navigated.current) return;
       const request = artifactRequest(event.data);
       if (!request) return;
       // The frame's origin is opaque, so no other target origin can name it.
+      const fail = (error: unknown) =>
+        target.postMessage(
+          artifactReply(request.id, {
+            error: error instanceof Error ? error.message : String(error),
+          }),
+          '*',
+        );
+      const now = Date.now();
+      if (now - windowStart >= 1000) {
+        windowStart = now;
+        calls = 0;
+      }
+      if (++calls > MAX_CALLS_PER_SECOND) {
+        fail(`artifactState takes at most ${MAX_CALLS_PER_SECOND} calls a second.`);
+        return;
+      }
       void answer(request).then(
         (result) => target.postMessage(artifactReply(request.id, { result }), '*'),
-        (error: unknown) =>
-          target.postMessage(
-            artifactReply(request.id, {
-              error: error instanceof Error ? error.message : String(error),
-            }),
-            '*',
-          ),
+        fail,
       );
     };
     window.addEventListener('message', onMessage);
@@ -55,7 +71,9 @@ export function useArtifactStateRelay(
   }, [frame, documentId, canWrite]);
 
   // A srcdoc loads once per document. A second load of the same srcdoc means the artifact
-  // navigated its frame to another page, which gets no answers from then on.
+  // navigated its frame to another page, which gets no answers from then on. This is a partial
+  // measure: the other page runs its scripts before its load event and can hold that event off,
+  // so it keeps the artifact's state access until then.
   return (srcdoc: string) => {
     if (loaded.current === srcdoc) navigated.current = true;
     else {
