@@ -37,7 +37,8 @@ function parse<T extends object>(raw: string, fallback: T): T {
             (entry) => typeof entry === 'number' && Number.isSafeInteger(entry),
           ) as T[keyof T];
       } else if (defaultValue === null) {
-        if (item === null || typeof item === 'string') result[key] = item;
+        if (item === null || typeof item === 'string' || Number.isSafeInteger(item))
+          result[key] = item as T[keyof T];
       } else if (
         typeof item === typeof defaultValue &&
         (typeof item !== 'number' || Number.isFinite(item))

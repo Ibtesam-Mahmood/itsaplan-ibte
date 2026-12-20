@@ -5,7 +5,7 @@ import { act } from 'react';
 import type { Root } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import * as auth from '@/lib/auth-client';
-import { useRecentDocuments } from './useDocumentNavigation';
+import { useDocumentNavigation, useRecentDocuments } from './useDocumentNavigation';
 
 const spyOn = createRequire(import.meta.url)('bun:test').spyOn as (
   target: object,
@@ -85,5 +85,20 @@ describe('useRecentDocuments', () => {
       recent.visits.map((visit) => visit.id),
       [6],
     );
+  });
+});
+
+describe('useDocumentNavigation', () => {
+  const fallback: { label: number | null } = { label: null };
+  let view: ReturnType<typeof useDocumentNavigation<typeof fallback>>;
+  function ViewProbe() {
+    view = useDocumentNavigation('DOC', 'index', fallback);
+    return null;
+  }
+
+  it('keeps a number in a field whose default is null', async () => {
+    await act(async () => root.render(<ViewProbe />));
+    await act(async () => view[1]({ label: 7 }));
+    assert.equal(view[0].label, 7);
   });
 });
