@@ -58,7 +58,9 @@ function spacePath(key: DocumentSpaceKey): string {
 // shared with.
 export type DocumentVisibility = 'public' | 'private' | 'restricted';
 
-export type DocumentKind = 'page' | 'artifact';
+export const DOCUMENT_KINDS = ['page', 'artifact', 'report', 'research', 'kb', 'personal'] as const;
+
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 // Someone a private page can be shared with. `canAccess` false means their role
 // cannot read Docs at all, so the API rejects sharing with them.
@@ -142,6 +144,7 @@ export interface NewProjectDocumentInput {
   contentJson?: Record<string, unknown> | null;
   icon?: string | null;
   metadata?: Record<string, unknown>;
+  properties?: Record<string, unknown>;
   isPrivate?: boolean;
   parentId?: number | null;
 }
@@ -155,6 +158,7 @@ export interface ProjectDocumentPatch {
   cover?: string | null;
   coverPosition?: number;
   metadata?: Record<string, unknown>;
+  properties?: Record<string, unknown>;
   parentId?: number | null;
   position?: number;
   previousSiblingId?: number | null;
@@ -257,6 +261,44 @@ export const updateDocument = (documentId: number, patch: ProjectDocumentPatch) 
   request<ProjectDocument>(`/documents/${documentId}`, {
     method: 'PATCH',
     body: JSON.stringify(patch),
+  });
+
+export const DOCUMENT_PROPERTY_TYPES = [
+  'text',
+  'number',
+  'date',
+  'select',
+  'user',
+  'issue',
+] as const;
+
+export type DocumentPropertyType = (typeof DOCUMENT_PROPERTY_TYPES)[number];
+
+export interface DocumentPropertyInput {
+  key: string;
+  label: string;
+  type: DocumentPropertyType;
+  options?: string[];
+}
+
+export interface DocumentProperty extends DocumentPropertyInput {
+  id: number;
+  kind: DocumentKind;
+  options: string[];
+  position: number;
+}
+
+export const listDocumentProperties = (projectKey: string) =>
+  request<DocumentProperty[]>(`/projects/${projectKey}/document-properties`);
+
+export const replaceDocumentProperties = (
+  projectKey: string,
+  kind: DocumentKind,
+  properties: DocumentPropertyInput[],
+) =>
+  request<DocumentProperty[]>(`/projects/${projectKey}/document-properties/${kind}`, {
+    method: 'PUT',
+    body: JSON.stringify({ properties }),
   });
 
 export interface ArtifactStateEntry {

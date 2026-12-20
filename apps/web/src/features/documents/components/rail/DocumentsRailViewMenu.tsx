@@ -9,6 +9,7 @@ import { useDocumentsRailView } from '../../hooks/useDocumentsRailView';
 import { DOCUMENT_CREATED_RANGES, DOCUMENT_SORTS } from '../../utils/documentList';
 import DocumentIconButton from '../DocumentIconButton';
 import DocumentsRailFilter from './DocumentsRailFilter';
+import DocumentsRailKindFilters from './DocumentsRailKindFilters';
 import DocumentsRailMenuButton from './DocumentsRailMenuButton';
 
 const SORT_LABELS = {
@@ -35,7 +36,7 @@ export default function DocumentsRailViewMenu({
   const authorNames = Object.fromEntries(
     (space?.people ?? []).map((candidate) => [candidate.userId, candidate.name]),
   );
-  const [openFilter, setOpenFilter] = useState<'creator' | 'range' | null>(null);
+  const [openFilter, setOpenFilter] = useState<string | null>(null);
   const manual = view.sort === 'position';
   const nextDirection = view.direction === 'asc' ? 'desc' : 'asc';
   const directionLabel = nextDirection === 'desc' ? t('sortDescending') : t('sortAscending');
@@ -107,6 +108,11 @@ export default function DocumentsRailViewMenu({
           setOpenFilter(null);
         }}
         {...filter('range')}
+      />
+      <DocumentsRailKindFilters
+        spaceKey={spaceKey}
+        openFilter={openFilter}
+        onOpenFilterChange={setOpenFilter}
       />
       {view.filterCount > 0 && (
         <>

@@ -527,5 +527,22 @@
     "dismiss": "Ocultar",
     "unseen": "Cambiada desde tu última visita por {names}.",
     "unseenAnyone": "Esta página ha cambiado desde tu última visita."
+  },
+  "properties": {
+    "kind": "Tipo",
+    "anyKind": "Cualquier tipo",
+    "anyValue": "Cualquiera",
+    "empty": "Vacío",
+    "issueId": "ID de la tarea",
+    "myDocs": "Mis documentos",
+    "newOfKind": "Nueva página de un tipo",
+    "kinds": {
+      "page": "Página",
+      "artifact": "Artefacto",
+      "report": "Informe",
+      "research": "Investigación",
+      "kb": "Base de conocimiento",
+      "personal": "Personal"
+    }
   }
 }

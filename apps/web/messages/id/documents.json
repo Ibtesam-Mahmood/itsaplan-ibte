@@ -527,5 +527,22 @@
     "dismiss": "Tutup",
     "unseen": "{names} mengubah halaman ini sejak kunjungan terakhir Anda.",
     "unseenAnyone": "Halaman ini berubah sejak kunjungan terakhir Anda."
+  },
+  "properties": {
+    "kind": "Jenis",
+    "anyKind": "Semua jenis",
+    "anyValue": "Apa saja",
+    "empty": "Kosong",
+    "issueId": "ID tugas",
+    "myDocs": "Dokumen saya",
+    "newOfKind": "Halaman baru dari suatu jenis",
+    "kinds": {
+      "page": "Halaman",
+      "artifact": "Artefak",
+      "report": "Laporan",
+      "research": "Riset",
+      "kb": "Basis pengetahuan",
+      "personal": "Pribadi"
+    }
   }
 }

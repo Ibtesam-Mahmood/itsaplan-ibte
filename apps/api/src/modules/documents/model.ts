@@ -27,9 +27,70 @@ const spaceColumns = {
   ),
 };
 
-const documentKind = t.Union([t.Literal('page'), t.Literal('artifact')], {
-  description: '`artifact`: `content` is an HTML page with scripts, shown in a sandboxed frame.',
+export const documentKind = t.Union(
+  [
+    t.Literal('page'),
+    t.Literal('artifact'),
+    t.Literal('report'),
+    t.Literal('research'),
+    t.Literal('kb'),
+    t.Literal('personal'),
+  ],
+  {
+    description:
+      '`artifact`: `content` is an HTML page with scripts, shown in a sandboxed frame. `kb`: ' +
+      "the project's knowledge base. `personal`: a planning page, created private. A kind's " +
+      'properties are set per project.',
+  },
+);
+
+const documentProperties = t.Record(t.String(), t.Any(), {
+  description:
+    "Values of the properties of the page's kind, by key, stored in metadata.properties. " +
+    "List the project's document properties for the keys and types: text and select take a " +
+    'string, number a number, date YYYY-MM-DD, user a member id, issue an issue id. null clears ' +
+    'one. It replaces the stored properties.',
 });
+
+export const documentPropertyParams = t.Object({ projectKey: t.String(), kind: documentKind });
+
+const documentPropertyType = t.Union([
+  t.Literal('text'),
+  t.Literal('number'),
+  t.Literal('date'),
+  t.Literal('select'),
+  t.Literal('user'),
+  t.Literal('issue'),
+]);
+
+export const documentPropertiesBody = t.Object({
+  properties: t.Array(
+    t.Object({
+      key: t.String({ pattern: '^[a-z][a-z0-9_]{0,49}$' }),
+      label: t.String({ minLength: 1, maxLength: 100 }),
+      type: documentPropertyType,
+      options: t.Optional(
+        t.Array(t.String({ minLength: 1, maxLength: 100 }), {
+          maxItems: 50,
+          description: 'The choices of a select property.',
+        }),
+      ),
+    }),
+    { maxItems: 50, description: 'Replaces every property of the kind.' },
+  ),
+});
+
+export const DocumentPropertyListResponse = t.Array(
+  t.Object({
+    id: t.Number(),
+    kind: documentKind,
+    key: t.String(),
+    label: t.String(),
+    type: documentPropertyType,
+    options: t.Array(t.String()),
+    position: t.Number(),
+  }),
+);
 
 const DocumentSummaryResponse = t.Object({
   id: t.Number(),
@@ -117,6 +178,7 @@ export const listDocumentsQuery = t.Object({
       description: "'true' lists archived documents instead of active ones.",
     }),
   ),
+  kind: t.Optional(documentKind),
 });
 
 const documentFields = {
@@ -143,6 +205,7 @@ const documentFields = {
     }),
   ),
   metadata: t.Optional(t.Record(t.String(), t.Any())),
+  properties: t.Optional(documentProperties),
   fullWidth: t.Optional(t.Boolean()),
 };
 

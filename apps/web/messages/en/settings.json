@@ -823,5 +823,27 @@
     "propertiesHint": "Applied when the issue is created, and editable before it is.",
     "emptyTitle": "No templates yet",
     "emptyDescription": "A template fills a new issue with a title, a description and properties."
+  },
+  "documentProperties": {
+    "title": "Docs page properties",
+    "description": "The properties each kind of Docs page carries. Agents fill them when they create a page.",
+    "whoCanChange": "Admins of custom fields can change them.",
+    "none": "This kind has no properties.",
+    "add": "Add property",
+    "save": "Save",
+    "saved": "Properties saved",
+    "label": "Label",
+    "key": "Key",
+    "type": "Type",
+    "options": "Options, separated by commas",
+    "remove": "Remove property",
+    "types": {
+      "text": "Text",
+      "number": "Number",
+      "date": "Date",
+      "select": "Select",
+      "user": "Person",
+      "issue": "Issue"
+    }
   }
 }

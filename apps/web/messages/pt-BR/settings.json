@@ -823,5 +823,27 @@
     "propertiesHint": "Aplicadas quando a issue é criada, e editáveis antes disso.",
     "emptyTitle": "Nenhum modelo ainda",
     "emptyDescription": "Um modelo preenche uma nova issue com título, descrição e propriedades."
+  },
+  "documentProperties": {
+    "title": "Propriedades das páginas do Docs",
+    "description": "As propriedades de cada tipo de página do Docs. Os agentes as preenchem ao criar uma página.",
+    "whoCanChange": "Os administradores de campos personalizados podem alterá-las.",
+    "none": "Este tipo não tem propriedades.",
+    "add": "Adicionar propriedade",
+    "save": "Salvar",
+    "saved": "Propriedades salvas",
+    "label": "Rótulo",
+    "key": "Chave",
+    "type": "Tipo",
+    "options": "Opções, separadas por vírgulas",
+    "remove": "Remover propriedade",
+    "types": {
+      "text": "Texto",
+      "number": "Número",
+      "date": "Data",
+      "select": "Seleção",
+      "user": "Pessoa",
+      "issue": "Tarefa"
+    }
   }
 }

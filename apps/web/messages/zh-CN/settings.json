@@ -823,5 +823,27 @@
     "propertiesHint": "创建问题时套用，创建前仍可修改。",
     "emptyTitle": "还没有模板",
     "emptyDescription": "模板会为新问题预填标题、描述和属性。"
+  },
+  "documentProperties": {
+    "title": "Docs 页面属性",
+    "description": "每种 Docs 页面带有的属性。智能体创建页面时会填写它们。",
+    "whoCanChange": "自定义字段的管理员可以更改它们。",
+    "none": "此类型没有属性。",
+    "add": "添加属性",
+    "save": "保存",
+    "saved": "属性已保存",
+    "label": "名称",
+    "key": "键",
+    "type": "类型",
+    "options": "选项，用逗号分隔",
+    "remove": "移除属性",
+    "types": {
+      "text": "文本",
+      "number": "数字",
+      "date": "日期",
+      "select": "选择",
+      "user": "人员",
+      "issue": "事项"
+    }
   }
 }

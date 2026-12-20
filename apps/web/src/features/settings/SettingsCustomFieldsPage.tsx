@@ -8,6 +8,7 @@ import RequirePermission from '@/components/common/permissions/RequirePermission
 import { SettingsResourceProvider } from './context/settingsPermission';
 import CustomFieldsToolbar from './components/custom-fields/CustomFieldsToolbar';
 import SettingsCustomFields from './components/custom-fields/SettingsCustomFields';
+import SettingsDocumentProperties from './components/custom-fields/SettingsDocumentProperties';
 
 const section = settingsSection('custom-fields');
 
@@ -32,6 +33,7 @@ export default function SettingsCustomFieldsPage() {
       <SettingsResourceProvider resource={section.resource}>
         <RequirePermission resource={section.resource} action="read">
           <SettingsCustomFields project={project} />
+          <SettingsDocumentProperties projectKey={project.project.ref} />
         </RequirePermission>
       </SettingsResourceProvider>
     </SectionPageView>

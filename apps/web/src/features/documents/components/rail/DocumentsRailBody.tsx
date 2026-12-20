@@ -14,6 +14,7 @@ import DocumentsRailFailed from './DocumentsRailFailed';
 import DocumentsRailIcon from '../DocumentsRailIcon';
 import DocumentsRailLink from './DocumentsRailLink';
 import DocumentsRailLoading from './DocumentsRailLoading';
+import DocumentsRailMyDocs from './DocumentsRailMyDocs';
 import DocumentsRailPages from './DocumentsRailPages';
 import DocumentsRailResults from './DocumentsRailResults';
 
@@ -92,6 +93,7 @@ export default function DocumentsRailBody({
           icon={<DocumentsRailIcon icon={null} fallback={<House className="size-3.5" />} />}
           title={t('homeView')}
         />
+        <DocumentsRailMyDocs spaceKey={spaceKey} />
         {places}
         {documents.length === 0 ? (
           <DocumentsRailEmpty title={t('emptyTitle')} description={t('railEmptyHint')} />

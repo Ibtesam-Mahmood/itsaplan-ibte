@@ -2995,7 +2995,12 @@ export const projectDocument = pgTable(
       onDelete: 'set null',
     }),
     // An `artifact` keeps HTML and JavaScript in `content`, and the web runs it in a sandboxed frame.
-    kind: text('kind').$type<'page' | 'artifact'>().notNull().default('page'),
+    // Every other kind is a page whose kind picks its properties (`document_property`). A
+    // `personal` page is created private.
+    kind: text('kind')
+      .$type<'page' | 'artifact' | 'report' | 'research' | 'kb' | 'personal'>()
+      .notNull()
+      .default('page'),
     title: text('title').notNull().default(''),
     content: text('content').notNull().default(''),
     contentJson: jsonb('content_json').$type<Record<string, unknown>>(),
@@ -3051,7 +3056,10 @@ export const projectDocument = pgTable(
     index('project_document_owner_idx').on(t.ownerUserId),
     index('project_document_project_archive_idx').on(t.projectId, t.archivedAt),
     check('project_document_version_check', sql`${t.version} > 0`),
-    check('project_document_kind_check', sql`${t.kind} IN ('page', 'artifact')`),
+    check(
+      'project_document_kind_check',
+      sql`${t.kind} IN ('page', 'artifact', 'report', 'research', 'kb', 'personal')`,
+    ),
     check('project_document_space_check', sql`${t.projectId} IS NULL OR ${t.teamId} IS NOT NULL`),
     check(
       'project_document_pin_position_check',
@@ -3243,6 +3251,32 @@ export const artifactState = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.documentId, t.key] })],
+);
+
+// The properties a project's pages of one kind carry. A page keeps their values in
+// `metadata.properties`, keyed by `key`, and the API checks them against these rows on write.
+export const documentProperty = pgTable(
+  'document_property',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .notNull()
+      .references(() => project.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<(typeof projectDocument.$inferSelect)['kind']>().notNull(),
+    key: text('key').notNull(),
+    label: text('label').notNull(),
+    type: text('type').$type<'text' | 'number' | 'date' | 'select' | 'user' | 'issue'>().notNull(),
+    // The choices of a `select` property; empty for every other type.
+    options: jsonb('options').$type<string[]>().notNull().default([]),
+    position: integer('position').notNull().default(0),
+  },
+  (t) => [
+    unique().on(t.projectId, t.kind, t.key),
+    check(
+      'document_property_type_check',
+      sql`${t.type} IN ('text', 'number', 'date', 'select', 'user', 'issue')`,
+    ),
+  ],
 );
 
 // Note boards: a freeform canvas of sticky notes. canvas is a jsonb blob owned by

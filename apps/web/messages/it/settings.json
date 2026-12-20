@@ -823,5 +823,27 @@
     "propertiesHint": "Applicate quando l'issue viene creata, e modificabili prima.",
     "emptyTitle": "Nessun modello",
     "emptyDescription": "Un modello riempie una nuova issue con un titolo, una descrizione e delle proprietà."
+  },
+  "documentProperties": {
+    "title": "Proprietà delle pagine Docs",
+    "description": "Le proprietà di ogni tipo di pagina Docs. Gli agenti le compilano quando creano una pagina.",
+    "whoCanChange": "Gli amministratori dei campi personalizzati possono modificarle.",
+    "none": "Questo tipo non ha proprietà.",
+    "add": "Aggiungi proprietà",
+    "save": "Salva",
+    "saved": "Proprietà salvate",
+    "label": "Etichetta",
+    "key": "Chiave",
+    "type": "Tipo",
+    "options": "Opzioni, separate da virgole",
+    "remove": "Rimuovi proprietà",
+    "types": {
+      "text": "Testo",
+      "number": "Numero",
+      "date": "Data",
+      "select": "Selezione",
+      "user": "Persona",
+      "issue": "Attività"
+    }
   }
 }

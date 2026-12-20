@@ -527,5 +527,22 @@
     "dismiss": "关闭",
     "unseen": "自你上次访问以来，{names} 更改了此页面。",
     "unseenAnyone": "自你上次访问以来，此页面已更改。"
+  },
+  "properties": {
+    "kind": "类型",
+    "anyKind": "任意类型",
+    "anyValue": "任意",
+    "empty": "空",
+    "issueId": "事项 ID",
+    "myDocs": "我的文档",
+    "newOfKind": "按类型新建页面",
+    "kinds": {
+      "page": "页面",
+      "artifact": "交互页面",
+      "report": "报告",
+      "research": "研究",
+      "kb": "知识库",
+      "personal": "个人"
+    }
   }
 }

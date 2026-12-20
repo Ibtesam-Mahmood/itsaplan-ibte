@@ -527,5 +527,22 @@
     "dismiss": "닫기",
     "unseen": "마지막 방문 이후 {names} 님이 이 페이지를 변경했습니다.",
     "unseenAnyone": "마지막 방문 이후 이 페이지가 변경되었습니다."
+  },
+  "properties": {
+    "kind": "종류",
+    "anyKind": "모든 종류",
+    "anyValue": "모두",
+    "empty": "비어 있음",
+    "issueId": "이슈 ID",
+    "myDocs": "내 문서",
+    "newOfKind": "종류를 골라 새 페이지",
+    "kinds": {
+      "page": "페이지",
+      "artifact": "아티팩트",
+      "report": "보고서",
+      "research": "리서치",
+      "kb": "지식 베이스",
+      "personal": "개인"
+    }
   }
 }

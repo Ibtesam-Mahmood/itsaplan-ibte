@@ -1,13 +1,14 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { FileCode, Plus, SlidersHorizontal, Upload } from 'lucide-react';
+import { Plus, SlidersHorizontal, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
+import type { DocumentKind, ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useDocumentsRailView } from '../../hooks/useDocumentsRailView';
 import DocumentIconButton from '../DocumentIconButton';
+import DocumentsRailNewKindMenu from './DocumentsRailNewKindMenu';
 import DocumentsRailTreeToggle from './DocumentsRailTreeToggle';
 import DocumentsRailViewMenu from './DocumentsRailViewMenu';
 
@@ -21,7 +22,7 @@ export default function DocumentsRailHeader({
   creating,
   onCreate,
   onUpload,
-  onCreateArtifact,
+  onCreateKind,
 }: {
   spaceKey: string;
   count: number | null;
@@ -31,7 +32,7 @@ export default function DocumentsRailHeader({
   creating: boolean;
   onCreate: () => void;
   onUpload: (file: File) => void;
-  onCreateArtifact: () => void;
+  onCreateKind: (kind: DocumentKind) => void;
 }) {
   const t = useTranslations('documents');
   const { filterCount } = useDocumentsRailView(spaceKey);
@@ -85,13 +86,7 @@ export default function DocumentsRailHeader({
                   >
                     <Upload />
                   </DocumentIconButton>
-                  <DocumentIconButton
-                    label={t('newArtifact')}
-                    disabled={creating}
-                    onClick={onCreateArtifact}
-                  >
-                    <FileCode />
-                  </DocumentIconButton>
+                  <DocumentsRailNewKindMenu disabled={creating} onCreate={onCreateKind} />
                   <DocumentIconButton
                     label={t('newDocument')}
                     disabled={creating}

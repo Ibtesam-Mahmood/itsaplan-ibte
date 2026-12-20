@@ -1,4 +1,4 @@
-import type { ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
+import type { DocumentKind, ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
 
 export const DOCUMENT_SORTS = ['position', 'title', 'updated', 'created'] as const;
 
@@ -16,11 +16,27 @@ export function documentMatchesFilters(
   creatorId: string | null,
   range: DocumentCreatedRange,
   now: number,
+  kind: DocumentKind | null = null,
+  properties: Record<string, string> = {},
 ): boolean {
   if (creatorId !== null && document.createdByUserId !== creatorId) return false;
+  if (kind !== null && document.kind !== kind) return false;
+  if (
+    Object.entries(properties).some(([key, value]) => documentProperties(document)[key] !== value)
+  ) {
+    return false;
+  }
   if (range === 'all') return true;
   const age = now - Date.parse(document.createdAt);
   return age >= 0 && age <= RANGE_DAYS[range] * DAY_MS;
+}
+
+// The values of a page's properties, kept in `metadata.properties`.
+export function documentProperties(document: ProjectDocumentSummary): Record<string, unknown> {
+  const properties = document.metadata.properties;
+  return typeof properties === 'object' && properties !== null
+    ? (properties as Record<string, unknown>)
+    : {};
 }
 
 // Pinned pages lead their siblings, in the order they hold on Docs home.

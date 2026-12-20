@@ -25,6 +25,7 @@ import DocumentEditorCanvas from './DocumentEditorCanvas';
 import DocumentEditorHeader from './DocumentEditorHeader';
 import DocumentEditorInspector from './DocumentEditorInspector';
 import DocumentHistoryDialog from './DocumentHistoryDialog';
+import DocumentKindProperties from './DocumentKindProperties';
 import DocumentPageProperties from './DocumentPageProperties';
 import DocumentSubpages from './DocumentSubpages';
 
@@ -252,17 +253,25 @@ export default function DocumentEditor({
             />
           }
           properties={
-            <DocumentPageProperties
-              spaceKey={spaceKey}
-              document={document}
-              owner={owner}
-              ownerIsYou={ownsPage}
-              interactive={editable}
-              publicLinkOn={document.shareToken !== null && sharingEnabled}
-              canReadWorkItems={canReadWorkItems}
-              onOpenDetails={panels.openDetails}
-              onOpenAccess={archived ? undefined : () => setAccessOpen(true)}
-            />
+            <>
+              <DocumentPageProperties
+                spaceKey={spaceKey}
+                document={document}
+                owner={owner}
+                ownerIsYou={ownsPage}
+                interactive={editable}
+                publicLinkOn={document.shareToken !== null && sharingEnabled}
+                canReadWorkItems={canReadWorkItems}
+                onOpenDetails={panels.openDetails}
+                onOpenAccess={archived ? undefined : () => setAccessOpen(true)}
+              />
+              <DocumentKindProperties
+                spaceKey={spaceKey}
+                document={document}
+                editable={editorEditable}
+                onChange={actions.setProperties}
+              />
+            </>
           }
           subpages={
             <DocumentSubpages

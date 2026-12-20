@@ -101,6 +101,11 @@ export function useDocumentEditorActions({
         updateDocument.mutateAsync({ documentId, patch: { version, icon } }),
       );
     },
+    setProperties: (properties: Record<string, unknown>) => {
+      void runVersioned((version) =>
+        updateDocument.mutateAsync({ documentId, patch: { version, properties } }),
+      );
+    },
     setCover: (cover: DocumentCoverPatch) =>
       runVersioned((version) =>
         updateDocument.mutateAsync({ documentId, patch: { version, ...cover } }),

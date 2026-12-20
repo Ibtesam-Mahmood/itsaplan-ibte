@@ -823,5 +823,27 @@
     "propertiesHint": "Diterapkan saat issue dibuat, dan dapat diedit sebelumnya.",
     "emptyTitle": "Belum ada templat",
     "emptyDescription": "Templat mengisi issue baru dengan judul, deskripsi, dan properti."
+  },
+  "documentProperties": {
+    "title": "Properti halaman Docs",
+    "description": "Properti yang dimiliki setiap jenis halaman Docs. Agen mengisinya saat membuat halaman.",
+    "whoCanChange": "Admin kolom kustom dapat mengubahnya.",
+    "none": "Jenis ini tidak punya properti.",
+    "add": "Tambah properti",
+    "save": "Simpan",
+    "saved": "Properti disimpan",
+    "label": "Label",
+    "key": "Kunci",
+    "type": "Tipe",
+    "options": "Opsi, dipisahkan koma",
+    "remove": "Hapus properti",
+    "types": {
+      "text": "Teks",
+      "number": "Angka",
+      "date": "Tanggal",
+      "select": "Pilihan",
+      "user": "Orang",
+      "issue": "Tugas"
+    }
   }
 }

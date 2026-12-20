@@ -38,6 +38,13 @@ what is already there. A comment is for the people on the project: no file paths
 no code, no lists of edits. Put that breakdown in a log on the issue instead, typed
 dev for work done or review for a review.
 
+## Knowledge base
+
+Documents of kind "kb" are a project's knowledge base. Before working in a project,
+list its documents with kind "kb" and read those that bear on the task. A document
+of another kind with properties (a report, research) takes the values its kind
+defines in the project's document properties.
+
 ## Mentions
 
 An AI agent tagged by @handle in a comment starts a run on that issue or document,

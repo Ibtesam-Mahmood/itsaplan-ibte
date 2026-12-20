@@ -527,5 +527,22 @@
     "dismiss": "Gizle",
     "unseen": "Son ziyaretinizden bu yana değiştirenler: {names}.",
     "unseenAnyone": "Bu sayfa son ziyaretinizden bu yana değişti."
+  },
+  "properties": {
+    "kind": "Tür",
+    "anyKind": "Her tür",
+    "anyValue": "Herhangi",
+    "empty": "Boş",
+    "issueId": "Görev kimliği",
+    "myDocs": "Belgelerim",
+    "newOfKind": "Bir türde yeni sayfa",
+    "kinds": {
+      "page": "Sayfa",
+      "artifact": "Yapıt",
+      "report": "Rapor",
+      "research": "Araştırma",
+      "kb": "Bilgi bankası",
+      "personal": "Kişisel"
+    }
   }
 }

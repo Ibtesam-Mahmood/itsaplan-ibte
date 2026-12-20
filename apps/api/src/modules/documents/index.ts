@@ -36,6 +36,9 @@ import {
 } from '#modules/chat-attachments/service';
 import {
   DocumentAccessCandidateListResponse,
+  DocumentPropertyListResponse,
+  documentPropertiesBody,
+  documentPropertyParams,
   ArtifactStateResponse,
   artifactStateBody,
   createArtifactBody,
@@ -143,6 +146,7 @@ import {
   setArtifactState,
 } from './artifacts';
 import { getDocumentChanges, visitDocument } from './changes';
+import { listDocumentProperties, replaceDocumentProperties } from './properties';
 import {
   documentRightsOf,
   getSpaceEditors,
@@ -200,6 +204,7 @@ function createIn(space: DocumentSpace, userId: string, body: CreateBody) {
     cover: body.cover,
     coverPosition: body.coverPosition,
     metadata: body.metadata,
+    properties: body.properties,
     fullWidth: body.fullWidth,
     isPrivate: body.isPrivate,
     parentId: body.parentId,
@@ -340,6 +345,7 @@ export const documentRoutes = new Elysia({
       listDocuments([projectSpace(project)], requireUser(user).id, {
         q: query.q,
         archived: query.archived === 'true',
+        kind: query.kind,
       }),
     {
       permission: ['documents', 'read'],
@@ -349,8 +355,45 @@ export const documentRoutes = new Elysia({
       detail: {
         summary: "List a project's documents",
         description:
-          'List the document tree you can see, without content. q searches the Markdown.',
+          'List the document tree you can see, without content. q searches the Markdown. ' +
+          "kind=kb lists the project's knowledge base.",
         ...mcpTool('list_documents'),
+      },
+    },
+  )
+  .get(
+    '/projects/:projectKey/document-properties',
+    ({ project }) => listDocumentProperties(project.id),
+    {
+      permission: ['documents', 'read'],
+      feature: 'documents',
+      response: { 200: DocumentPropertyListResponse, ...accessErrors },
+      detail: {
+        summary: "List a project's document properties",
+        description:
+          'The properties each kind of page carries in this project, with their keys, types and ' +
+          'select options. A page stores their values in metadata.properties.',
+        ...mcpTool('list_document_properties'),
+      },
+    },
+  )
+  .put(
+    '/projects/:projectKey/document-properties/:kind',
+    ({ project, params, body }) =>
+      replaceDocumentProperties(project.id, params.kind, body.properties),
+    {
+      // decision: the properties of pages are project settings like custom fields, so they take
+      // the same right.
+      permission: ['custom_fields', 'edit'],
+      feature: 'documents',
+      params: documentPropertyParams,
+      body: documentPropertiesBody,
+      response: { 200: DocumentPropertyListResponse, ...commonErrors },
+      detail: {
+        summary: 'Set the properties of a kind of page',
+        description:
+          'Replace every property of one kind of page in the project. Values pages already hold ' +
+          'stay until the page is saved again.',
       },
     },
   )
@@ -378,6 +421,7 @@ export const documentRoutes = new Elysia({
       listDocuments([docs.space], requireUser(user).id, {
         q: query.q,
         archived: query.archived === 'true',
+        kind: query.kind,
       }),
     {
       teamDocuments: 'read',
@@ -437,6 +481,7 @@ export const documentRoutes = new Elysia({
       listDocuments([docs.space], requireUser(user).id, {
         q: query.q,
         archived: query.archived === 'true',
+        kind: query.kind,
       }),
     {
       workspaceDocuments: 'read',

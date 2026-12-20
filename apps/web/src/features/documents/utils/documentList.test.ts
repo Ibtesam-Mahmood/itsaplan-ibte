@@ -18,6 +18,20 @@ describe('documentMatchesFilters', () => {
     assert.equal(documentMatchesFilters(recent, null, 'week', now), true);
     assert.equal(documentMatchesFilters(recent, null, 'today', now), false);
   });
+
+  test('keeps pages of the kind whose properties hold the chosen values', () => {
+    const report = {
+      ...page('maya', '2026-11-01'),
+      kind: 'report',
+      metadata: { properties: { status: 'final' } },
+    } as ProjectDocumentSummary;
+    assert.equal(documentMatchesFilters(report, null, 'all', now, 'report'), true);
+    assert.equal(documentMatchesFilters(report, null, 'all', now, 'kb'), false);
+    const match = (status: string) =>
+      documentMatchesFilters(report, null, 'all', now, 'report', { status });
+    assert.equal(match('final'), true);
+    assert.equal(match('draft'), false);
+  });
 });
 
 describe('compareDocuments', () => {

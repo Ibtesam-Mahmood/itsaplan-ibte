@@ -823,5 +823,27 @@
     "propertiesHint": "建立工作項目時套用，建立前仍可修改。",
     "emptyTitle": "還沒有範本",
     "emptyDescription": "範本會為新工作項目預填標題、描述和屬性。"
+  },
+  "documentProperties": {
+    "title": "Docs 頁面屬性",
+    "description": "每種 Docs 頁面帶有的屬性。代理建立頁面時會填寫它們。",
+    "whoCanChange": "自訂欄位的管理員可以變更它們。",
+    "none": "此類型沒有屬性。",
+    "add": "新增屬性",
+    "save": "儲存",
+    "saved": "屬性已儲存",
+    "label": "名稱",
+    "key": "鍵",
+    "type": "類型",
+    "options": "選項，以逗號分隔",
+    "remove": "移除屬性",
+    "types": {
+      "text": "文字",
+      "number": "數字",
+      "date": "日期",
+      "select": "選擇",
+      "user": "人員",
+      "issue": "事項"
+    }
   }
 }

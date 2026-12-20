@@ -823,5 +823,27 @@
     "propertiesHint": "Werden beim Erstellen des Vorgangs angewendet und können vorher bearbeitet werden.",
     "emptyTitle": "Noch keine Vorlagen",
     "emptyDescription": "Eine Vorlage füllt einen neuen Vorgang mit Titel, Beschreibung und Eigenschaften."
+  },
+  "documentProperties": {
+    "title": "Eigenschaften von Docs-Seiten",
+    "description": "Die Eigenschaften jeder Art von Docs-Seite. Agenten füllen sie beim Erstellen einer Seite aus.",
+    "whoCanChange": "Admins der benutzerdefinierten Felder können sie ändern.",
+    "none": "Diese Art hat keine Eigenschaften.",
+    "add": "Eigenschaft hinzufügen",
+    "save": "Speichern",
+    "saved": "Eigenschaften gespeichert",
+    "label": "Bezeichnung",
+    "key": "Schlüssel",
+    "type": "Typ",
+    "options": "Optionen, durch Kommas getrennt",
+    "remove": "Eigenschaft entfernen",
+    "types": {
+      "text": "Text",
+      "number": "Zahl",
+      "date": "Datum",
+      "select": "Auswahl",
+      "user": "Person",
+      "issue": "Vorgang"
+    }
   }
 }

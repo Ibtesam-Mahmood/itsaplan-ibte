@@ -527,5 +527,22 @@
     "dismiss": "Nascondi",
     "unseen": "Modificata dalla tua ultima visita da {names}.",
     "unseenAnyone": "Questa pagina è cambiata dalla tua ultima visita."
+  },
+  "properties": {
+    "kind": "Tipo",
+    "anyKind": "Qualsiasi tipo",
+    "anyValue": "Qualsiasi",
+    "empty": "Vuoto",
+    "issueId": "ID attività",
+    "myDocs": "I miei documenti",
+    "newOfKind": "Nuova pagina di un tipo",
+    "kinds": {
+      "page": "Pagina",
+      "artifact": "Artefatto",
+      "report": "Report",
+      "research": "Ricerca",
+      "kb": "Base di conoscenza",
+      "personal": "Personale"
+    }
   }
 }

@@ -823,5 +823,27 @@
     "propertiesHint": "이슈 생성 시 적용되며 생성 전에도 편집할 수 있습니다.",
     "emptyTitle": "아직 템플릿이 없습니다",
     "emptyDescription": "템플릿을 사용하면 새 이슈의 제목, 설명 및 속성을 미리 채울 수 있습니다."
+  },
+  "documentProperties": {
+    "title": "Docs 페이지 속성",
+    "description": "각 종류의 Docs 페이지가 가지는 속성입니다. 에이전트가 페이지를 만들 때 채웁니다.",
+    "whoCanChange": "사용자 지정 필드 관리자가 변경할 수 있습니다.",
+    "none": "이 종류에는 속성이 없습니다.",
+    "add": "속성 추가",
+    "save": "저장",
+    "saved": "속성을 저장했습니다",
+    "label": "이름",
+    "key": "키",
+    "type": "유형",
+    "options": "옵션(쉼표로 구분)",
+    "remove": "속성 제거",
+    "types": {
+      "text": "텍스트",
+      "number": "숫자",
+      "date": "날짜",
+      "select": "선택",
+      "user": "사람",
+      "issue": "이슈"
+    }
   }
 }

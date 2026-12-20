@@ -1,6 +1,16 @@
-import { hashKey, keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  hashKey,
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   compareDocumentVersions,
+  listDocumentProperties,
+  replaceDocumentProperties,
+  type DocumentKind,
+  type DocumentPropertyInput,
   listDocuments,
   searchWorkspaceDocuments,
 } from '@/lib/api/endpoints/documents';
@@ -59,5 +69,29 @@ export function useDocumentChangesQuery(documentId: number, from: number, to?: n
     staleTime: to ? Infinity : 0,
     // Stepping through versions keeps the last comparison up until the next one arrives.
     placeholderData: keepPreviousData,
+  });
+}
+
+// The properties each kind of page carries in a project. Pages outside a project have none.
+export function useDocumentPropertiesQuery(projectKey: string | null, enabled = true) {
+  return useQuery({
+    queryKey: qk.documentProperties(projectKey ?? ''),
+    queryFn: () => listDocumentProperties(projectKey!),
+    enabled: enabled && projectKey !== null,
+    staleTime: 60_000,
+  });
+}
+
+export function useReplaceDocumentProperties(projectKey: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      kind,
+      properties,
+    }: {
+      kind: DocumentKind;
+      properties: DocumentPropertyInput[];
+    }) => replaceDocumentProperties(projectKey, kind, properties),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.documentProperties(projectKey) }),
   });
 }

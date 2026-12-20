@@ -527,5 +527,22 @@
     "dismiss": "Dismiss",
     "unseen": "{names} changed this page since your last visit.",
     "unseenAnyone": "This page changed since your last visit."
+  },
+  "properties": {
+    "kind": "Kind",
+    "anyKind": "Any kind",
+    "anyValue": "Any",
+    "empty": "Empty",
+    "issueId": "Issue ID",
+    "myDocs": "My docs",
+    "newOfKind": "New page of a kind",
+    "kinds": {
+      "page": "Page",
+      "artifact": "Artifact",
+      "report": "Report",
+      "research": "Research",
+      "kb": "Knowledge base",
+      "personal": "Personal"
+    }
   }
 }

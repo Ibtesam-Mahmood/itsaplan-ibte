@@ -527,5 +527,22 @@
     "dismiss": "Ausblenden",
     "unseen": "Seit Ihrem letzten Besuch geändert von {names}.",
     "unseenAnyone": "Diese Seite wurde seit Ihrem letzten Besuch geändert."
+  },
+  "properties": {
+    "kind": "Art",
+    "anyKind": "Jede Art",
+    "anyValue": "Beliebig",
+    "empty": "Leer",
+    "issueId": "Vorgangs-ID",
+    "myDocs": "Meine Dokumente",
+    "newOfKind": "Neue Seite einer Art",
+    "kinds": {
+      "page": "Seite",
+      "artifact": "Artefakt",
+      "report": "Bericht",
+      "research": "Recherche",
+      "kb": "Wissensbasis",
+      "personal": "Persönlich"
+    }
   }
 }

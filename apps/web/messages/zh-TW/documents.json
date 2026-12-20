@@ -527,5 +527,22 @@
     "dismiss": "關閉",
     "unseen": "自你上次造訪以來，{names} 變更了此頁面。",
     "unseenAnyone": "自你上次造訪以來，此頁面已變更。"
+  },
+  "properties": {
+    "kind": "類型",
+    "anyKind": "任何類型",
+    "anyValue": "任何",
+    "empty": "空白",
+    "issueId": "事項 ID",
+    "myDocs": "我的文件",
+    "newOfKind": "依類型新增頁面",
+    "kinds": {
+      "page": "頁面",
+      "artifact": "互動頁面",
+      "report": "報告",
+      "research": "研究",
+      "kb": "知識庫",
+      "personal": "個人"
+    }
   }
 }

@@ -64,7 +64,9 @@ export default function DocumentsRail({
         creating={creating}
         onCreate={() => void create({ parentId: null, isPrivate: false })}
         onUpload={(file) => void upload(file)}
-        onCreateArtifact={() => void create({ parentId: null, isPrivate: false, kind: 'artifact' })}
+        onCreateKind={(kind) =>
+          void create({ parentId: null, isPrivate: kind === 'personal', kind })
+        }
       />
       {canRead && (
         <>

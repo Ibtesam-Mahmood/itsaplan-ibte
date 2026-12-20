@@ -527,5 +527,22 @@
     "dismiss": "Masquer",
     "unseen": "Modifiée depuis votre dernière visite par {names}.",
     "unseenAnyone": "Cette page a changé depuis votre dernière visite."
+  },
+  "properties": {
+    "kind": "Type",
+    "anyKind": "Tout type",
+    "anyValue": "Toute valeur",
+    "empty": "Vide",
+    "issueId": "ID du ticket",
+    "myDocs": "Mes documents",
+    "newOfKind": "Nouvelle page d'un type",
+    "kinds": {
+      "page": "Page",
+      "artifact": "Artefact",
+      "report": "Rapport",
+      "research": "Recherche",
+      "kb": "Base de connaissances",
+      "personal": "Personnel"
+    }
   }
 }

@@ -823,5 +823,27 @@
     "propertiesHint": "İş oluşturulduğunda uygulanır ve oluşturulmadan önce düzenlenebilir.",
     "emptyTitle": "Henüz şablon yok",
     "emptyDescription": "Bir şablon yeni bir işi başlık, açıklama ve özelliklerle otomatik olarak doldurur."
+  },
+  "documentProperties": {
+    "title": "Docs sayfası özellikleri",
+    "description": "Her Docs sayfası türünün taşıdığı özellikler. Ajanlar bir sayfa oluştururken bunları doldurur.",
+    "whoCanChange": "Özel alan yöneticileri bunları değiştirebilir.",
+    "none": "Bu türün özelliği yok.",
+    "add": "Özellik ekle",
+    "save": "Kaydet",
+    "saved": "Özellikler kaydedildi",
+    "label": "Etiket",
+    "key": "Anahtar",
+    "type": "Tip",
+    "options": "Seçenekler, virgülle ayrılmış",
+    "remove": "Özelliği kaldır",
+    "types": {
+      "text": "Metin",
+      "number": "Sayı",
+      "date": "Tarih",
+      "select": "Seçim",
+      "user": "Kişi",
+      "issue": "Görev"
+    }
   }
 }

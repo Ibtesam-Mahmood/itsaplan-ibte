@@ -66,6 +66,7 @@ import {
   type DocumentSpace,
 } from './space';
 import { linkableIssueIds } from './links';
+import { metadataWithProperties } from './properties';
 import {
   documentBlockKey,
   readDocumentBlocks,
@@ -437,7 +438,7 @@ function summariesOf(rows: SummarySource[], favorites: ReadonlySet<number>): Doc
 export async function listDocuments(
   spaces: DocumentSpace[],
   userId: string,
-  options: { q?: string; archived?: boolean } = {},
+  options: { q?: string; archived?: boolean; kind?: DocumentKind } = {},
 ): Promise<DocumentSummaryRow[]> {
   if (spaces.length === 0) return [];
   const term = storable(options.q?.trim());
@@ -446,6 +447,7 @@ export async function listDocuments(
     documentVisibleTo(userId),
     options.archived ? isNotNull(projectDocument.archivedAt) : isNull(projectDocument.archivedAt),
   ];
+  if (options.kind) conditions.push(eq(projectDocument.kind, options.kind));
   if (term) {
     conditions.push(
       or(
@@ -1154,13 +1156,15 @@ export async function createDocument(input: {
   cover?: string | null;
   coverPosition?: number;
   metadata?: Record<string, unknown>;
+  properties?: Record<string, unknown>;
   fullWidth?: boolean;
   isPrivate?: boolean;
   parentId?: number | null;
   kind?: DocumentKind;
 }): Promise<DocumentRow> {
   assertValidDocumentContentJson(input.contentJson);
-  assertValidMetadata(input.metadata);
+  const metadata = await metadataWithProperties(db, input.space, input.kind ?? 'page', input);
+  assertValidMetadata(metadata);
   const cover = coverOf(input.cover);
   const parentId = input.parentId ?? null;
   const document = await db.transaction(async (tx) => {
@@ -1180,9 +1184,9 @@ export async function createDocument(input: {
         icon: input.icon,
         cover,
         coverPosition: input.coverPosition,
-        metadata: input.metadata ?? {},
+        metadata: metadata ?? {},
         fullWidth: input.fullWidth ?? false,
-        isPrivate: inherited !== null || (input.isPrivate ?? false),
+        isPrivate: inherited !== null || input.kind === 'personal' || (input.isPrivate ?? false),
         position: await nextPosition(tx, input.space, parentId),
         ownerUserId: input.userId,
         createdByUserId: input.userId,
@@ -1581,6 +1585,7 @@ export async function updateDocument(
     cover?: string | null;
     coverPosition?: number;
     metadata?: Record<string, unknown>;
+    properties?: Record<string, unknown>;
     fullWidth?: boolean;
     parentId?: number | null;
     position?: number;
@@ -1589,7 +1594,6 @@ export async function updateDocument(
   },
 ): Promise<DocumentRow | null> {
   assertValidDocumentContentJson(input.contentJson);
-  assertValidMetadata(input.metadata);
   const cover = coverOf(input.cover);
   let mentionedBefore: string[] = [];
   const document = await db.transaction(async (tx) => {
@@ -1610,6 +1614,8 @@ export async function updateDocument(
     assertExpectedVersion(current, input.version);
     assertActive(current);
     assertUnlocked(current);
+    const metadata = await metadataWithProperties(tx, space, current.kind, input, current.metadata);
+    assertValidMetadata(metadata);
     if (input.parentId !== undefined) {
       await assertValidParent(tx, space, documentId, input.parentId, userId);
     }
@@ -1642,7 +1648,7 @@ export async function updateDocument(
         ...(input.icon !== undefined ? { icon: input.icon } : {}),
         ...(cover !== undefined ? { cover } : {}),
         ...(input.coverPosition !== undefined ? { coverPosition: input.coverPosition } : {}),
-        ...(input.metadata !== undefined ? { metadata: input.metadata } : {}),
+        ...(metadata !== undefined ? { metadata } : {}),
         ...(input.fullWidth !== undefined ? { fullWidth: input.fullWidth } : {}),
         ...(input.parentId !== undefined ? { parentId: input.parentId } : {}),
         ...(input.position !== undefined ? { position: movePlan?.position ?? input.position } : {}),

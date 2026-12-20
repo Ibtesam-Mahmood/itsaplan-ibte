@@ -823,5 +823,27 @@
     "propertiesHint": "Appliquées à la création du ticket, et modifiables avant.",
     "emptyTitle": "Aucun modèle pour l'instant",
     "emptyDescription": "Un modèle remplit un nouveau ticket avec un titre, une description et des propriétés."
+  },
+  "documentProperties": {
+    "title": "Propriétés des pages Docs",
+    "description": "Les propriétés de chaque type de page Docs. Les agents les remplissent quand ils créent une page.",
+    "whoCanChange": "Les administrateurs des champs personnalisés peuvent les modifier.",
+    "none": "Ce type n'a pas de propriétés.",
+    "add": "Ajouter une propriété",
+    "save": "Enregistrer",
+    "saved": "Propriétés enregistrées",
+    "label": "Libellé",
+    "key": "Clé",
+    "type": "Type",
+    "options": "Options, séparées par des virgules",
+    "remove": "Retirer la propriété",
+    "types": {
+      "text": "Texte",
+      "number": "Nombre",
+      "date": "Date",
+      "select": "Sélection",
+      "user": "Personne",
+      "issue": "Ticket"
+    }
   }
 }

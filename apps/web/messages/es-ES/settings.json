@@ -823,5 +823,27 @@
     "propertiesHint": "Se aplican cuando se crea el ticket, y son editables antes de que se haga.",
     "emptyTitle": "Todavía no hay plantillas",
     "emptyDescription": "Una plantilla rellena un ticket nuevo con un título, una descripción y propiedades."
+  },
+  "documentProperties": {
+    "title": "Propiedades de las páginas de Docs",
+    "description": "Las propiedades de cada tipo de página de Docs. Los agentes las rellenan al crear una página.",
+    "whoCanChange": "Los administradores de campos personalizados pueden cambiarlas.",
+    "none": "Este tipo no tiene propiedades.",
+    "add": "Añadir propiedad",
+    "save": "Guardar",
+    "saved": "Propiedades guardadas",
+    "label": "Etiqueta",
+    "key": "Clave",
+    "type": "Tipo",
+    "options": "Opciones, separadas por comas",
+    "remove": "Quitar propiedad",
+    "types": {
+      "text": "Texto",
+      "number": "Número",
+      "date": "Fecha",
+      "select": "Selección",
+      "user": "Persona",
+      "issue": "Tarea"
+    }
   }
 }
