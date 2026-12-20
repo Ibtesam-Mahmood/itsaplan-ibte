@@ -14,6 +14,7 @@ import {
 import { and, asc, desc, eq, gte, inArray, isNull, lt, ne, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
 import { isActorSource } from '#modules/git/providers';
+import { labelInProject } from '#modules/labels/service';
 import { emitCommentEvent } from './webhook-payload';
 import { addedMentionHandles, parseMentionHandles, resolveMentionHandles } from '#shared/mentions';
 import { mentionReach, queueMentionRuns } from '#modules/mentions/service';
@@ -722,14 +723,14 @@ export async function userName(id: string | null): Promise<string | null> {
 }
 // Name snapshots for a set of labels in one query, resolved at change time so a log
 // entry keeps reading correctly after a label is renamed or deleted. An id outside
-// projectId, or with no label at all, is absent from the map.
+// projectId and its workspace, or with no label at all, is absent from the map.
 export async function labelNames(projectId: number, ids: number[]): Promise<Map<number, string>> {
   const out = new Map<number, string>();
   if (ids.length === 0) return out;
   const rows = await db
     .select({ id: label.id, name: label.name })
     .from(label)
-    .where(and(eq(label.projectId, projectId), inArray(label.id, ids)));
+    .where(and(labelInProject(projectId), inArray(label.id, ids)));
   for (const r of rows) out.set(r.id, r.name);
   return out;
 }

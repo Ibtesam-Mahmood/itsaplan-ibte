@@ -26,6 +26,8 @@
   "createdBy": "Автор",
   "createdDate": "Дата создания",
   "anyone": "Любой",
+  "labelFilter": "Метка",
+  "anyLabel": "Любая метка",
   "all": "За всё время",
   "today": "За 24 часа",
   "week": "За 7 дней",

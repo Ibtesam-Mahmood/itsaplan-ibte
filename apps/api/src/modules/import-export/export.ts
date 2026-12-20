@@ -14,6 +14,7 @@ import { eq, and, inArray } from 'drizzle-orm';
 import { HttpError } from '#shared/lib';
 import { actorText } from '#modules/git/providers';
 import { ofProject } from '#modules/cycles/service';
+import { labelInProject } from '#modules/labels/service';
 
 // A project's own data, read directly (no import_job involved) and shaped into a
 // self-contained, human-readable snapshot: states/cycles/parents/relations are named,
@@ -80,7 +81,7 @@ export async function exportProject(projectId: number): Promise<ProjectExport> {
   const labelRows = await db
     .select({ id: label.id, name: label.name, color: label.color })
     .from(label)
-    .where(eq(label.projectId, projectId));
+    .where(labelInProject(projectId));
   const labelNameById = new Map(labelRows.map((l) => [l.id, l.name]));
 
   const cycleRows = await db

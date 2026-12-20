@@ -26,6 +26,8 @@
   "createdBy": "أنشأها",
   "createdDate": "تاريخ الإنشاء",
   "anyone": "أي شخص",
+  "labelFilter": "التسمية",
+  "anyLabel": "أي تسمية",
   "all": "أي وقت",
   "today": "آخر 24 ساعة",
   "week": "آخر 7 أيام",

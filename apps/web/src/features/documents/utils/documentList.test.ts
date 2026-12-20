@@ -32,6 +32,12 @@ describe('documentMatchesFilters', () => {
     assert.equal(match('final'), true);
     assert.equal(match('draft'), false);
   });
+
+  test('keeps pages that carry the label', () => {
+    const tagged = { ...page('maya', '2026-11-01'), labelIds: [7] } as ProjectDocumentSummary;
+    assert.equal(documentMatchesFilters(tagged, null, 'all', now, null, {}, 7), true);
+    assert.equal(documentMatchesFilters(tagged, null, 'all', now, null, {}, 8), false);
+  });
 });
 
 describe('compareDocuments', () => {

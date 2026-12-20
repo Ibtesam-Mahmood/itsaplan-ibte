@@ -349,6 +349,7 @@ export const IssueLogResponse = t.Object({
   title: t.String(),
   body: t.String(),
   agentRunId: t.Nullable(t.Number()),
+  labelIds: t.Array(t.Number()),
   createdAt: t.String(),
 });
 
@@ -362,6 +363,10 @@ export const createIssueLogBody = t.Object({
 });
 
 export const updateIssueLogBody = t.Partial(t.Omit(createIssueLogBody, ['agentRunId']));
+
+export const listIssueLogsQuery = t.Object({
+  labelId: t.Optional(t.Numeric({ description: 'Only the logs that carry this label.' })),
+});
 
 // GET /issues/:issueId returns the full issue plus its custom field values, its
 // relations to other issues, the members watching it, and its checklists.

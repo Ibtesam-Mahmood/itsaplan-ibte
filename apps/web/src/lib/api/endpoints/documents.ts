@@ -100,6 +100,7 @@ export interface ProjectDocumentSummary extends DocumentSpace {
   updatedByUserId: string | null;
   createdAt: string;
   updatedAt: string;
+  labelIds: number[];
 }
 
 export interface ProjectDocument extends ProjectDocumentSummary {
@@ -673,4 +674,10 @@ export const updateDocumentSpaceSettings = (
   request<DocumentSpaceSettings>(`${spacePath(spaceKey)}/settings`, {
     method: 'PATCH',
     body: JSON.stringify(input),
+  });
+
+export const setDocumentLabels = (documentId: number, labelIds: number[]) =>
+  request<ProjectDocument>(`/documents/${documentId}/labels`, {
+    method: 'PUT',
+    body: JSON.stringify({ labelIds }),
   });

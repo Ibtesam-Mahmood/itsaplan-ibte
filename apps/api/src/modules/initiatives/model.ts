@@ -133,7 +133,7 @@ export const InitiativeLabelOptionsResponse = t.Object({
   labels: t.Array(
     t.Object({
       id: t.Number(),
-      projectId: t.Number(),
+      projectId: t.Nullable(t.Number()),
       groupId: t.Nullable(t.Number()),
       name: t.String(),
       color: t.String(),

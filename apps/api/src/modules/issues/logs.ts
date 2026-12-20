@@ -1,6 +1,7 @@
-import { agentRun, db, issue, issueLog, user } from '@repo/db';
-import { and, desc, eq } from 'drizzle-orm';
+import { agentRun, db, issue, issueLog, issueLogLabel, user } from '@repo/db';
+import { and, desc, eq, exists, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
+import { assertLabelsIn, labelInProject } from '#modules/labels/service';
 import { notifyIssueLog } from '#modules/notifications/service';
 import { recordActivity } from './activity';
 
@@ -19,6 +20,7 @@ export interface IssueLogRow {
   title: string;
   body: string;
   agentRunId: number | null;
+  labelIds: number[];
   createdAt: string;
 }
 
@@ -39,6 +41,8 @@ const logColumns = {
   title: issueLog.title,
   body: issueLog.body,
   agentRunId: issueLog.agentRunId,
+  labelIds: sql<number[]>`array(
+    SELECT l.label_id FROM ${issueLogLabel} l WHERE l.log_id = ${issueLog}.id ORDER BY l.label_id)`,
   createdAt: issueLog.createdAt,
 };
 
@@ -53,8 +57,30 @@ function mapLog(
 }
 
 // ponytail: whole list, newest first; page it when an issue holds hundreds of logs.
-export async function listIssueLogs(issueId: number): Promise<IssueLogRow[]> {
-  const rows = await selectLogs().where(eq(issueLog.issueId, issueId)).orderBy(desc(issueLog.id));
+export async function listIssueLogs(
+  issueId: number,
+  filter: { labelId?: number } = {},
+): Promise<IssueLogRow[]> {
+  const rows = await selectLogs()
+    .where(
+      and(
+        eq(issueLog.issueId, issueId),
+        filter.labelId === undefined
+          ? undefined
+          : exists(
+              db
+                .select({ one: sql`1` })
+                .from(issueLogLabel)
+                .where(
+                  and(
+                    eq(issueLogLabel.logId, issueLog.id),
+                    eq(issueLogLabel.labelId, filter.labelId),
+                  ),
+                ),
+            ),
+      ),
+    )
+    .orderBy(desc(issueLog.id));
   return rows.map(mapLog);
 }
 
@@ -120,4 +146,19 @@ export async function deleteIssueLog(logId: number): Promise<boolean> {
     .where(eq(issueLog.id, logId))
     .returning({ id: issueLog.id });
   return removed.length > 0;
+}
+
+// Replaces the labels of a log. A log takes the labels its issue takes.
+export async function setIssueLogLabels(
+  projectId: number,
+  logId: number,
+  labelIds: number[],
+): Promise<IssueLogRow> {
+  const ids = await assertLabelsIn(labelInProject(projectId), labelIds);
+  await db.transaction(async (tx) => {
+    await tx.delete(issueLogLabel).where(eq(issueLogLabel.logId, logId));
+    if (ids.length > 0)
+      await tx.insert(issueLogLabel).values(ids.map((labelId) => ({ logId, labelId })));
+  });
+  return requireLog(logId);
 }

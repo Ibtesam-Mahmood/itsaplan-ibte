@@ -15,6 +15,7 @@ const defaults: {
   kind: DocumentKind | null;
   // The value each select property of the chosen kind must hold.
   properties: Record<string, string>;
+  label: number | null;
   scroll: number;
 } = {
   sort: 'position',
@@ -23,6 +24,7 @@ const defaults: {
   range: 'all',
   kind: null,
   properties: {},
+  label: null,
   scroll: 0,
 };
 
@@ -33,6 +35,7 @@ export function useDocumentsRailView(spaceKey: string) {
   const range = DOCUMENT_CREATED_RANGES.includes(view.range) ? view.range : 'all';
   const kind = view.kind && DOCUMENT_KINDS.includes(view.kind) ? view.kind : null;
   const properties = kind ? (view.properties ?? {}) : {};
+  const labelId = view.label ?? null;
   return {
     sort,
     direction: view.direction === 'desc' ? ('desc' as const) : ('asc' as const),
@@ -40,11 +43,13 @@ export function useDocumentsRailView(spaceKey: string) {
     range,
     kind,
     properties,
+    labelId,
     filterCount:
       Number(view.creator !== null) +
       Number(range !== 'all') +
       Number(kind !== null) +
-      Object.keys(properties).length,
+      Object.keys(properties).length +
+      Number(labelId !== null),
     scroll: view.scroll,
     setView,
     clearFilters: () =>
@@ -54,6 +59,7 @@ export function useDocumentsRailView(spaceKey: string) {
         range: 'all',
         kind: null,
         properties: {},
+        label: null,
       })),
   };
 }

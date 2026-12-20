@@ -36,6 +36,7 @@ function document(id: number, parentId: number | null, title: string): ProjectDo
     updatedByUserId: null,
     createdAt: '2026-09-01T00:00:00.000Z',
     updatedAt: '2026-09-01T00:00:00.000Z',
+    labelIds: [],
   };
 }
 

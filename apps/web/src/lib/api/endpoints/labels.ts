@@ -2,7 +2,9 @@ import { request } from '@/lib/api/core/client';
 
 export interface Label {
   id: number;
-  projectId: number;
+  // A workspace label has projectId null and goes on items anywhere in its workspace.
+  projectId: number | null;
+  workspaceId: number | null;
   // The group this label belongs to, or null when ungrouped.
   groupId: number | null;
   name: string;
@@ -57,3 +59,6 @@ export const updateLabelGroup = (
 
 export const deleteLabelGroup = (projectKey: string, groupId: number) =>
   request<void>(`/projects/${projectKey}/label-groups/${groupId}`, { method: 'DELETE' });
+
+export const listWorkspaceLabels = (workspaceId: number) =>
+  request<Label[]>(`/workspaces/${workspaceId}/labels`);

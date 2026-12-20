@@ -13,6 +13,7 @@ export interface IssueLog {
   title: string;
   body: string;
   agentRunId: number | null;
+  labelIds: number[];
   createdAt: string;
 }
 

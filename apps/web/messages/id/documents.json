@@ -28,6 +28,8 @@
   "createdBy": "Dibuat oleh",
   "createdDate": "Tanggal dibuat",
   "anyone": "Siapa saja",
+  "labelFilter": "Label",
+  "anyLabel": "Label apa saja",
   "all": "Kapan saja",
   "today": "24 jam terakhir",
   "week": "7 hari terakhir",

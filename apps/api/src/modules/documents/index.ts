@@ -15,6 +15,7 @@ import { assertMcpAllowed, guards } from '#shared/guards';
 import { getProjectById, getProjectsByIds } from '#modules/projects/service';
 import { teamParams } from '#modules/teams/model';
 import { workspaceParams } from '#modules/workspaces/model';
+import { setLabelsBody } from '#modules/labels/model';
 import { spaceSharingEnabled } from '#modules/workspaces/service';
 import { emitRunsCanceled } from '#modules/agents/core/run-finished';
 import { noContent } from '#shared/http';
@@ -115,6 +116,7 @@ import {
   restoreDocument,
   restoreDocumentRevision,
   setDocumentAccess,
+  setDocumentLabels,
   setDocumentLocked,
   setDocumentPinned,
   seesDocument,
@@ -330,7 +332,7 @@ export const documentRoutes = new Elysia({
     async ({ params, user, query }) => {
       const userId = requireUser(user).id;
       const { spaces } = await homeSpaces(params.workspaceId, userId, idList(query.projects));
-      return listDocuments(spaces, userId, { q: query.q });
+      return listDocuments(spaces, userId, { q: query.q, labelId: query.labelId });
     },
     {
       params: workspaceParams,
@@ -346,6 +348,7 @@ export const documentRoutes = new Elysia({
         q: query.q,
         archived: query.archived === 'true',
         kind: query.kind,
+        labelId: query.labelId,
       }),
     {
       permission: ['documents', 'read'],
@@ -356,7 +359,7 @@ export const documentRoutes = new Elysia({
         summary: "List a project's documents",
         description:
           'List the document tree you can see, without content. q searches the Markdown. ' +
-          "kind=kb lists the project's knowledge base.",
+          "kind=kb lists the project's knowledge base. labelId keeps the documents with that label.",
         ...mcpTool('list_documents'),
       },
     },
@@ -422,6 +425,7 @@ export const documentRoutes = new Elysia({
         q: query.q,
         archived: query.archived === 'true',
         kind: query.kind,
+        labelId: query.labelId,
       }),
     {
       teamDocuments: 'read',
@@ -432,7 +436,7 @@ export const documentRoutes = new Elysia({
         summary: "List a team's own documents",
         description:
           "List the document tree of a team's own Docs, outside its projects, without content. " +
-          'q searches the Markdown.',
+          'q searches the Markdown; labelId keeps the documents with that label.',
         ...mcpTool('list_team_documents'),
       },
     },
@@ -482,6 +486,7 @@ export const documentRoutes = new Elysia({
         q: query.q,
         archived: query.archived === 'true',
         kind: query.kind,
+        labelId: query.labelId,
       }),
     {
       workspaceDocuments: 'read',
@@ -492,7 +497,7 @@ export const documentRoutes = new Elysia({
         summary: "List a workspace's own documents",
         description:
           "List the document tree of a workspace's own Docs, outside its teams and projects, " +
-          'without content. q searches the Markdown.',
+          'without content. q searches the Markdown; labelId keeps the documents with that label.',
         ...mcpTool('list_workspace_documents'),
       },
     },
@@ -1181,6 +1186,32 @@ export const documentRoutes = new Elysia({
           'private document takes its access; a private one that would open to other people ' +
           'this way moves only by its owner (403).',
         ...mcpTool('update_document'),
+      },
+    },
+  )
+  .put(
+    '/documents/:documentId/labels',
+    async ({ docs, user, params, body }) => {
+      const document = await setDocumentLabels(
+        docs.space,
+        params.documentId,
+        requireUser(user).id,
+        body.labelIds,
+      );
+      if (!document) throw new HttpError(404, 'Document not found');
+      return document;
+    },
+    {
+      document: 'edit',
+      params: documentParams,
+      body: setLabelsBody,
+      response: { 200: DocumentResponse, ...commonErrors },
+      detail: {
+        summary: "Set a document's labels",
+        description:
+          'Replace the labels of a document or artifact with labelIds: labels of its workspace, ' +
+          'and of its project for a project document.',
+        ...mcpTool('set_document_labels'),
       },
     },
   )

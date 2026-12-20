@@ -1,6 +1,7 @@
 import { Elysia, t, type DocumentDecoration } from 'elysia';
 import { applyActionBody } from '#modules/actions/model';
 import { applyAction } from '#modules/actions/service';
+import { setLabelsBody } from '#modules/labels/model';
 import { listIssueAgentRuns } from './agent-runs';
 import { mcpCompactTool, mcpTool } from '#mcp/generate';
 import { noContent } from '#shared/http';
@@ -95,6 +96,7 @@ import {
   deleteIssueLog,
   getIssueLogRef,
   listIssueLogs,
+  setIssueLogLabels,
   updateIssueLog,
 } from './logs';
 import { listIssueCycles } from './cycle-history';
@@ -157,6 +159,7 @@ import {
   IssueLogResponse,
   createIssueLogBody,
   updateIssueLogBody,
+  listIssueLogsQuery,
   IssueWithFieldsResponse,
   IssueSearchHitResponse,
   CrossProjectIssueHitResponse,
@@ -374,6 +377,11 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
         },
       };
     },
+    // Labels on a log are the issue's business, not only its author's.
+    logOfIssue: entityGuard('work_items', 'Log not found', async (p) => {
+      const entry = await getIssueLogRef(Number(p.logId));
+      return entry?.projectId ?? null;
+    }),
     // The project an issue moves to: the caller must be allowed to create issues there,
     // on top of the delete the issue's own project asks for through workItem.
     moveTarget(_enabled: boolean) {
@@ -1622,15 +1630,16 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
 
   // decision: MCP names follow the verb_resource convention the catalog search reads
   // (create_issue_log), not the task file's issue_log_create.
-  .get('/issues/:issueId/logs', async ({ params }) => listIssueLogs(params.issueId), {
+  .get('/issues/:issueId/logs', async ({ params, query }) => listIssueLogs(params.issueId, query), {
     params: issueParams,
+    query: listIssueLogsQuery,
     workItem: 'read',
     response: { 200: t.Array(IssueLogResponse), ...commonErrors },
     detail: {
       summary: "List an issue's logs",
       description:
         'List the typed work logs (dev, review, other) on an issue or subtask, newest first. ' +
-        'The body is Markdown.',
+        'The body is Markdown. labelId keeps the logs with that label.',
       ...mcpTool('list_issue_logs'),
     },
   })
@@ -1683,6 +1692,24 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
         summary: 'Delete a log',
         description: 'Delete a log you wrote.',
         ...mcpTool('delete_issue_log'),
+      },
+    },
+  )
+
+  .put(
+    '/issue-logs/:logId/labels',
+    async ({ params, body, projectId }) =>
+      setIssueLogLabels(projectId, params.logId, body.labelIds),
+    {
+      body: setLabelsBody,
+      params: issueLogParams,
+      logOfIssue: 'edit',
+      response: { 200: IssueLogResponse, ...commonErrors },
+      detail: {
+        summary: "Set a log's labels",
+        description:
+          "Replace the labels of a log with labelIds: its project's labels and its workspace's.",
+        ...mcpTool('set_issue_log_labels'),
       },
     },
   )

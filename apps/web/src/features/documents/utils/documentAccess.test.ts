@@ -31,6 +31,7 @@ function page(id: number, patch: Partial<ProjectDocumentSummary> = {}): ProjectD
     updatedByUserId: null,
     createdAt: '2026-09-01T00:00:00.000Z',
     updatedAt: '2026-09-01T00:00:00.000Z',
+    labelIds: [],
     ...patch,
   };
 }

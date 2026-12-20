@@ -25,7 +25,7 @@ export default function SettingsLabelsPage() {
           projectKey={project.project.ref}
           resource={section.resource}
           groups={project.labelGroups}
-          labels={project.labels}
+          labels={project.labels.filter((l) => l.projectId !== null)}
         />
       }
     >

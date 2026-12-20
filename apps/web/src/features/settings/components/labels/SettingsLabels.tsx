@@ -67,7 +67,8 @@ export default function SettingsLabels({ project }: { project: ProjectDetail }) 
     project.labels.filter((l) => l.groupId === groupId).length;
   const hasGroups = project.labelGroups.length > 0;
   const activeLabel = activeId != null ? project.labels.find((l) => l.id === activeId) : null;
-  const ungroupedLabels = project.labels.filter((l) => l.groupId == null);
+  // The workspace's labels come with the project's; they are not changed here.
+  const ungroupedLabels = project.labels.filter((l) => l.groupId == null && l.projectId !== null);
   const addingUngrouped = labelForm?.mode === 'add' && labelForm.groupId === null;
 
   function toggle(key: string) {

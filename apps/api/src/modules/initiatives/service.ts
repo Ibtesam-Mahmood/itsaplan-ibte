@@ -998,7 +998,7 @@ export async function initiativeLabelOptions(
 
 interface LabelOption {
   id: number;
-  projectId: number;
+  projectId: number | null;
   groupId: number | null;
   name: string;
   color: string;

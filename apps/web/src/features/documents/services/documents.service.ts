@@ -48,6 +48,7 @@ import {
   restoreDocument,
   setDocumentFavorite,
   setDocumentPinned,
+  setDocumentLabels,
   listDocumentRevisions,
   visitDocument,
   listDocumentAssets,
@@ -63,6 +64,7 @@ import {
   enableDocumentShare,
   listProjectShares,
 } from '@/lib/api/endpoints/share';
+import { listWorkspaceLabels } from '@/lib/api/endpoints/labels';
 import { qk } from '@/services/queryKeys';
 import { applyDocumentPinOrder, documentPinPlacement } from '../utils/documentHome';
 import { applyOptimisticDocumentMove, type DocumentPlacement } from '../utils/documentMove';
@@ -754,4 +756,22 @@ export function useDeleteDocument(spaceKey: string | null) {
       invalidateLists(qc, spaceKey);
     },
   });
+}
+
+// The labels of the whole workspace: those a page anywhere in it takes.
+export function useWorkspaceLabelsQuery(workspaceId: number | null) {
+  return useQuery({
+    queryKey: qk.workspaceLabels(workspaceId ?? 0),
+    queryFn: () => listWorkspaceLabels(workspaceId!),
+    enabled: workspaceId !== null,
+    staleTime: 60_000,
+  });
+}
+
+export function useSetDocumentLabels(spaceKey: string | null) {
+  return useDocumentMutation(
+    spaceKey,
+    ({ documentId, labelIds }: { documentId: number; labelIds: number[] }) =>
+      setDocumentLabels(documentId, labelIds),
+  );
 }

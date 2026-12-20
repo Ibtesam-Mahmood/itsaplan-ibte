@@ -661,13 +661,15 @@ export const labelGroup = pgTable(
   (t) => [unique().on(t.projectId, t.name)],
 );
 
+// A label of one project, or of a whole workspace (project_id NULL, workspace_id set). A
+// workspace label goes on the issues, logs and documents anywhere in its workspace. Only a
+// project label has a group.
 export const label = pgTable(
   'label',
   {
     id: serial('id').primaryKey(),
-    projectId: integer('project_id')
-      .notNull()
-      .references(() => project.id, { onDelete: 'cascade' }),
+    projectId: integer('project_id').references(() => project.id, { onDelete: 'cascade' }),
+    workspaceId: integer('workspace_id').references(() => workspace.id, { onDelete: 'cascade' }),
     groupId: integer('group_id').references(() => labelGroup.id, {
       onDelete: 'set null',
     }),
@@ -675,7 +677,11 @@ export const label = pgTable(
     color: text('color').notNull().default('#6b7280'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [unique().on(t.projectId, t.name)],
+  (t) => [
+    unique().on(t.projectId, t.name),
+    uniqueIndex('label_workspace_name_idx').on(t.workspaceId, t.name),
+    check('label_scope_check', sql`(${t.projectId} IS NULL) <> (${t.workspaceId} IS NULL)`),
+  ],
 );
 
 // AI agents owned by a team. Each agent is backed by a hidden bot user
@@ -2667,6 +2673,19 @@ export const issueLog = pgTable(
   ],
 );
 
+export const issueLogLabel = pgTable(
+  'issue_log_label',
+  {
+    logId: integer('log_id')
+      .notNull()
+      .references(() => issueLog.id, { onDelete: 'cascade' }),
+    labelId: integer('label_id')
+      .notNull()
+      .references(() => label.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.logId, t.labelId] })],
+);
+
 // A project's agent board: a stream of threads where working agents and people post updates,
 // claim the paths they change, flag conflicts and ask for help. A thread is a post with no
 // parent; its replies point at it. Resolving is done on the thread's first post.
@@ -3183,6 +3202,20 @@ export const projectDocumentMember = pgTable(
     primaryKey({ columns: [t.documentId, t.userId] }),
     index('project_document_member_user_idx').on(t.userId),
   ],
+);
+
+// The labels of a Docs page or artifact: its workspace's, and its project's for a project page.
+export const documentLabel = pgTable(
+  'document_label',
+  {
+    documentId: integer('document_id')
+      .notNull()
+      .references(() => projectDocument.id, { onDelete: 'cascade' }),
+    labelId: integer('label_id')
+      .notNull()
+      .references(() => label.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.documentId, t.labelId] })],
 );
 
 // Explicit links between Docs pages and work items. The relation is intentionally

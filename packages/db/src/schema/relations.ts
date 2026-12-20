@@ -35,6 +35,10 @@ export const teamRelations = relations(team, ({ one }) => ({
   workspace: one(workspace, { fields: [team.workspaceId], references: [workspace.id] }),
 }));
 
+export const workspaceRelations = relations(workspace, ({ many }) => ({
+  labels: many(label),
+}));
+
 export const projectColumnRelations = relations(projectColumn, ({ one }) => ({
   project: one(project, { fields: [projectColumn.projectId], references: [project.id] }),
 }));
@@ -45,6 +49,7 @@ export const issueTypeRelations = relations(issueType, ({ one }) => ({
 
 export const labelRelations = relations(label, ({ one }) => ({
   project: one(project, { fields: [label.projectId], references: [project.id] }),
+  workspace: one(workspace, { fields: [label.workspaceId], references: [workspace.id] }),
 }));
 
 export const labelGroupRelations = relations(labelGroup, ({ one }) => ({

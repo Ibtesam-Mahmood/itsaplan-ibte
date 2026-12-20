@@ -28,6 +28,8 @@
   "createdBy": "Créée par",
   "createdDate": "Date de création",
   "anyone": "Tout le monde",
+  "labelFilter": "Étiquette",
+  "anyLabel": "N’importe quelle étiquette",
   "all": "Toute période",
   "today": "Dernières 24 heures",
   "week": "7 derniers jours",

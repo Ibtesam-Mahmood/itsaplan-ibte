@@ -28,6 +28,8 @@
   "createdBy": "Oluşturan",
   "createdDate": "Oluşturulma tarihi",
   "anyone": "Herhangi biri",
+  "labelFilter": "Etiket",
+  "anyLabel": "Herhangi bir etiket",
   "all": "Tüm zamanlar",
   "today": "Son 24 saat",
   "week": "Son 7 gün",

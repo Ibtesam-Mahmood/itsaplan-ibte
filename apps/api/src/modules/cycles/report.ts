@@ -338,7 +338,7 @@ export function scopeLabels(withScope: SQL) {
     SELECT il.label_id AS "labelId", ${tally()} AS total, ${tally(COMPLETED)} AS completed
       FROM scope
       JOIN issue_label il USING (issue_id)
-      JOIN label l ON l.id = il.label_id AND l.project_id = scope.project_id
+      JOIN label l ON l.id = il.label_id AND (l.project_id = scope.project_id OR l.project_id IS NULL)
      GROUP BY il.label_id
      ORDER BY count(issue_id) DESC, il.label_id`);
 }

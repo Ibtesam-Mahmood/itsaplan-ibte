@@ -26,6 +26,8 @@
   "createdBy": "建立者",
   "createdDate": "建立日期",
   "anyone": "任何人",
+  "labelFilter": "標籤",
+  "anyLabel": "任意標籤",
   "all": "不限時間",
   "today": "過去 24 小時",
   "week": "過去 7 天",

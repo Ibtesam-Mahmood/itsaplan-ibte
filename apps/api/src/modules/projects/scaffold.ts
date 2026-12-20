@@ -21,7 +21,10 @@ function loadSetups(projectIds: number[]) {
       team: {
         columns: { sharingSelected: true },
         with: {
-          workspace: { columns: { id: true, sharingEnabled: true, sharingTeamsOnly: true } },
+          workspace: {
+            columns: { id: true, sharingEnabled: true, sharingTeamsOnly: true },
+            with: { labels: { orderBy: (l, { asc }) => asc(l.name) } },
+          },
         },
       },
       columns: { orderBy: (c, { asc }) => [stateTypeOrder(c.stateType), asc(c.position)] },
@@ -100,7 +103,8 @@ export async function projectScaffolds(projects: ProjectRow[]) {
       project,
       columns: setup?.columns.map(mapColumn) ?? [],
       issueTypes: setup?.issueTypes.map(mapIssueType) ?? [],
-      labels: setup?.labels.map(mapLabel) ?? [],
+      // The workspace's labels go on the project's issues too. They follow its own.
+      labels: [...(setup?.labels ?? []), ...(workspace?.labels ?? [])].map(mapLabel),
       labelGroups: setup?.labelGroups.map(mapLabelGroup) ?? [],
       assignees: setup ? assignees(setup.members) : [],
       customFields: setup?.customFields.map((f) => mapField(f, f.options.map(mapOption))) ?? [],

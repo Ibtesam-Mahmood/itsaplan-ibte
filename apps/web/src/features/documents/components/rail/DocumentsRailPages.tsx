@@ -41,7 +41,15 @@ export default function DocumentsRailPages({
   const view = useDocumentsRailView(spaceKey);
   const now = Date.now();
   const shown = documents.filter((document) =>
-    documentMatchesFilters(document, view.creatorId, view.range, now, view.kind, view.properties),
+    documentMatchesFilters(
+      document,
+      view.creatorId,
+      view.range,
+      now,
+      view.kind,
+      view.properties,
+      view.labelId,
+    ),
   );
 
   if (shown.length === 0) {

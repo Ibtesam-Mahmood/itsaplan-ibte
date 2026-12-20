@@ -25,6 +25,7 @@ import { and, asc, eq, inArray, isNotNull, notInArray, or, sql } from 'drizzle-o
 import { HttpError } from '#shared/lib';
 import type { ProjectRow } from '#modules/projects/service';
 import { assertWipLimit } from '#modules/columns/service';
+import { labelInProject } from '#modules/labels/service';
 import { getIssue, recordParentChange, type IssueRow } from './service';
 import { recordActivity, textSide } from './activity';
 import { checklistGateBreach } from './checklists';
@@ -299,21 +300,33 @@ export async function moveIssue(
   return (await getIssue(issueId))!;
 }
 
-// The target project's labels the moved issues carry, matched by name.
+// The labels the moved issues carry in the target project: a project label becomes the
+// target's label of the same name, and a workspace label stays while the target is in its
+// workspace.
 async function mapLabels(
   issueIds: number[],
   targetProjectId: number,
 ): Promise<{ issueId: number; labelId: number }[]> {
   const targetLabel = db
-    .select({ id: label.id, name: label.name })
+    .select({ id: label.id, projectId: label.projectId, name: label.name })
     .from(label)
-    .where(eq(label.projectId, targetProjectId))
+    .where(labelInProject(targetProjectId))
     .as('target_label');
   return db
     .select({ issueId: issueLabel.issueId, labelId: targetLabel.id })
     .from(issueLabel)
     .innerJoin(label, eq(label.id, issueLabel.labelId))
-    .innerJoin(targetLabel, eq(targetLabel.name, label.name))
+    .innerJoin(
+      targetLabel,
+      or(
+        eq(targetLabel.id, label.id),
+        and(
+          isNotNull(label.projectId),
+          isNotNull(targetLabel.projectId),
+          eq(targetLabel.name, label.name),
+        ),
+      ),
+    )
     .where(inArray(issueLabel.issueId, issueIds));
 }
 

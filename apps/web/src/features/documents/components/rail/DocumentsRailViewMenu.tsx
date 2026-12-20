@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Calendar, User, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, Tag, User, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
 import { useDocumentSpace } from '../../context/documentSpace';
 import { useDocumentsRailView } from '../../hooks/useDocumentsRailView';
+import { useWorkspaceLabelsQuery } from '../../services/documents.service';
 import { DOCUMENT_CREATED_RANGES, DOCUMENT_SORTS } from '../../utils/documentList';
 import DocumentIconButton from '../DocumentIconButton';
 import DocumentsRailFilter from './DocumentsRailFilter';
@@ -33,6 +34,8 @@ export default function DocumentsRailViewMenu({
   const t = useTranslations('documents');
   const space = useDocumentSpace();
   const view = useDocumentsRailView(spaceKey);
+  const labels =
+    useWorkspaceLabelsQuery(space?.workspaceId ?? documents[0]?.workspaceId ?? null).data ?? [];
   const authorNames = Object.fromEntries(
     (space?.people ?? []).map((candidate) => [candidate.userId, candidate.name]),
   );
@@ -44,7 +47,7 @@ export default function DocumentsRailViewMenu({
   const creatorIds = Array.from(
     new Set(documents.flatMap((document) => document.createdByUserId ?? [])),
   ).sort((a, b) => name(a).localeCompare(name(b)));
-  const filter = (key: 'creator' | 'range') => ({
+  const filter = (key: 'creator' | 'range' | 'label') => ({
     open: openFilter === key,
     onOpenChange: (open: boolean) => setOpenFilter(open ? key : null),
   });
@@ -114,6 +117,22 @@ export default function DocumentsRailViewMenu({
         openFilter={openFilter}
         onOpenFilterChange={setOpenFilter}
       />
+      {labels.length > 0 && (
+        <DocumentsRailFilter
+          icon={<Tag />}
+          label={t('labelFilter')}
+          value={view.labelId}
+          options={[
+            { value: null, label: t('anyLabel') },
+            ...labels.map((label) => ({ value: label.id, label: label.name })),
+          ]}
+          onSelect={(label) => {
+            view.setView((previous) => ({ ...previous, label }));
+            setOpenFilter(null);
+          }}
+          {...filter('label')}
+        />
+      )}
       {view.filterCount > 0 && (
         <>
           <div className="-mx-1 my-1 h-px bg-border" />

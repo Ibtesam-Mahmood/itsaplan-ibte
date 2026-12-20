@@ -148,6 +148,13 @@ or on the request body is checked in the handler or the service.
   paid for. They are locked in the same way, a request or a run there is told the build's reason
   in place of the limit's, and the web app shows `WorkspaceLocked` of `@/cloud` in their pages,
   which such a build replaces.
+- **Labels:** a label belongs to one project or to the whole workspace. The workspace's owner and
+  admins create, rename and delete its workspace labels. Anyone in one of its teams lists them.
+  Anyone else gets 404. Project labels follow the `labels` permissions of the project.
+- **Where a label goes:** an issue or a log takes its project's labels and its workspace's. A Docs
+  page or artifact takes its workspace's labels, and its project's labels on a project page. Any
+  other label answers 400. Labelling a log needs `work_items` `edit`, not authorship. Labelling a
+  page needs `documents` `edit` on it.
 - **SCIM** is set up in god mode (`/god/scim`) for the instance. The `workspaceScim` routes are the
   workspace owner's, and answer 403 unless SCIM is set up per workspace. See `docs/dev/scim.md`.
 

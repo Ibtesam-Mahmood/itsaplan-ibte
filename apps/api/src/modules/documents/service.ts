@@ -3,6 +3,7 @@ import {
   db,
   documentAsset,
   documentComment,
+  documentLabel,
   favorite,
   lockWorkspaceStorage,
   notification,
@@ -45,6 +46,7 @@ import {
   isSafeLinkHref,
 } from '@repo/editor';
 import { HttpError, iso, likePattern, shareLive, storable } from '#shared/lib';
+import { assertLabelsIn, labelInSpace } from '#modules/labels/service';
 import { documentMentionHandles, fanOutTextMentions } from './mentions';
 import {
   applyAccessToSubpages,
@@ -152,6 +154,7 @@ export interface DocumentSummaryRow {
   updatedByUserId: string | null;
   createdAt: string;
   updatedAt: string;
+  labelIds: number[];
 }
 
 export interface DocumentRow extends DocumentSummaryRow {
@@ -170,7 +173,7 @@ export interface DocumentRow extends DocumentSummaryRow {
   accessFromParent: boolean;
 }
 
-type DocumentRowColumns = Omit<DocumentRow, 'hasSubpages' | 'accessFromParent'>;
+type DocumentRowColumns = Omit<DocumentRow, 'hasSubpages' | 'accessFromParent' | 'labelIds'>;
 
 export interface DocumentRevisionSummaryRow {
   id: number;
@@ -241,8 +244,9 @@ function mapDocument(
 
 function summaryOf(
   row: typeof projectDocument.$inferSelect,
-  isFavorite = false,
-  hasMembers = false,
+  isFavorite: boolean,
+  hasMembers: boolean,
+  labelIds: number[],
 ): DocumentSummaryRow {
   const {
     content: _content,
@@ -254,7 +258,7 @@ function summaryOf(
     shareIncludeIssues: _shareIncludeIssues,
     ...summary
   } = mapDocument(row, isFavorite);
-  return { ...summary, visibility: visibilityOf(row.isPrivate, hasMembers) };
+  return { ...summary, visibility: visibilityOf(row.isPrivate, hasMembers), labelIds };
 }
 
 function mapRevision(row: typeof projectDocumentRevision.$inferSelect): DocumentRevisionRow {
@@ -395,7 +399,12 @@ export async function homeSpaces(workspaceId: number, userId: string, projectIds
   };
 }
 
-// A page's summary columns: everything but its text, and whether it is shared with chosen people.
+const pageLabelIds = sql<number[]>`array(
+  SELECT l.label_id FROM ${documentLabel} l
+  WHERE l.document_id = ${projectDocument.id} ORDER BY l.label_id)`;
+
+// A page's summary columns: everything but its text, whether it is shared with chosen people,
+// and its labels.
 const {
   content: _content,
   contentJson: _contentJson,
@@ -409,10 +418,12 @@ const summaryColumns = {
       .from(projectDocumentMember)
       .where(eq(projectDocumentMember.documentId, projectDocument.id)),
   )}`,
+  labelIds: pageLabelIds,
 };
 
 type SummarySource = Omit<typeof projectDocument.$inferSelect, 'content' | 'contentJson'> & {
   hasMembers: boolean;
+  labelIds: number[];
 };
 
 // The user's favorites among the pages of these spaces, read beside the pages themselves.
@@ -429,8 +440,13 @@ async function favoriteIdsIn(spaces: DocumentSpace[], userId: string): Promise<S
 // parent the user cannot see.
 function summariesOf(rows: SummarySource[], favorites: ReadonlySet<number>): DocumentSummaryRow[] {
   const loaded = new Set(rows.map((row) => row.id));
-  return rows.map(({ hasMembers, ...row }) => ({
-    ...summaryOf({ ...row, content: '', contentJson: null }, favorites.has(row.id), hasMembers),
+  return rows.map(({ hasMembers, labelIds, ...row }) => ({
+    ...summaryOf(
+      { ...row, content: '', contentJson: null },
+      favorites.has(row.id),
+      hasMembers,
+      labelIds,
+    ),
     parentId: row.parentId !== null && loaded.has(row.parentId) ? row.parentId : null,
   }));
 }
@@ -438,7 +454,7 @@ function summariesOf(rows: SummarySource[], favorites: ReadonlySet<number>): Doc
 export async function listDocuments(
   spaces: DocumentSpace[],
   userId: string,
-  options: { q?: string; archived?: boolean; kind?: DocumentKind } = {},
+  options: { q?: string; archived?: boolean; kind?: DocumentKind; labelId?: number } = {},
 ): Promise<DocumentSummaryRow[]> {
   if (spaces.length === 0) return [];
   const term = storable(options.q?.trim());
@@ -448,6 +464,21 @@ export async function listDocuments(
     options.archived ? isNotNull(projectDocument.archivedAt) : isNull(projectDocument.archivedAt),
   ];
   if (options.kind) conditions.push(eq(projectDocument.kind, options.kind));
+  if (options.labelId !== undefined) {
+    conditions.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(documentLabel)
+          .where(
+            and(
+              eq(documentLabel.documentId, projectDocument.id),
+              eq(documentLabel.labelId, options.labelId),
+            ),
+          ),
+      ),
+    );
+  }
   if (term) {
     conditions.push(
       or(
@@ -629,9 +660,24 @@ export async function getDocument(
     .from(projectDocument)
     .where(and(eq(projectDocument.id, documentId), inSpace(space), documentVisibleTo(userId)));
   if (!found) return null;
-  const { isFavorite, visibleParentId, memberIds, hasSubpages, accessFromParent, ...row } = found;
+  const {
+    isFavorite,
+    visibleParentId,
+    memberIds,
+    hasSubpages,
+    accessFromParent,
+    labelIds,
+    ...row
+  } = found;
   return expandDocumentBlocks(
-    mapForReader(row, { isFavorite, visibleParentId, memberIds, hasSubpages, accessFromParent }),
+    mapForReader(row, {
+      isFavorite,
+      visibleParentId,
+      memberIds,
+      hasSubpages,
+      accessFromParent,
+      labelIds,
+    }),
     { ...space, documentId, userId },
   );
 }
@@ -910,6 +956,7 @@ function readerColumns(userId: string) {
         .from(parentPage)
         .where(and(eq(parentPage.id, projectDocument.parentId), eq(parentPage.isPrivate, true))),
     )}`,
+    labelIds: pageLabelIds,
   };
 }
 
@@ -919,11 +966,12 @@ type ReaderFields = {
   memberIds: string[];
   hasSubpages: boolean;
   accessFromParent: boolean;
+  labelIds: number[];
 };
 
 function mapForReader(
   row: typeof projectDocument.$inferSelect,
-  { isFavorite, visibleParentId, memberIds, hasSubpages, accessFromParent }: ReaderFields,
+  { isFavorite, visibleParentId, memberIds, hasSubpages, accessFromParent, labelIds }: ReaderFields,
 ): DocumentRow {
   return {
     ...mapDocument(
@@ -933,7 +981,25 @@ function mapForReader(
     ),
     hasSubpages,
     accessFromParent,
+    labelIds,
   };
+}
+
+// Replaces the labels of a page. A page takes its workspace's labels, and its project's in a
+// project space.
+export async function setDocumentLabels(
+  space: DocumentSpace,
+  documentId: number,
+  userId: string,
+  labelIds: number[],
+): Promise<DocumentRow | null> {
+  const ids = await assertLabelsIn(labelInSpace(space), labelIds);
+  await db.transaction(async (tx) => {
+    await tx.delete(documentLabel).where(eq(documentLabel.documentId, documentId));
+    if (ids.length > 0)
+      await tx.insert(documentLabel).values(ids.map((labelId) => ({ documentId, labelId })));
+  });
+  return getDocument(space, documentId, userId);
 }
 
 async function mapDocumentForUser(

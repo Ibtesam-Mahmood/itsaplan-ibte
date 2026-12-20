@@ -8,6 +8,7 @@ import Avatar from '@/components/common/Avatar';
 import { useRelativeTime } from '@/context/relativeTimeContext';
 import { useDocumentIssueLinksQuery } from '../../services/documents.service';
 import { DOCUMENT_ACCESS_ICON } from '../../utils/documentAccess';
+import DocumentLabelsSelect from './DocumentLabelsSelect';
 
 const CHIP =
   'inline-flex h-7 items-center gap-1.5 rounded-full bg-muted/70 ps-2 pe-2.5 [&_svg]:size-3.5 [&_svg]:shrink-0';
@@ -97,6 +98,7 @@ export default function DocumentPageProperties({
           </>,
           interactive ? () => onOpenDetails('work') : undefined,
         )}
+      <DocumentLabelsSelect spaceKey={spaceKey} document={document} editable={interactive} />
     </div>
   );
 }

@@ -18,9 +18,11 @@ export function documentMatchesFilters(
   now: number,
   kind: DocumentKind | null = null,
   properties: Record<string, string> = {},
+  labelId: number | null = null,
 ): boolean {
   if (creatorId !== null && document.createdByUserId !== creatorId) return false;
   if (kind !== null && document.kind !== kind) return false;
+  if (labelId !== null && !document.labelIds.includes(labelId)) return false;
   if (
     Object.entries(properties).some(([key, value]) => documentProperties(document)[key] !== value)
   ) {

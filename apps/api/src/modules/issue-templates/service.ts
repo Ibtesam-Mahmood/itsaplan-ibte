@@ -1,7 +1,8 @@
-import { db, issueTemplate, issueTemplateLabel, issueType, label, projectColumn } from '@repo/db';
+import { db, issueTemplate, issueTemplateLabel, issueType, projectColumn } from '@repo/db';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { HttpError } from '#shared/lib';
 import { assertAssignableMember } from '#modules/members/service';
+import { assertLabelsIn, labelInProject } from '#modules/labels/service';
 
 // Data access for issue templates: the presets a new issue can be created from.
 // Every template belongs to a project, and each of its properties is optional —
@@ -118,15 +119,7 @@ async function assertPresets(
     if (rows.length === 0) throw new HttpError(400, 'Column must belong to this project');
   }
   await assertAssignableMember(projectId, input.assigneeUserId, currentAssigneeUserId);
-  const labelIds = [...new Set(input.labelIds ?? [])];
-  if (labelIds.length > 0) {
-    const rows = await db
-      .select({ id: label.id })
-      .from(label)
-      .where(and(eq(label.projectId, projectId), inArray(label.id, labelIds)));
-    if (rows.length !== labelIds.length)
-      throw new HttpError(400, 'Labels must belong to this project');
-  }
+  await assertLabelsIn(labelInProject(projectId), input.labelIds);
 }
 
 // Writes the label set a template should end up with.

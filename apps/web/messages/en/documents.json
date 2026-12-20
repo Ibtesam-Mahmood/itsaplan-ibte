@@ -28,6 +28,8 @@
   "createdBy": "Created by",
   "createdDate": "Created date",
   "anyone": "Anyone",
+  "labelFilter": "Label",
+  "anyLabel": "Any label",
   "all": "Any time",
   "today": "Past 24 hours",
   "week": "Past 7 days",

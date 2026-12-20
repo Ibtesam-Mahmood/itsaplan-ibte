@@ -121,6 +121,9 @@ const DocumentSummaryResponse = t.Object({
   updatedByUserId: t.Nullable(t.String()),
   createdAt: t.String(),
   updatedAt: t.String(),
+  labelIds: t.Array(t.Number(), {
+    description: "Its labels: its workspace's, and its project's for a project page.",
+  }),
 });
 
 export const DocumentResponse = t.Composite([
@@ -162,9 +165,14 @@ export const documentsHomeQuery = t.Object({
   ),
 });
 
+const labelFilter = t.Optional(
+  t.Numeric({ description: 'Only the documents that carry this label.' }),
+);
+
 export const documentsSearchQuery = t.Object({
   projects: projectsOfHome,
   q: t.Optional(t.String({ maxLength: 200 })),
+  labelId: labelFilter,
 });
 
 export const linkableDocumentsQuery = t.Object({
@@ -179,6 +187,7 @@ export const listDocumentsQuery = t.Object({
     }),
   ),
   kind: t.Optional(documentKind),
+  labelId: labelFilter,
 });
 
 const documentFields = {

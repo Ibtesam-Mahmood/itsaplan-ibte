@@ -108,7 +108,9 @@ The issue's Logs tab lists them.
 - A log may name an agent run of the issue's project in `agentRunId`.
 - A new log adds one entry to the issue's activity and a `logged` notification for each watcher
   except the author.
-- An internal agent writes logs only with the Write work logs action turned on.
+- An internal agent writes and labels logs only with the Write work logs action turned on.
+- Anyone with `work_items` `edit` sets the labels of a log, its author or not. The labels of its
+  project and of its workspace are allowed.
 
 ### Limitations
 

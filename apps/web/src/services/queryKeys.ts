@@ -166,6 +166,7 @@ export const qk = {
     ['workspaceDocumentsSearch', workspaceId, projectIds.join(','), q] as const,
   documentSpaceSettings: (spaceKey: string) => ['documents', spaceKey, 'settings'] as const,
   documentProperties: (projectKey: string) => ['documents', projectKey, 'properties'] as const,
+  workspaceLabels: (workspaceId: number) => ['workspaceLabels', workspaceId] as const,
   documentAccessCandidates: (spaceKey: string) =>
     ['documents', spaceKey, 'accessCandidates'] as const,
   projectShares: (projectKey: string) => ['project-shares', projectKey] as const,

@@ -4,7 +4,6 @@ import {
   issue,
   issueStatus,
   issueLabel,
-  label,
   projectColumn,
   issueType,
   issueFieldValue,
@@ -45,6 +44,7 @@ import type { IssueQuery } from '#modules/agents/core/issue-query';
 import { iso, num, numOrNull, shareLive, HttpError, storable } from '#shared/lib';
 import type { ProjectRow } from '#modules/projects/service';
 import { projectRefSql } from '#modules/teams/ref';
+import { assertLabelsIn, labelInProject } from '#modules/labels/service';
 import { assertProjectFeature } from '#shared/access';
 import {
   getCustomFieldById,
@@ -1087,16 +1087,9 @@ export async function assertTreeLink(
     throw new HttpError(400, `Subtasks can be nested at most ${MAX_SUBTASK_DEPTH} levels deep`);
 }
 
-// Enforces that every label belongs to the issue's project — the issue_label
-// foreign key only requires the label to exist somewhere. Throws 400 otherwise.
+// An issue takes the labels of its project and of its workspace.
 export async function assertIssueLabels(projectId: number, labelIds?: number[]): Promise<void> {
-  const ids = [...new Set(labelIds ?? [])];
-  if (ids.length === 0) return;
-  const rows = await db
-    .select({ id: label.id })
-    .from(label)
-    .where(and(eq(label.projectId, projectId), inArray(label.id, ids)));
-  if (rows.length !== ids.length) throw new HttpError(400, 'Labels must belong to this project');
+  await assertLabelsIn(labelInProject(projectId), labelIds);
 }
 
 // ISO 'YYYY-MM-DD' strings order correctly as plain strings. One date alone, or

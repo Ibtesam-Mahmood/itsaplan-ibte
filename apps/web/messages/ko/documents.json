@@ -28,6 +28,8 @@
   "createdBy": "생성자",
   "createdDate": "생성일",
   "anyone": "모든 사용자",
+  "labelFilter": "라벨",
+  "anyLabel": "모든 라벨",
   "all": "전체 기간",
   "today": "최근 24시간",
   "week": "최근 7일",

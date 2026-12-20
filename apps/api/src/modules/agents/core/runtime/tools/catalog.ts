@@ -113,7 +113,9 @@ export const AGENT_ACTIONS: ToolMeta[] = [
     group: 'issues',
     label: 'Write work logs',
     description:
-      'Write a typed log (dev, review, other) on an issue with the breakdown of the work.',
+      'Write a typed log (dev, review, other) on an issue with the breakdown of the work, and ' +
+      'label it.',
+    needs: ['set_issue_log_labels'],
     always: false,
   },
   {
@@ -268,7 +270,8 @@ export const AGENT_ACTIONS: ToolMeta[] = [
     key: 'update_document',
     group: 'documents',
     label: 'Update documents',
-    description: 'Edit document titles, Markdown content, nesting, and order.',
+    description: 'Edit document titles, Markdown content, nesting, order and labels.',
+    needs: ['set_document_labels'],
     always: false,
   },
   {
