@@ -114,6 +114,8 @@ describe('normalizeToolKeys', () => {
       'export_document',
       'set_document_access',
       'transfer_document_ownership',
+      'set_artifact_state',
+      'set_document_properties',
     ];
     expect(normalizeToolKeys(keys)).toEqual(keys);
   });

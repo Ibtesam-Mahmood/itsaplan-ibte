@@ -275,6 +275,21 @@ export const AGENT_ACTIONS: ToolMeta[] = [
     always: false,
   },
   {
+    key: 'set_artifact_state',
+    group: 'documents',
+    label: 'Save artifact state',
+    description: "Read and change the saved state of the project's artifacts.",
+    needs: ['get_artifact_state'],
+    always: false,
+  },
+  {
+    key: 'set_document_properties',
+    group: 'documents',
+    label: 'Define document properties',
+    description: 'Replace the properties a kind of page carries in the project.',
+    always: false,
+  },
+  {
     key: 'delete_document',
     group: 'documents',
     label: 'Delete documents',

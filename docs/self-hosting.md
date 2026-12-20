@@ -388,7 +388,8 @@ address for local development.
 
 The api records every successful change to a workspace, its teams and its projects in the
 audit log. A change is a `POST`, `PUT`, `PATCH` or `DELETE` request answered with a 2xx status.
-The owner and the admins of a workspace read its log under **Settings → Audit log**.
+The owner and the admins of a workspace read its log under **Settings → Audit log**, and over
+MCP with the tool `list_audit_events`.
 
 Each event holds:
 

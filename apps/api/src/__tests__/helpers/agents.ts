@@ -1,4 +1,5 @@
 import type { Api } from './app';
+import { createRole } from './roles';
 
 // The team that owns a project, which is where its agents live: a test that addresses
 // an agent resolves the team from the project it works in. Never build a route inside
@@ -41,4 +42,22 @@ export async function setAgentProjectRole(
   roleId: number,
 ) {
   return api.projects({ projectKey }).members({ userId }).patch({ role: 'member', roleId });
+}
+
+// The API key of a new external agent of the project, on a role with these permissions.
+export async function externalAgentKey(
+  api: Api,
+  projectKey: string,
+  username: string,
+  permissions: unknown,
+): Promise<string> {
+  const created = await createAgent(api, projectKey, {
+    name: username,
+    username,
+    kind: 'external',
+  });
+  const { agent, apiKey } = created.data!;
+  const role = await createRole(api, projectKey, { name: `Agent ${username}`, permissions });
+  await setAgentProjectRole(api, projectKey, agent.userId, role.data!.id);
+  return apiKey!;
 }

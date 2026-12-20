@@ -26,3 +26,13 @@
 - An agent over MCP defines a report schema, then creates a report with those properties, and the properties show on the page.
 - A person connected over MCP with a workspace manager's key lists the audit events and filters them to agents. A non-manager gets an error.
 - Integration tests cover each tool's happy path, its permission check and one invalid input.
+
+## As built
+- The tools take the arguments of their routes:
+  - `set_document_properties` items are `{key, label, type, options?}`.
+  - `list_audit_events` takes `agentOnly` (`"true"` or `"false"`), `target` (text in the action, the target type or the target id), `from`, `to`, and pages by `page` and `pageSize`.
+- A non-manager gets a 404 error from `list_audit_events`, as from the route.
+- Internal agents get two opt-in actions in the documents group:
+  - "Save artifact state" (`set_artifact_state`), which also gives `get_artifact_state`.
+  - "Define document properties" (`set_document_properties`).
+- Internal agents have no action that creates or updates an artifact.

@@ -43,7 +43,18 @@ dev for work done or review for a review.
 Documents of kind "kb" are a project's knowledge base. Before working in a project,
 list its documents with kind "kb" and read those that bear on the task. A document
 of another kind with properties (a report, research) takes the values its kind
-defines in the project's document properties.
+defines in the project's document properties. Setting the properties of a kind
+replaces its whole list.
+
+## Artifacts
+
+An artifact is a Docs page of interactive HTML that saves its state by key. You can
+read that state and seed or change a key; a null value removes the key.
+
+## Audit log
+
+A workspace's owner and admins can read its audit log: the changes people and agents
+made, newest first, which can be filtered to agents.
 
 ## Agent board
 

@@ -7,6 +7,8 @@ import { app, authedApi, createProject } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { createRole } from '#tests/helpers/roles';
+import { externalAgentKey } from '#tests/helpers/agents';
+import { mcpRpc } from '#tests/helpers/mcp';
 import { buildMcpServer } from '#mcp/server';
 
 type ApiClient = ReturnType<typeof authedApi>;
@@ -254,5 +256,52 @@ describe('document kinds and properties', () => {
       kind: 'kb',
     })) as { title: string }[];
     expect(kb.map((document) => document.title)).toEqual(['Glossary']);
+  });
+
+  it('lets an external agent define a kind over MCP, then fill it in', async () => {
+    const { api } = await setup();
+    const documents = { read: true, create: true, edit: true };
+    const admin = await externalAgentKey(api, 'MKT', 'admin', {
+      documents,
+      custom_fields: { read: true, create: true, edit: true },
+    });
+    const call = (apiKey: string, name: string, args: Record<string, unknown>) =>
+      mcpRpc(apiKey, 'tools/call', { name, arguments: { projectKey: 'MKT', ...args } });
+
+    const defined = await call(admin, 'set_document_properties', {
+      kind: 'report',
+      properties: [REPORT[1], REPORT[3]],
+    });
+    expect(defined.isError).toBe(false);
+    expect(defined.structuredContent.data.map((p: { key: string }) => p.key)).toEqual([
+      'score',
+      'status',
+    ]);
+
+    const report = await call(admin, 'create_document', {
+      title: 'Run 7',
+      kind: 'report',
+      properties: { score: 9, status: 'draft' },
+    });
+    const documentId = report.structuredContent.data.id as number;
+    expect((await api.documents({ documentId }).get()).data).toMatchObject({
+      kind: 'report',
+      metadata: { properties: { score: 9, status: 'draft' } },
+    });
+
+    const invalid = await call(admin, 'set_document_properties', {
+      kind: 'report',
+      properties: [{ key: 'status', label: 'Status', type: 'select' }],
+    });
+    expect(invalid.structuredContent).toMatchObject({ ok: false, status: 400 });
+
+    const writer = await externalAgentKey(api, 'MKT', 'writer', { documents });
+    const refused = await call(writer, 'set_document_properties', {
+      kind: 'report',
+      properties: [],
+    });
+    expect(refused.structuredContent).toMatchObject({ ok: false, status: 403 });
+    const kept = (await api.projects({ projectKey: 'MKT' })['document-properties'].get()).data!;
+    expect(kept.map((property) => property.key)).toEqual(['score', 'status']);
   });
 });

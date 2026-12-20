@@ -7,6 +7,8 @@ import { app, authedApi, createProject } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
 import { createRole } from '#tests/helpers/roles';
+import { externalAgentKey } from '#tests/helpers/agents';
+import { mcpRpc } from '#tests/helpers/mcp';
 import { buildMcpServer } from '#mcp/server';
 import { ARTIFACT_STATE_MAX_BYTES } from '../../artifacts';
 
@@ -201,5 +203,43 @@ describe('artifacts', () => {
     await state(api, documentId).put({ key: 'votes', value: { yes: 2 } });
     const read = (await callTool(client, 'get_artifact_state', { documentId })) as unknown;
     expect(read).toMatchObject([{ key: 'votes', value: { yes: 2 } }]);
+  });
+
+  it('lets an external agent seed the state over MCP within its role', async () => {
+    const { api } = await setup();
+    const artifact = await createArtifact(api);
+    const documentId = artifact.id;
+    const editor = await externalAgentKey(api, 'MKT', 'editor', {
+      documents: { read: true, create: true, edit: true },
+    });
+    const setState = (apiKey: string, args: Record<string, unknown>) =>
+      mcpRpc(apiKey, 'tools/call', { name: 'set_artifact_state', arguments: args });
+
+    expect((await setState(editor, { documentId, key: 'n', value: { yes: 2 } })).isError).toBe(
+      false,
+    );
+    expect((await state(api, documentId).get()).data).toMatchObject([
+      { key: 'n', value: { yes: 2 } },
+    ]);
+    expect((await setState(editor, { documentId, key: 'n', value: null })).isError).toBe(false);
+    expect((await state(api, documentId).get()).data).toEqual([]);
+
+    const huge = await setState(editor, {
+      documentId,
+      key: 'n',
+      value: 'x'.repeat(ARTIFACT_STATE_MAX_BYTES),
+    });
+    expect(huge.structuredContent).toMatchObject({ ok: false, status: 413 });
+
+    const reader = await externalAgentKey(api, 'MKT', 'reader', { documents: { read: true } });
+    const refused = await setState(reader, { documentId, key: 'n', value: 1 });
+    expect(refused.structuredContent).toMatchObject({ ok: false, status: 403 });
+
+    const archived = await api
+      .documents({ documentId })
+      .archive.post({ version: artifact.version });
+    expect(archived.status).toBe(200);
+    const onArchived = await setState(editor, { documentId, key: 'n', value: 1 });
+    expect(onArchived.structuredContent).toMatchObject({ ok: false, status: 409 });
   });
 });

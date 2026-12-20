@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
+import { auth } from '@repo/auth';
 import { authedApi, createProject, ownWorkspaceId } from '#tests/helpers/app';
 import { signUpTestUser } from '#tests/helpers/auth';
 import { resetDb } from '#tests/helpers/db';
@@ -254,6 +255,45 @@ describe('audit log', () => {
         'projects.create',
       ]);
     });
+  });
+
+  it('is listed over MCP with a workspace manager key and refused to others', async () => {
+    const { owner, api, workspaceId } = await setup();
+    const created = await createAgent(api, 'MKT', {
+      name: 'Bot',
+      username: 'bot',
+      kind: 'external',
+    });
+    const apiKey = created.data!.apiKey!;
+    const columnId = (await api.projects({ projectKey: 'MKT' }).get()).data!.columns[0].id;
+    await mcpRpc(apiKey, 'tools/call', {
+      name: 'create_issue',
+      arguments: { projectKey: 'MKT', columnId, title: 'Fix' },
+    });
+    await trackingSettled();
+    const { key } = await auth.api.createApiKey({ body: { userId: owner.userId, name: 'audit' } });
+    const list = (args: Record<string, unknown>, bearer = key) =>
+      mcpRpc(bearer, 'tools/call', {
+        name: 'list_audit_events',
+        arguments: { workspaceId, ...args },
+      });
+
+    const all = await list({});
+    expect(all.isError).toBe(false);
+    const actions = all.structuredContent.data.items.map((e: { action: string }) => e.action);
+    expect(actions).toEqual(expect.arrayContaining(['create_issue', 'projects.create']));
+    const agents = await list({ agentOnly: 'true' });
+    expect(agents.structuredContent.data).toMatchObject({
+      total: 1,
+      items: [{ action: 'create_issue', actorIsAgent: true, via: 'mcp' }],
+    });
+
+    expect((await list({ from: 'yesterday' })).structuredContent).toMatchObject({
+      ok: false,
+      status: 400,
+    });
+    // The agent can reach the project but does not manage the workspace.
+    expect((await list({}, apiKey)).structuredContent).toMatchObject({ ok: false, status: 404 });
   });
 
   it('is read by the workspace managers only', async () => {

@@ -4,6 +4,7 @@ import { authContext } from '#shared/auth-context';
 import { instantParam } from '#shared/lib';
 import { paginate } from '#shared/pagination';
 import { accessErrors, commonErrors } from '#shared/responses';
+import { mcpTool } from '#mcp/generate';
 import { workspaceParams } from '#modules/workspaces/model';
 import { AuditActorOptionsResponse, AuditEventPageResponse, auditEventsQuery } from './model';
 import { listAuditActors, listAuditEvents } from './service';
@@ -40,6 +41,7 @@ export const auditRoutes = new Elysia({ name: 'audit', detail: { tags: ['Audit l
           'The changes people and agents made in the workspace, its teams and its projects, ' +
           'newest first. Each names who made it, what it changed and whether it came from ' +
           'the web app, the API or an MCP tool call.',
+        ...mcpTool('list_audit_events'),
       },
     },
   )

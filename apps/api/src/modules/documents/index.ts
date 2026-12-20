@@ -397,6 +397,7 @@ export const documentRoutes = new Elysia({
         description:
           'Replace every property of one kind of page in the project. Values pages already hold ' +
           'stay until the page is saved again.',
+        ...mcpTool('set_document_properties'),
       },
     },
   )
@@ -1295,7 +1296,10 @@ export const documentRoutes = new Elysia({
       response: { 204: t.Void(), ...commonErrors, ...errors(409, 413) },
       detail: {
         summary: 'Save a key of an artifact state',
-        description: `A null value removes the key. The keys and values of one artifact take at most ${ARTIFACT_STATE_MAX_BYTES / 1024} KB.`,
+        description:
+          "Save one key of an artifact's state, the value its page reads with artifactState.get. " +
+          `A null value removes the key. The keys and values of one artifact take at most ${ARTIFACT_STATE_MAX_BYTES / 1024} KB.`,
+        ...mcpTool('set_artifact_state'),
       },
     },
   )

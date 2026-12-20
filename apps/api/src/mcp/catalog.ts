@@ -103,6 +103,7 @@ export const RESOURCES = [
   'team',
   'notification',
   'webhook',
+  'audit event',
   'agent',
   'skill',
   'schedule',
