@@ -30,3 +30,7 @@ In each PR description, include screenshots taken with Playwright, added through
 ## Change from the user (2026-12-20)
 
 "Ensure it's not a stack and it's all just in this same PR." Every task is merged into `ibte/litask` and ships in PR #1. There are no per-task branches or PRs. Builders still work on `ibte/wt-NN` in worktrees; each finished task is rebased onto the tip of `ibte/litask` (its migration regenerated when another task's migration landed first) and fast-forwarded in, one commit per task. Validation, the review passes and the Addressed comments run on PR #1, and the PR body carries a section per task with its Try it yourself steps, evidence and screenshots.
+
+## Change from the user (2026-12-20, MCP coverage)
+
+"ensure that the features we added in are something that can be controlled via the mcp too (agentic CRUD, anything needed). show me in a table before you add a new task for it and ill approve before you add the task and impl as a part of this pr". The table was shown and the user approved ("Add task"): task 08 adds `set_artifact_state`, `set_document_properties` and `list_audit_events`. Then: "Do review pass post MCP too": after task 08 is merged, one more review pass runs on PR #1, with its fix and Addressed comment. The video comes after this.
