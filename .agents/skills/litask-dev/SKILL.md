@@ -38,7 +38,7 @@ Stop the job (`CronDelete`) after one last tick when the run's goal is done or t
 
 ## 1. Resolve and read
 
-1. Pick the tasks: the target, in the order of `ibte-docs/tasks/README.md`. A task whose dependencies (named in its file and the README) aren't built yet goes after them. If the run doesn't include them, stop and say which come first.
+1. Pick the tasks: the target, in the order of `ibte-docs/tasks/README.md`. **Task 00 (P0 backups) is never built here, not even for `all` or `next`:** it needs the user and live Oracle, Proxmox and Tailscale access. Build and validate everything locally, push the PRs, and leave deploying the fork to the user. A task whose dependencies (named in its file and the README) aren't built yet goes after them. If the run doesn't include them, stop and say which come first.
 2. Read the whole task file, GOAL.md's line for its need, and the code its "What exists" names. Read the `AGENTS.md` of each app or package it touches.
 3. **Open questions and undecided choices: don't ask, take the recommended option.** Log each in `ibte-docs/DECISIONS.md` as `D-NN`: what was chosen and why, each alternative with its cost and what switching later would rework, and status `taken, awaiting review`. Name the id in the commit body and in the PR's "Decisions" list.
 4. Anything only the user can do (accounts, secrets, real third-party apps) goes in `ibte-docs/WAITING-ON-YOU.md` and never blocks the build.

@@ -11,7 +11,7 @@ This is adapted from lisa-code's `v2-dev` run. It has no board artifact, narrate
 ```
 /litask-dev all (stack on #1)
 
-Build every task in ibte-docs/tasks/ in the README's order. First read ibte-docs/GOAL.md, ibte-docs/tasks/README.md, every task file, and the root AGENTS.md; they apply except where this says otherwise.
+Build every task in ibte-docs/tasks/ in the README's order, except task 00 (P0 backups), which I do with you later. First read ibte-docs/GOAL.md, ibte-docs/tasks/README.md, every task file, and the root AGENTS.md; they apply except where this says otherwise.
 
 1. Start the progress loop first. Keep the status table in ibte-docs/tasks/README.md current on every task change.
 2. Settle every open question in the task files up front with the recommended option. Don't ask me or use the question tool. Log each in ibte-docs/DECISIONS.md. Anything only I can do goes in ibte-docs/WAITING-ON-YOU.md and never blocks the build.
@@ -26,7 +26,7 @@ Build every task in ibte-docs/tasks/ in the README's order. First read ibte-docs
 ### /goal
 
 ```
-/goal Implement every task in ibte-docs/tasks/ with `/litask-dev all` as a PR stack on top of #1 (ibte/litask). Read ibte-docs/runs/goal-all-brief.md first and follow all of it. Done means: tasks 01–07 are built, validated on the local stack and set done in ibte-docs/tasks/README.md; each task's PR is open on the av stack above #1, with its review passes finished and Addressed comments posted, typecheck, lint, format:check and tests green, and marked ready; every decision taken is logged in ibte-docs/DECISIONS.md and everything left for me is in ibte-docs/WAITING-ON-YOU.md; the local stack is stopped; and the progress loop is stopped.
+/goal Implement tasks 01–07 in ibte-docs/tasks/ (not 00) with `/litask-dev all` as a PR stack on top of #1 (ibte/litask). Read ibte-docs/runs/goal-all-brief.md first and follow all of it. Done means: tasks 01–07 are built, validated on the local stack and set done in ibte-docs/tasks/README.md; each task's PR is open on the av stack above #1, with its review passes finished and Addressed comments posted, typecheck, lint, format:check and tests green, and marked ready; every decision taken is logged in ibte-docs/DECISIONS.md and everything left for me is in ibte-docs/WAITING-ON-YOU.md; the local stack is stopped; and the progress loop is stopped.
 ```
 
 ## 2. Template for a smaller run
