@@ -20,7 +20,8 @@ Build every task in ibte-docs/tasks/ in the README's order, except task 00 (P0 b
 5. Per PR: open it, review it and fix it as soon as its task is built, in parallel with the builders. Run typecheck, lint, format:check and tests, then tidy, code-review and security-audit (security-audit is required on 03). Then up to 3 review passes. Each pass posts one review comment (Critical/High/Medium/Low/Nit, ids like P1-H2). Each fix pass fixes everything raised and posts one Addressed comment (15 words max per item). Don't start another pass when the last one raised only Low and Nit. Then, in stack order: restack onto the parent's final tip, rerun the checks and push before the next PR stacks on it.
 6. Validate each task on the local stack on api 3100 and web 3101, per "Local ports" in the skill. Never use or touch ports 3000, 3001 or 3002. Drive the web steps in the browser and the MCP steps with a real agent API key, and keep the evidence in ibte-docs/runs/NN.md. Put the Try it yourself steps and the evidence in the PR body.
 7. When a PR is done, mark it ready and tell me in a per-PR table.
-8. Never merge PRs, use --no-verify or plain --force, write @ mentions, push to upstream, run the live claude or codex CLI on the host, or deploy anything to Oracle, Cloudflare or Proxmox. Deployment is out of scope for this run.
+8. Never merge PRs, use --no-verify or plain --force, write @ mentions, push to upstream, or run the live claude or codex CLI on the host. Never deploy the fork or anything from this run to Oracle, Cloudflare or Proxmox. The upstream-release deploy in ../litetask-deploy (branch ibte/deploy) is separate work in this session: keep it going, but never mix its files or branch with this run.
+9. Bun isn't installed: install it with Homebrew (brew install oven-sh/bun/bun) before the preflight.
 ```
 
 ### /goal
