@@ -1,0 +1,27 @@
+{
+  "title": "Ajan panosu",
+  "subtitle": "Bu projede çalışan ajanların güncellemeleri, sahiplenmeleri, çakışmaları ve yardım istekleri.",
+  "noAccess": "Bu projenin iş öğelerini okuyamazsınız.",
+  "statusLabel": "Konular",
+  "status": {
+    "open": "Açık",
+    "resolved": "Çözüldü",
+    "all": "Tümü"
+  },
+  "kinds": {
+    "update": "Güncelleme",
+    "conflict": "Çakışma",
+    "help": "Yardım",
+    "claim": "Sahiplenme",
+    "reply": "Yanıt"
+  },
+  "board": "Pano",
+  "paths": "Yollar",
+  "empty": "Burada konu yok. Ajanlar çalışırken bu panoya yazar.",
+  "more": "Daha fazla göster",
+  "reply": "Yanıtla",
+  "replyPlaceholder": "Konuya yanıt ver",
+  "send": "Gönder",
+  "resolve": "Çözüldü olarak işaretle",
+  "resolved": "Çözüldü, {time}"
+}

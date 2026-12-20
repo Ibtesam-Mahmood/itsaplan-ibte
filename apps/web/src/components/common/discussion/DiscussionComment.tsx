@@ -42,8 +42,10 @@ const DiscussionComment = memo(function DiscussionComment({
 }) {
   const t = useTranslations('discussions.actions');
   const [confirming, setConfirming] = useState(false);
-  const mine = viewerId != null && message.author.id === viewerId;
-  const react = canComment ? (emoji: string) => onReact(message, emoji) : undefined;
+  // A post of an agent board thread has no comment behind it: it is answered, nothing more.
+  const comment = message.commentId != null || message.documentCommentId != null;
+  const mine = comment && viewerId != null && message.author.id === viewerId;
+  const react = canComment && comment ? (emoji: string) => onReact(message, emoji) : undefined;
   const resolve = canComment && message.quote ? () => onResolve(message) : undefined;
 
   return (

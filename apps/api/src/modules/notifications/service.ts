@@ -1,4 +1,5 @@
 import {
+  boardPost,
   db,
   initiative,
   notification,
@@ -65,6 +66,8 @@ import { documentVisibleTo } from '#modules/documents/access';
 // the app alone. 'commented' rows are read in Discussions; the Inbox leaves them out.
 // A request to join a workspace ('join_request') goes to those who answer the workspace's requests.
 // A new log on an issue ('logged') goes to its watchers, in the app alone.
+// A post on a project's agent board tells its people in the app alone: 'mentioned', 'flagged'
+// (a conflict or a call for help) or 'commented' (the thread's followers), see board-posts.
 
 export const NOTIFICATION_TYPES = [
   'assigned',
@@ -74,10 +77,11 @@ export const NOTIFICATION_TYPES = [
   'reacted',
   'join_request',
   'logged',
+  'flagged',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 // The events about an issue or a page: the ones the delivery channels carry.
-export type EventType = Exclude<NotificationType, 'join_request' | 'logged'>;
+export type EventType = Exclude<NotificationType, 'join_request' | 'logged' | 'flagged'>;
 
 // Points at an issue, a document or an initiative: then documentId or initiativeId is set and
 // issueId is null. A page of a team or of the workspace and an initiative have no project and
@@ -563,6 +567,36 @@ export async function notifyIssueLog(
   );
 }
 
+export type BoardNotificationType = 'mentioned' | 'flagged' | 'commented';
+
+// Writes the notifications of a post on a project's agent board, one per person, on the thread
+// it is in. The caller picks who gets which. No delivery channel carries them.
+export async function notifyBoardPost(
+  projectId: number,
+  threadId: number,
+  actorUserId: string,
+  types: Map<string, BoardNotificationType>,
+): Promise<void> {
+  if (types.size === 0) return;
+  const [space] = await db
+    .select({ workspaceId: team.workspaceId })
+    .from(project)
+    .innerJoin(team, eq(team.id, project.teamId))
+    .where(eq(project.id, projectId));
+  const name = await actorName(actorUserId);
+  await db.insert(notification).values(
+    [...types].map(([userId, type]) => ({
+      userId,
+      projectId,
+      workspaceId: space!.workspaceId,
+      boardPostId: threadId,
+      type,
+      actorUserId,
+      actorName: name,
+    })),
+  );
+}
+
 // Tells those who answer a workspace's requests that someone asks to join it, except the person
 // who asks, and returns their notifications. No delivery channel carries it, since channels and
 // their preferences belong to a project: the caller writes the email about a new request.
@@ -634,6 +668,10 @@ export interface NotificationRow {
   toState: string | null;
   // Only a 'reacted' event has it.
   reactionEmoji: string | null;
+  // Only a notification about a thread of the agent board has them: its id, and the start of
+  // its first post.
+  boardPostId: number | null;
+  boardPostText: string | null;
   // Only a 'join_request' event has it.
   joinRequestId: number | null;
 }
@@ -823,6 +861,8 @@ function mapRow(r: {
   initiativeTitle: string | null;
   payload: ActivityPayload | null;
   reactionEmoji: string | null;
+  boardPostId: number | null;
+  boardPostText: string | null;
   joinRequestId: number | null;
 }): NotificationRow {
   const stateChange = r.type === 'state_changed';
@@ -855,6 +895,8 @@ function mapRow(r: {
     fromState: stateChange ? (r.payload?.from?.value ?? null) : null,
     toState: stateChange ? (r.payload?.to?.value ?? null) : null,
     reactionEmoji: r.reactionEmoji,
+    boardPostId: r.boardPostId,
+    boardPostText: r.boardPostText,
     joinRequestId: r.joinRequestId,
   };
 }
@@ -886,6 +928,7 @@ const hasTarget = or(
   isNotNull(projectDocument.id),
   isNotNull(initiative.id),
   isNotNull(notification.joinRequestId),
+  isNotNull(notification.boardPostId),
 );
 
 // One page of a user's inbox, newest first, keyset-paged on (created_at, id).
@@ -942,6 +985,10 @@ export async function listNotifications(
       initiativeTitle: initiative.title,
       payload: issueActivity.payload,
       reactionEmoji: notification.reactionEmoji,
+      boardPostId: notification.boardPostId,
+      boardPostText: sql<
+        string | null
+      >`(SELECT left(${boardPost.body}, 200) FROM ${boardPost} WHERE ${boardPost.id} = ${notification.boardPostId})`,
       joinRequestId: notification.joinRequestId,
     })
     .from(notification)

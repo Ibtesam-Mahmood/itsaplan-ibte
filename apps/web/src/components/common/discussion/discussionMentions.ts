@@ -2,8 +2,8 @@ import type { Discussion, DiscussionMessage } from '@/lib/api/endpoints/discussi
 import { teamSpaceKey, workspaceSpaceKey } from '@/lib/api/endpoints/documents';
 import type { MentionSource } from '@/lib/api/endpoints/mentions';
 
-// Whom the "@" menu offers in a discussion: the readers of its object, or of the issue a reply
-// in an initiative's discussion goes to.
+// Whom the "@" menu offers in a discussion: the readers of its object (of its project for a
+// board thread), or of the issue a reply in an initiative's discussion goes to.
 export function discussionMentions(
   discussion: Discussion,
   workspaceId: number,
@@ -12,7 +12,7 @@ export function discussionMentions(
   if (replyTo?.issue)
     return { projectKey: replyTo.issue.projectRef, on: 'issue', place: 'comment' };
   if (discussion.kind === 'initiative') return { on: 'initiative', initiativeId: discussion.id };
-  if (discussion.kind === 'issue')
+  if (discussion.kind === 'issue' || discussion.kind === 'board')
     return discussion.projectRef
       ? { projectKey: discussion.projectRef, on: 'issue', place: 'comment' }
       : null;

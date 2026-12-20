@@ -50,6 +50,8 @@ function render({
               joinRequestId,
               initiativeId: null,
               initiativeTitle: null,
+              boardPostId: null,
+              boardPostText: null,
             }}
             isMobile={isMobile}
             onBack={() => {

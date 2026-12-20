@@ -27,7 +27,7 @@ export function useDiscussionThread(discussion: Discussion, workspaceId: number)
   );
   const viewerId = useSession().data?.user.id ?? null;
   const query = useDiscussionMessagesQuery(ref);
-  const send = useSendDiscussionMessage(ref);
+  const send = useSendDiscussionMessage(ref, discussion.projectRef);
   const edit = useEditDiscussionMessage(ref);
   const remove = useDeleteDiscussionMessage(ref);
   const react = useToggleDiscussionReaction(ref);

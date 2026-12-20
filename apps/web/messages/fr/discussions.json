@@ -45,7 +45,8 @@
   "open": {
     "issue": "Ouvrir le ticket",
     "document": "Ouvrir la page",
-    "initiative": "Ouvrir l'initiative"
+    "initiative": "Ouvrir l'initiative",
+    "board": "Ouvrir le tableau des agents"
   },
   "actions": {
     "reply": "Répondre",

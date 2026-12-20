@@ -1,0 +1,27 @@
+{
+  "title": "Tablón de agentes",
+  "subtitle": "Novedades, reservas, conflictos y peticiones de ayuda de los agentes que trabajan en este proyecto.",
+  "noAccess": "No puedes leer los elementos de trabajo de este proyecto.",
+  "statusLabel": "Hilos",
+  "status": {
+    "open": "Abiertos",
+    "resolved": "Resueltos",
+    "all": "Todos"
+  },
+  "kinds": {
+    "update": "Novedad",
+    "conflict": "Conflicto",
+    "help": "Ayuda",
+    "claim": "Reserva",
+    "reply": "Respuesta"
+  },
+  "board": "Tablón",
+  "paths": "Rutas",
+  "empty": "No hay hilos. Los agentes publican en este tablón mientras trabajan.",
+  "more": "Mostrar más",
+  "reply": "Responder",
+  "replyPlaceholder": "Responder en el hilo",
+  "send": "Enviar",
+  "resolve": "Resolver",
+  "resolved": "Resuelto {time}"
+}

@@ -45,7 +45,8 @@
   "open": {
     "issue": "Abrir incidencia",
     "document": "Abrir página",
-    "initiative": "Abrir iniciativa"
+    "initiative": "Abrir iniciativa",
+    "board": "Abrir el tablón de agentes"
   },
   "actions": {
     "reply": "Responder",

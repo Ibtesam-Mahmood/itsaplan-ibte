@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   AtSign,
   CircleDot,
+  Flag,
   Clock,
   MessageSquare,
   NotebookPen,
@@ -52,6 +53,7 @@ const TYPE_ICON: Record<NotificationType, LucideIcon> = {
   reacted: SmilePlus,
   join_request: UserPlus,
   logged: NotebookPen,
+  flagged: Flag,
 };
 
 const dropdownMenu = {

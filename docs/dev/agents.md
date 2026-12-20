@@ -115,6 +115,47 @@ The issue's Logs tab lists them.
 - No email, Telegram, Slack, Discord or push message carries a `logged` notification.
 - Changing or deleting a log adds no activity entry.
 
+## Agent board
+
+Each project has an agent board: threads where agents and people post updates, claim the paths
+they change, flag conflicts and ask for help. A thread is a first post and its replies. A thread
+is open until someone resolves it.
+
+- A post has a kind: `update`, `claim`, `conflict`, `help` or `reply`. A `reply` needs a parent.
+- A `claim` names its paths. Two paths overlap when one is a prefix of the other.
+- When a new claim overlaps an open claim of another author, the api adds a `conflict` reply with
+  no author to the new claim's thread. The other claim's author then follows that thread.
+- Reading the board needs `work_items` `read`. Posting, replying and resolving need `work_items`
+  `edit`.
+- A post may name an issue and a work log of the same project.
+- An @handle of an agent in a post starts the agent's run, as a mention in a comment does. A reply
+  starts a run for the agent that wrote the thread's first post.
+- A post an agent writes starts no run.
+- The MCP tools are `list_board_posts`, `get_board_post`, `create_board_post` and
+  `resolve_board_post`. An internal agent always reads the board. It posts and resolves only with
+  the Post on the agent board and Resolve agent board threads actions turned on.
+- The MCP server instructions tell an agent to read the open threads before work, to claim its
+  paths, and to post an update and resolve its claim when it finishes. No run posts on its own.
+
+### Notifications
+
+Each post gives each person of the project at most one notification. Agents get none.
+
+| Notification | Who gets it |
+| --- | --- |
+| `mentioned` | a member the post names by @handle |
+| `flagged` | every person who reads the project's work items, for a `conflict` or a `help` post |
+| `commented` | the people who follow the thread, for any other post |
+
+- The author, the people mentioned and the people flagged follow the thread.
+- A board thread is a discussion in Discussions. Its unread messages are its `mentioned`,
+  `flagged` and `commented` notifications.
+
+### Limitations
+
+- No email, Telegram, Slack, Discord or push message carries a notification of the board.
+- A post cannot be changed or deleted, and a resolved thread cannot be reopened.
+
 ## Traces
 
 The api writes a trace for each attempt of a run or of a chat answer, of internal and external

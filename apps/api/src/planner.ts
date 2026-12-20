@@ -37,6 +37,7 @@ import { gitAccountRoutes, gitSettingsRoutes } from './modules/git';
 import { dashboardRoutes } from './modules/dashboards';
 import { homeDashboardRoutes } from './modules/home-dashboards';
 import { noteBoardRoutes } from './modules/note-boards';
+import { boardPostRoutes } from './modules/board-posts';
 import { documentRoutes } from './modules/documents';
 import { mentionRoutes } from './modules/mentions';
 import { analyticsRoutes } from './modules/analytics';
@@ -128,6 +129,7 @@ export const planner = new Elysia({ name: 'planner' })
   .use(dashboardRoutes)
   .use(homeDashboardRoutes)
   .use(noteBoardRoutes)
+  .use(boardPostRoutes)
   .use(documentRoutes)
   .use(mentionRoutes)
   .use(analyticsRoutes)

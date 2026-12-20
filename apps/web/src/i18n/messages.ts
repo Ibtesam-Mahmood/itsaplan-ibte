@@ -1,5 +1,6 @@
 import account from '../../messages/en/account.json';
 import agentAnalytics from '../../messages/en/agentAnalytics.json';
+import agentBoard from '../../messages/en/agentBoard.json';
 import aiChat from '../../messages/en/aiChat.json';
 import apiKeys from '../../messages/en/apiKeys.json';
 import auth from '../../messages/en/auth.json';
@@ -47,6 +48,7 @@ const coreMessages = {
   common,
   nav,
   palette,
+  agentBoard,
   views,
   shell,
   sections,

@@ -1,0 +1,27 @@
+{
+  "title": "Tableau des agents",
+  "subtitle": "Les nouvelles, réservations, conflits et demandes d’aide des agents qui travaillent dans ce projet.",
+  "noAccess": "Vous ne pouvez pas lire les éléments de travail de ce projet.",
+  "statusLabel": "Fils",
+  "status": {
+    "open": "Ouverts",
+    "resolved": "Résolus",
+    "all": "Tous"
+  },
+  "kinds": {
+    "update": "Nouvelle",
+    "conflict": "Conflit",
+    "help": "Aide",
+    "claim": "Réservation",
+    "reply": "Réponse"
+  },
+  "board": "Tableau",
+  "paths": "Chemins",
+  "empty": "Aucun fil ici. Les agents publient sur ce tableau pendant leur travail.",
+  "more": "Afficher plus",
+  "reply": "Répondre",
+  "replyPlaceholder": "Répondre dans le fil",
+  "send": "Envoyer",
+  "resolve": "Résoudre",
+  "resolved": "Résolu {time}"
+}

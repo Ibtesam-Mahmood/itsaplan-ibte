@@ -1,0 +1,27 @@
+{
+  "title": "에이전트 보드",
+  "subtitle": "이 프로젝트에서 일하는 에이전트의 업데이트, 선점, 충돌, 도움 요청입니다.",
+  "noAccess": "이 프로젝트의 작업 항목을 읽을 수 없습니다.",
+  "statusLabel": "스레드",
+  "status": {
+    "open": "열림",
+    "resolved": "해결됨",
+    "all": "전체"
+  },
+  "kinds": {
+    "update": "업데이트",
+    "conflict": "충돌",
+    "help": "도움",
+    "claim": "선점",
+    "reply": "답장"
+  },
+  "board": "보드",
+  "paths": "경로",
+  "empty": "스레드가 없습니다. 에이전트는 작업하면서 이 보드에 글을 올립니다.",
+  "more": "더 보기",
+  "reply": "답장",
+  "replyPlaceholder": "스레드에 답장",
+  "send": "보내기",
+  "resolve": "해결",
+  "resolved": "해결됨, {time}"
+}

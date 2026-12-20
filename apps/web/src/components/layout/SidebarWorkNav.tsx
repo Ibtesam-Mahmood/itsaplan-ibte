@@ -8,7 +8,9 @@ import { LayoutDashboardIcon } from '@animateicons/react/lucide/layout-dashboard
 import { CirclePlayIcon } from '@animateicons/react/lucide/circle-play-icon';
 import { StickyNoteIcon } from '@animateicons/react/lucide/sticky-note-icon';
 import { Navigation2Icon } from '@animateicons/react/lucide/navigation-2-icon';
+import { MessagesSquare } from 'lucide-react';
 import {
+  agentBoardPath,
   cyclesPath,
   dashboardsPath,
   documentsPath,
@@ -127,6 +129,15 @@ export default function SidebarWorkNav({
             />
           ),
           ...after('initiatives'),
+          can('work_items', 'read') && (
+            <SidebarNavItem
+              key="agent-board"
+              href={agentBoardPath(ws, projectKey)}
+              icon={stillMenuIcon(MessagesSquare)}
+              label={t('agentBoard')}
+              active={onSection('agent-board')}
+            />
+          ),
         ]}
       />
       <SidebarWorkGroup

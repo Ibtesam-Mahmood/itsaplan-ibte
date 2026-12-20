@@ -23,6 +23,7 @@ export interface ScopeKind {
 
 const scopeKind: Record<string, ScopeKind> = {
   board: { key: (projectId) => `board:${projectId}`, resource: 'work_items' },
+  agentBoard: { key: (projectId) => `agent-board:${projectId}`, resource: 'work_items' },
   documents: { key: (projectId) => `documents:${projectId}`, resource: 'documents' },
   // A team's own Docs and the workspace's: read through spaceRevs, as they have no project.
   teamDocuments: { key: (teamId) => `team-documents:${teamId}`, resource: 'documents' },

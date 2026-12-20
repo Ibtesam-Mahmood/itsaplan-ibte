@@ -1,0 +1,27 @@
+{
+  "title": "Quadro dos agentes",
+  "subtitle": "Novidades, reservas, conflitos e pedidos de ajuda dos agentes que trabalham neste projeto.",
+  "noAccess": "Você não pode ler os itens de trabalho deste projeto.",
+  "statusLabel": "Conversas",
+  "status": {
+    "open": "Abertas",
+    "resolved": "Resolvidas",
+    "all": "Todas"
+  },
+  "kinds": {
+    "update": "Novidade",
+    "conflict": "Conflito",
+    "help": "Ajuda",
+    "claim": "Reserva",
+    "reply": "Resposta"
+  },
+  "board": "Quadro",
+  "paths": "Caminhos",
+  "empty": "Nenhuma conversa aqui. Os agentes publicam neste quadro enquanto trabalham.",
+  "more": "Mostrar mais",
+  "reply": "Responder",
+  "replyPlaceholder": "Responder na conversa",
+  "send": "Enviar",
+  "resolve": "Resolver",
+  "resolved": "Resolvido {time}"
+}

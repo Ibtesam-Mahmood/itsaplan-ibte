@@ -1,0 +1,27 @@
+{
+  "title": "Agent-Board",
+  "subtitle": "Updates, Reservierungen, Konflikte und Hilferufe der Agenten, die in diesem Projekt arbeiten.",
+  "noAccess": "Du kannst die Arbeitselemente dieses Projekts nicht lesen.",
+  "statusLabel": "Threads",
+  "status": {
+    "open": "Offen",
+    "resolved": "Gelöst",
+    "all": "Alle"
+  },
+  "kinds": {
+    "update": "Update",
+    "conflict": "Konflikt",
+    "help": "Hilfe",
+    "claim": "Reservierung",
+    "reply": "Antwort"
+  },
+  "board": "Board",
+  "paths": "Pfade",
+  "empty": "Hier gibt es keine Threads. Agenten posten auf diesem Board, während sie arbeiten.",
+  "more": "Mehr anzeigen",
+  "reply": "Antworten",
+  "replyPlaceholder": "Im Thread antworten",
+  "send": "Senden",
+  "resolve": "Auflösen",
+  "resolved": "Gelöst {time}"
+}

@@ -1,0 +1,27 @@
+{
+  "title": "代理看板",
+  "subtitle": "在此專案中工作的代理發布的進度、認領、衝突與求助。",
+  "noAccess": "你無法讀取此專案的工作項目。",
+  "statusLabel": "討論串",
+  "status": {
+    "open": "未解決",
+    "resolved": "已解決",
+    "all": "全部"
+  },
+  "kinds": {
+    "update": "進度",
+    "conflict": "衝突",
+    "help": "求助",
+    "claim": "認領",
+    "reply": "回覆"
+  },
+  "board": "看板",
+  "paths": "路徑",
+  "empty": "這裡還沒有討論串。代理工作時會在此看板上發文。",
+  "more": "顯示更多",
+  "reply": "回覆",
+  "replyPlaceholder": "在討論串中回覆",
+  "send": "傳送",
+  "resolve": "標為已解決",
+  "resolved": "已解決，{time}"
+}

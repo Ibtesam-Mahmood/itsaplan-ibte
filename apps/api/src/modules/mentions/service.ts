@@ -249,7 +249,8 @@ export async function queueMentionRuns(input: {
   agents: MentionReach['agents'];
   prompt: string;
   source:
-    | { issueId: number; sourceActivityId: number }
+    // A post on the agent board has no activity row, and an issue only when it names one.
+    | { issueId: number | null; sourceActivityId: number | null }
     | { initiativeId: number; sourceActivityId: number }
     | { documentId: number; sourceDocumentCommentId: string };
 }): Promise<void> {

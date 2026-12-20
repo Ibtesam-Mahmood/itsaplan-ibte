@@ -1,5 +1,7 @@
 import {
   aiAgent,
+  boardPost,
+  boardPostWatcher,
   db,
   documentComment,
   documentWatcher,
@@ -57,12 +59,15 @@ import { countDiscussionComments, isAgent } from './messages';
 // A discussion is the comments of one issue, Docs page or initiative read as a chat. A
 // person's list holds the ones they follow (the watchers of each kind) that have comments,
 // those with something unread first, then the latest first. What is unread is their 'commented' notifications of the object and the
-// 'mentioned' ones a comment sent them; opening the discussion reads both.
+// 'mentioned' ones a comment sent them; opening the discussion reads both. A thread of a
+// project's agent board is a discussion too: its posts are the messages, and its 'flagged'
+// notifications are unread as well.
 
-export type DiscussionKind = 'issue' | 'document' | 'initiative';
+export type DiscussionKind = 'issue' | 'document' | 'initiative' | 'board';
 
 export type DiscussionTarget =
   | { kind: 'issue'; id: number; projectId: number }
+  | { kind: 'board'; id: number; projectId: number }
   | { kind: 'document'; id: number; space: DocumentSpace }
   | { kind: 'initiative'; id: number; owner: InitiativeOwner };
 
@@ -80,6 +85,16 @@ export async function resolveDiscussion(
     await assertPermission(projectId, user, 'work_items', 'read');
     await assertMcpAllowed(projectId, request.headers);
     return { kind, id, projectId };
+  }
+  if (kind === 'board') {
+    const [thread] = await db
+      .select({ projectId: boardPost.projectId })
+      .from(boardPost)
+      .where(and(eq(boardPost.id, id), isNull(boardPost.parentId)));
+    if (!thread) throw new HttpError(404, 'Thread not found');
+    await assertPermission(thread.projectId, user, 'work_items', 'read');
+    await assertMcpAllowed(thread.projectId, request.headers);
+    return { kind, id, projectId: thread.projectId };
   }
   if (kind === 'document') {
     const space = await visibleDocumentSpace(id, documentVisibleTo(userId));
@@ -100,11 +115,13 @@ export async function resolveDiscussion(
 // the text of an issue or a page stays in the Inbox alone.
 const discussionNotification = or(
   eq(notification.type, 'commented'),
+  eq(notification.type, 'flagged'),
   and(
     eq(notification.type, 'mentioned'),
     or(
       sql`${notification.documentCommentId} IS NOT NULL`,
       sql`${notification.initiativeId} IS NOT NULL`,
+      sql`${notification.boardPostId} IS NOT NULL`,
       sql`EXISTS (SELECT 1 FROM ${issueActivity} WHERE ${issueActivity.id} = ${notification.sourceActivityId} AND ${issueActivity.kind} = 'comment')`,
     ),
   ),
@@ -113,6 +130,7 @@ const discussionNotification = or(
 function notificationOf(target: { kind: DiscussionKind; id: number }): SQL {
   if (target.kind === 'issue') return eq(notification.issueId, target.id);
   if (target.kind === 'document') return eq(notification.documentId, target.id);
+  if (target.kind === 'board') return eq(notification.boardPostId, target.id);
   return eq(notification.initiativeId, target.id);
 }
 
@@ -197,8 +215,8 @@ export interface DiscussionListItem {
 }
 
 // The discussions the person follows and reads that have comments, as rows of (kind, id,
-// last_at), last_at being the time of the latest comment. `term` matches the title, and an
-// issue's key.
+// last_at), last_at being the time of the latest comment. `term` matches the title, an
+// issue's key, and the first post of a board thread. A board thread always has a post.
 function followedDiscussions(
   scope: Awaited<ReturnType<typeof readScope>>,
   userId: string,
@@ -271,7 +289,26 @@ function followedDiscussions(
       ),
     )
     .groupBy(initiative.id);
-  return sql`${issues} UNION ALL ${pages} UNION ALL ${initiatives}`;
+  const boards = db
+    .select({
+      kind: sql<string>`'board'`.as('kind'),
+      id: sql<number>`${boardPost.id}`.as('id'),
+      lastAt:
+        sql<string>`(SELECT max(p.created_at) FROM ${boardPost} p WHERE p.id = ${boardPost.id} OR p.parent_id = ${boardPost.id})`.as(
+          'last_at',
+        ),
+    })
+    .from(boardPostWatcher)
+    .innerJoin(boardPost, eq(boardPost.id, boardPostWatcher.postId))
+    .where(
+      and(
+        eq(boardPostWatcher.userId, userId),
+        eq(boardPostWatcher.subscribed, true),
+        scope.issueProjects.length ? inArray(boardPost.projectId, scope.issueProjects) : sql`false`,
+        term ? ilike(boardPost.body, term) : undefined,
+      ),
+    );
+  return sql`${issues} UNION ALL ${pages} UNION ALL ${initiatives} UNION ALL ${boards}`;
 }
 
 // Whether the row `d` of followedDiscussions has a notification the person has not read.
@@ -284,6 +321,7 @@ function hasUnread(userId: string): SQL {
       AND CASE d.kind
         WHEN 'issue' THEN ${notification.issueId} = d.id
         WHEN 'document' THEN ${notification.documentId} = d.id
+        WHEN 'board' THEN ${notification.boardPostId} = d.id
         ELSE ${notification.initiativeId} = d.id
       END
   )`;
@@ -337,6 +375,32 @@ async function describeDiscussions(
   const issueIds = ofKind(rows, 'issue');
   const documentIds = ofKind(rows, 'document');
   const initiativeIds = ofKind(rows, 'initiative');
+  const boardIds = ofKind(rows, 'board');
+  const threadOf = sql<number>`coalesce(${boardPost.parentId}, ${boardPost.id})`;
+  const [threads, lastPosts] = boardIds.length
+    ? await Promise.all([
+        db
+          .select({ id: boardPost.id, body: boardPost.body, projectRef: projectRefSql })
+          .from(boardPost)
+          .innerJoin(project, eq(project.id, boardPost.projectId))
+          .innerJoin(team, eq(team.id, project.teamId))
+          .where(inArray(boardPost.id, boardIds)),
+        db
+          .selectDistinctOn([threadOf], {
+            threadId: threadOf,
+            authorName: user.name,
+            authorImage: user.image,
+            agent: isAgent,
+            body: boardPost.body,
+            createdAt: boardPost.createdAt,
+          })
+          .from(boardPost)
+          .leftJoin(user, eq(user.id, boardPost.authorUserId))
+          .leftJoin(aiAgent, eq(aiAgent.userId, boardPost.authorUserId))
+          .where(or(inArray(boardPost.id, boardIds), inArray(boardPost.parentId, boardIds)))
+          .orderBy(threadOf, desc(boardPost.id)),
+      ])
+    : [[], []];
   const [issues, pages, initiatives, lastActivity, lastPageComment, unread] = await Promise.all([
     issueIds.length
       ? db
@@ -410,7 +474,7 @@ async function describeDiscussions(
           .where(inArray(documentComment.documentId, documentIds))
           .orderBy(documentComment.documentId, desc(documentComment.createdAt))
       : [],
-    unreadCounts(userId, { issueIds, documentIds, initiativeIds }),
+    unreadCounts(userId, { issueIds, documentIds, initiativeIds, boardIds }),
   ]);
   const message = (found?: {
     authorName: string | null;
@@ -467,6 +531,18 @@ async function describeDiscussions(
         lastMessage: message(lastPageComment.find((one) => one.documentId === row.id)),
         unread: unread.get(`document:${row.id}`) ?? 0,
       });
+    } else if (row.kind === 'board') {
+      const found = threads.find((one) => one.id === row.id);
+      if (!found) continue;
+      items.push({
+        ...base,
+        kind: 'board',
+        id: row.id,
+        title: lineOf(found.body).slice(0, 120),
+        projectRef: found.projectRef,
+        lastMessage: message(lastPosts.find((one) => one.threadId === row.id)),
+        unread: unread.get(`board:${row.id}`) ?? 0,
+      });
     } else {
       const found = initiatives.find((one) => one.id === row.id);
       if (!found) continue;
@@ -507,12 +583,13 @@ function pagePlaces(documentIds: number[]) {
 
 async function unreadCounts(
   userId: string,
-  ids: { issueIds: number[]; documentIds: number[]; initiativeIds: number[] },
+  ids: { issueIds: number[]; documentIds: number[]; initiativeIds: number[]; boardIds: number[] },
 ): Promise<Map<string, number>> {
   const targets = or(
     ids.issueIds.length ? inArray(notification.issueId, ids.issueIds) : undefined,
     ids.documentIds.length ? inArray(notification.documentId, ids.documentIds) : undefined,
     ids.initiativeIds.length ? inArray(notification.initiativeId, ids.initiativeIds) : undefined,
+    ids.boardIds.length ? inArray(notification.boardPostId, ids.boardIds) : undefined,
   );
   if (!targets) return new Map();
   const rows = await db
@@ -520,6 +597,7 @@ async function unreadCounts(
       issueId: notification.issueId,
       documentId: notification.documentId,
       initiativeId: notification.initiativeId,
+      boardPostId: notification.boardPostId,
       count: sql<number>`count(*)::int`,
     })
     .from(notification)
@@ -531,12 +609,18 @@ async function unreadCounts(
         targets,
       ),
     )
-    .groupBy(notification.issueId, notification.documentId, notification.initiativeId);
+    .groupBy(
+      notification.issueId,
+      notification.documentId,
+      notification.initiativeId,
+      notification.boardPostId,
+    );
   const counts = new Map<string, number>();
   for (const row of rows) {
     if (row.issueId != null) counts.set(`issue:${row.issueId}`, row.count);
     else if (row.documentId != null) counts.set(`document:${row.documentId}`, row.count);
     else if (row.initiativeId != null) counts.set(`initiative:${row.initiativeId}`, row.count);
+    else if (row.boardPostId != null) counts.set(`board:${row.boardPostId}`, row.count);
   }
   return counts;
 }
@@ -579,6 +663,14 @@ export async function setFollowing(
 ): Promise<void> {
   if (target.kind === 'issue') await setIssueWatching(target.id, userId, following);
   else if (target.kind === 'document') await setDocumentWatching(target.id, userId, following);
+  else if (target.kind === 'board')
+    await db
+      .insert(boardPostWatcher)
+      .values({ postId: target.id, userId, subscribed: following })
+      .onConflictDoUpdate({
+        target: [boardPostWatcher.postId, boardPostWatcher.userId],
+        set: { subscribed: following },
+      });
   else await setInitiativeWatching(target.id, userId, following);
   if (!following) await markDiscussionRead(target, userId);
 }
@@ -781,6 +873,46 @@ async function describeDiscussion(
       canComment: writable,
       // A locked page takes comments but no new files.
       canAttach: writable && !row.isLocked,
+    };
+  }
+  if (target.kind === 'board') {
+    const [row] = await db
+      .select({
+        body: boardPost.body,
+        authorUserId: boardPost.authorUserId,
+        createdAt: boardPost.createdAt,
+        projectRef: projectRefSql,
+        projectArchived: project.archivedAt,
+      })
+      .from(boardPost)
+      .innerJoin(project, eq(project.id, boardPost.projectId))
+      .innerJoin(team, eq(team.id, project.teamId))
+      .where(eq(boardPost.id, target.id));
+    if (!row) throw new HttpError(404, 'Thread not found');
+    const [access, followers] = await Promise.all([
+      getProjectAccess(target.projectId, userId),
+      db
+        .select({ userId: boardPostWatcher.userId })
+        .from(boardPostWatcher)
+        .where(and(eq(boardPostWatcher.postId, target.id), eq(boardPostWatcher.subscribed, true))),
+    ]);
+    const followerIds = followers.map((one) => one.userId);
+    return {
+      ...base,
+      title: lineOf(row.body).slice(0, 120),
+      projectRef: row.projectRef,
+      projectId: target.projectId,
+      person: await person(row.authorUserId),
+      date: iso(row.createdAt),
+      text: textOf(row.body),
+      archived: false,
+      participants: await people(followerIds),
+      following: followerIds.includes(userId),
+      canComment:
+        !!access &&
+        row.projectArchived == null &&
+        (access.role === 'owner' || hasPermission(access.permissions, 'work_items', 'edit')),
+      canAttach: false,
     };
   }
   const [row] = await db

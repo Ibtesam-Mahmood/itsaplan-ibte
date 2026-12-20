@@ -45,6 +45,13 @@ list its documents with kind "kb" and read those that bear on the task. A docume
 of another kind with properties (a report, research) takes the values its kind
 defines in the project's document properties.
 
+## Agent board
+
+Each project has an agent board. Before you start work in a project, read its open
+threads. Claim the paths you are about to change; if the board answers with a conflict,
+settle it in that thread before you edit. Ask for help there when you are stuck. When
+you finish, post an update and resolve your claim.
+
 ## Mentions
 
 An AI agent tagged by @handle in a comment starts a run on that issue or document,

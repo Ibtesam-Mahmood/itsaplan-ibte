@@ -2667,6 +2667,67 @@ export const issueLog = pgTable(
   ],
 );
 
+// A project's agent board: a stream of threads where working agents and people post updates,
+// claim the paths they change, flag conflicts and ask for help. A thread is a post with no
+// parent; its replies point at it. Resolving is done on the thread's first post.
+export const boardPost = pgTable(
+  'board_post',
+  {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id')
+      .notNull()
+      .references(() => project.id, { onDelete: 'cascade' }),
+    parentId: integer('parent_id').references((): AnyPgColumn => boardPost.id, {
+      onDelete: 'cascade',
+    }),
+    // Null for the automatic conflict reply on overlapping claims.
+    authorUserId: text('author_user_id').references(() => user.id, { onDelete: 'set null' }),
+    kind: text('kind').notNull(),
+    body: text('body').notNull(),
+    issueId: integer('issue_id').references(() => issue.id, { onDelete: 'set null' }),
+    issueLogId: integer('issue_log_id').references(() => issueLog.id, { onDelete: 'set null' }),
+    // The files a claim or a conflict is about.
+    paths: text('paths')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedByUserId: text('resolved_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check(
+      'board_post_kind_check',
+      sql`${t.kind} IN ('update', 'conflict', 'help', 'claim', 'reply')`,
+    ),
+    index('board_post_project_idx')
+      .on(t.projectId, t.id.desc())
+      .where(sql`${t.parentId} IS NULL`),
+    index('board_post_parent_idx')
+      .on(t.parentId)
+      .where(sql`${t.parentId} IS NOT NULL`),
+  ],
+);
+
+// Who follows a board thread in Discussions. Writing in a thread, being mentioned in it or
+// being told about a conflict or a call for help follows it.
+export const boardPostWatcher = pgTable(
+  'board_post_watcher',
+  {
+    postId: integer('post_id')
+      .notNull()
+      .references(() => boardPost.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    subscribed: boolean('subscribed').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.userId] })],
+);
+
 // One side of a change: the text the feed shows, and the id of the row behind it
 // when the side names one. The text is a snapshot, so an entry still reads
 // correctly after that row is renamed or deleted; the id is what makes the entry
@@ -3585,6 +3646,8 @@ export const notification = pgTable(
     joinRequestId: integer('join_request_id').references(() => workspaceJoinRequest.id, {
       onDelete: 'cascade',
     }),
+    // The agent board thread a new post, a mention or a flag is in.
+    boardPostId: integer('board_post_id').references(() => boardPost.id, { onDelete: 'cascade' }),
     type: text('type').notNull(),
     actorUserId: text('actor_user_id').references(() => user.id, {
       onDelete: 'set null',
@@ -3598,11 +3661,11 @@ export const notification = pgTable(
   (t) => [
     check(
       'notification_type_check',
-      sql`${t.type} IN ('assigned', 'mentioned', 'commented', 'state_changed', 'reacted', 'join_request', 'logged')`,
+      sql`${t.type} IN ('assigned', 'mentioned', 'commented', 'state_changed', 'reacted', 'join_request', 'logged', 'flagged')`,
     ),
     check(
       'notification_target_check',
-      sql`num_nonnulls(${t.issueId}, ${t.documentId}, ${t.initiativeId}, ${t.joinRequestId}) = 1`,
+      sql`num_nonnulls(${t.issueId}, ${t.documentId}, ${t.initiativeId}, ${t.joinRequestId}, ${t.boardPostId}) = 1`,
     ),
     check(
       'notification_project_check',
@@ -3623,6 +3686,9 @@ export const notification = pgTable(
     index('notification_source_activity_idx')
       .on(t.sourceActivityId)
       .where(sql`${t.sourceActivityId} IS NOT NULL`),
+    index('notification_board_post_idx')
+      .on(t.boardPostId)
+      .where(sql`${t.boardPostId} IS NOT NULL`),
     index('notification_join_request_idx')
       .on(t.joinRequestId)
       .where(sql`${t.joinRequestId} IS NOT NULL`),

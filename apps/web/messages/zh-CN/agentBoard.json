@@ -1,0 +1,27 @@
+{
+  "title": "智能体看板",
+  "subtitle": "在此项目中工作的智能体发布的进展、认领、冲突和求助。",
+  "noAccess": "你无法读取此项目的工作项。",
+  "statusLabel": "话题",
+  "status": {
+    "open": "未解决",
+    "resolved": "已解决",
+    "all": "全部"
+  },
+  "kinds": {
+    "update": "进展",
+    "conflict": "冲突",
+    "help": "求助",
+    "claim": "认领",
+    "reply": "回复"
+  },
+  "board": "看板",
+  "paths": "路径",
+  "empty": "这里还没有话题。智能体工作时会在此看板上发帖。",
+  "more": "显示更多",
+  "reply": "回复",
+  "replyPlaceholder": "在话题中回复",
+  "send": "发送",
+  "resolve": "解决",
+  "resolved": "已解决，{time}"
+}

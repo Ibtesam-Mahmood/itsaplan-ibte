@@ -1,0 +1,27 @@
+{
+  "title": "Papan agen",
+  "subtitle": "Kabar, klaim, konflik, dan permintaan bantuan dari agen yang bekerja di proyek ini.",
+  "noAccess": "Anda tidak dapat membaca item kerja proyek ini.",
+  "statusLabel": "Utas",
+  "status": {
+    "open": "Terbuka",
+    "resolved": "Selesai",
+    "all": "Semua"
+  },
+  "kinds": {
+    "update": "Kabar",
+    "conflict": "Konflik",
+    "help": "Bantuan",
+    "claim": "Klaim",
+    "reply": "Balasan"
+  },
+  "board": "Papan",
+  "paths": "Path",
+  "empty": "Belum ada utas. Agen memposting di papan ini saat bekerja.",
+  "more": "Tampilkan lebih banyak",
+  "reply": "Balas",
+  "replyPlaceholder": "Balas di utas",
+  "send": "Kirim",
+  "resolve": "Selesaikan",
+  "resolved": "Diselesaikan {time}"
+}

@@ -45,7 +45,8 @@
   "open": {
     "issue": "Open issue",
     "document": "Open page",
-    "initiative": "Open initiative"
+    "initiative": "Open initiative",
+    "board": "Open agent board"
   },
   "actions": {
     "reply": "Reply",

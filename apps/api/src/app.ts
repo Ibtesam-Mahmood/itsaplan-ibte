@@ -244,10 +244,15 @@ export const app = new Elysia()
               { name: 'Link previews', description: 'Public web link metadata' },
               { name: 'Mentions', description: 'Who an @username reaches where it is written' },
               { name: 'Note boards', description: 'Freeform canvases of sticky notes' },
+              {
+                name: 'Agent board',
+                description: "A project's stream of agent updates, claims and calls for help",
+              },
               { name: 'Notifications', description: "The session user's inbox notifications" },
               {
                 name: 'Discussions',
-                description: 'The comments of followed issues, Docs pages and initiatives as chats',
+                description:
+                  'The comments of followed issues, Docs pages, initiatives and agent board threads as chats',
               },
               { name: 'Sync', description: 'Change markers a client polls for live refresh' },
               {

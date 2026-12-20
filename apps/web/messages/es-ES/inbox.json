@@ -19,7 +19,8 @@
     "state_changed": "Estado cambiado",
     "reacted": "Reacción",
     "join_request": "Solicitudes de acceso",
-    "logged": "Registros"
+    "logged": "Registros",
+    "flagged": "Conflictos y ayuda"
   },
   "actions": {
     "markRead": "Marcar como leída",
@@ -39,7 +40,8 @@
     "stateChangedPlain": "{who} ha cambiado el estado",
     "reacted": "{who} reaccionó a tu comentario con {emoji}",
     "join_request": "Pide unirse al espacio de trabajo",
-    "logged": "{who} escribió un registro"
+    "logged": "{who} escribió un registro",
+    "flagged": "{who} señaló un conflicto o pidió ayuda"
   },
   "joinRequest": {
     "label": "Solicitud de acceso",

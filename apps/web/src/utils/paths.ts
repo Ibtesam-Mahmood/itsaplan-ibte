@@ -49,6 +49,8 @@ export const dashboardPath = (ws: string, ref: string, dashboardId: number) =>
 
 export const notesPath = (ws: string, ref: string) => `${projectPath(ws, ref)}/notes`;
 
+export const agentBoardPath = (ws: string, ref: string) => `${projectPath(ws, ref)}/agent-board`;
+
 export const notePath = (ws: string, ref: string, boardId: number) =>
   `${notesPath(ws, ref)}/${boardId}`;
 

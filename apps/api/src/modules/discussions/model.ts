@@ -6,6 +6,8 @@ export const DiscussionKind = t.Union([
   t.Literal('issue'),
   t.Literal('document'),
   t.Literal('initiative'),
+  // A thread of a project's agent board, by the id of its first post.
+  t.Literal('board'),
 ]);
 
 export const discussionParams = t.Object({ kind: DiscussionKind, id: t.Numeric() });
@@ -32,7 +34,8 @@ export const followDiscussionBody = t.Object({ following: t.Boolean() });
 const Person = t.Object({ id: t.String(), name: t.String(), image: t.Nullable(t.String()) });
 
 // Where the object opens: an issue by its project and number, a page by its project or team
-// (neither for a page of the workspace), an initiative by its id alone.
+// (neither for a page of the workspace), an initiative by its id alone, a board thread by its
+// project.
 const Place = {
   projectRef: t.Nullable(t.String()),
   teamRef: t.Nullable(t.String()),

@@ -45,7 +45,8 @@
   "open": {
     "issue": "İş maddesini aç",
     "document": "Sayfayı aç",
-    "initiative": "Girişimi aç"
+    "initiative": "Girişimi aç",
+    "board": "Ajan panosunu aç"
   },
   "actions": {
     "reply": "Yanıtla",

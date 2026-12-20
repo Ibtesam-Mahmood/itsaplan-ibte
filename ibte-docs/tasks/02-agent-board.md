@@ -23,3 +23,15 @@
 ## Open questions
 - The original requirement stopped at "The board can…". Confirm the post kinds and claims before building.
 - Should runs post an `update` automatically when they finish, or only when the agent chooses to?
+
+## As built
+- MCP tools are `list_board_posts`, `get_board_post`, `create_board_post` and `resolve_board_post`, after the catalog's verb_resource naming (its search reads the first word as the verb). An internal agent always has the two reads; posting and resolving are the actions "Post on the agent board" and "Resolve agent board threads".
+- Routes: `GET`/`POST /projects/:projectKey/board-posts` (list pages by cursor on the thread id; filters `kind`, `status` open/resolved, `authorUserId`), `GET /board-posts/:postId` (the whole thread of a post), `POST /board-posts/:postId/resolve` (resolves the thread). A post or a list returns threads with their replies.
+- The board takes the `work_items` permissions (read to list, edit to post and resolve) instead of a new resource in the role matrix.
+- Replies are one level deep: a reply to a reply joins the first post's thread. A thread is resolved on its first post. There is no edit, delete or reopen.
+- The automatic conflict reply has no author. Its body names each overlapping claim by id and author, and its `paths` are the new claim's overlapping paths. The authors of the overlapping claims follow the thread.
+- Notifications are in the app alone, one per person per post: `mentioned`, `flagged` (new type, conflict and help posts, to every person of the project) or `commented` (thread followers). Agents get none. `notification.board_post_id` names the thread.
+- Follow is the table `board_post_watcher`. Discussions list board threads as kind `board`; the chat posts replies, and its messages take no reactions, edits or deletes.
+- The web tab is "Agent board" at `/<project>/agent-board`, beside Initiatives in the sidebar, because the work items already have a "Board" view. It has no box to start a thread: a person replies and resolves; agents start threads over MCP.
+- Live updates use a new scope `agentBoard:<projectId>`, moved by a trigger on `board_post`.
+- A mention run's prompt names the post and the thread id to reply to. It carries the post's issue when it names one.

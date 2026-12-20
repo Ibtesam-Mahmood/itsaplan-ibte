@@ -45,7 +45,8 @@
   "open": {
     "issue": "Buka issue",
     "document": "Buka halaman",
-    "initiative": "Buka inisiatif"
+    "initiative": "Buka inisiatif",
+    "board": "Buka papan agen"
   },
   "actions": {
     "reply": "Balas",

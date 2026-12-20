@@ -6,6 +6,7 @@ import {
   type DocumentSpaceKey,
 } from '@/lib/api/endpoints/documents';
 import {
+  agentBoardPath,
   commentPath,
   documentPath,
   homeTeamDocumentPath,
@@ -16,11 +17,12 @@ import {
 
 type EventMessages = ReturnType<typeof useTranslations<'inbox.event'>>;
 
-// What a notification is about: the person asking to join, the initiative, the document, or the
-// issue by its identifier and title.
+// What a notification is about: the person asking to join, the initiative, the agent board
+// thread, the document, or the issue by its identifier and title.
 export function notificationSubject(n: Notification, untitled: string): string {
   if (n.joinRequestId != null) return n.actorName ?? '';
   if (n.initiativeId != null) return n.initiativeTitle ?? '';
+  if (n.boardPostId != null) return n.boardPostText ?? '';
   return n.documentId != null
     ? [n.documentIcon, n.documentTitle?.trim() || untitled].filter(Boolean).join(' ')
     : `${n.projectKey}-${n.issueSeq} ${n.issueTitle}`;
@@ -52,11 +54,17 @@ export interface NotificationRefs {
 
 type NotificationTarget = Pick<
   Notification,
-  'projectId' | 'documentTeamId' | 'documentId' | 'issueSeq' | 'issueCommentId' | 'initiativeId'
+  | 'projectId'
+  | 'documentTeamId'
+  | 'documentId'
+  | 'issueSeq'
+  | 'issueCommentId'
+  | 'initiativeId'
+  | 'boardPostId'
 >;
 
-// Where a notification leads in workspace `ws`: its initiative, its page, its comment, or its
-// issue. Null while a ref it needs is not known.
+// Where a notification leads in workspace `ws`: its initiative, its page, its project's agent
+// board, its comment, or its issue. Null while a ref it needs is not known.
 export function notificationPath(
   n: NotificationTarget,
   ws: string,
@@ -70,6 +78,7 @@ export function notificationPath(
   }
   if (!refs.project) return null;
   if (n.documentId != null) return documentPath(ws, refs.project, n.documentId);
+  if (n.boardPostId != null) return agentBoardPath(ws, refs.project);
   if (n.issueSeq == null) return null;
   return n.issueCommentId != null
     ? commentPath(ws, refs.project, n.issueSeq, n.issueCommentId)

@@ -381,6 +381,9 @@ export const qk = {
   feedCounts: (id: number) => ['feed', id, 'counts'] as const,
   // Under the feed, so the issue's live refresh of the feed refreshes its logs too.
   issueLogs: (id: number) => ['feed', id, 'logs'] as const,
+  // A project's agent board, every filter of it under the first key.
+  agentBoardAll: (projectKey: string) => ['agentBoard', projectKey] as const,
+  agentBoard: (projectKey: string, status: string) => ['agentBoard', projectKey, status] as const,
   // The status stretches of the timeline view, and the entries of one stretch read
   // when it is opened. Both keyed under the feed, so every existing feed
   // invalidation refreshes them too.

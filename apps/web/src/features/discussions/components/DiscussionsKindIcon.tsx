@@ -1,12 +1,12 @@
-import { FileText, Navigation2 } from 'lucide-react';
+import { FileText, MessagesSquare, Navigation2 } from 'lucide-react';
 import type { StateType } from '@/lib/api/endpoints/columns';
 import type { DiscussionKind } from '@/lib/api/endpoints/discussions';
 import StateIcon from '@/components/common/StateIcon';
 import { STATUS_META } from '@/utils/initiativeMeta';
 
 // What a discussion is about at a glance: an issue's state, a page's emoji, an initiative's
-// status color. `plain` draws the state and status in the text color: the list leaves color
-// to what needs a reaction.
+// status color, a board thread's bubbles. `plain` draws the state and status in the text
+// color: the list leaves color to what needs a reaction.
 export default function DiscussionsKindIcon({
   kind,
   stateType,
@@ -32,6 +32,8 @@ export default function DiscussionsKindIcon({
     ) : (
       <FileText className={plain ? 'size-3.5' : 'size-3.5 text-muted-foreground'} />
     );
+  if (kind === 'board')
+    return <MessagesSquare className={plain ? 'size-3.5' : 'size-3.5 text-muted-foreground'} />;
   const color =
     !plain && status && status in STATUS_META ? STATUS_META[status as 'active'].color : undefined;
   return <Navigation2 className="size-3.5" style={{ color }} />;

@@ -2,9 +2,10 @@ import { request } from '@/lib/api/core/client';
 import type { ActivityPayload, CommentReaction } from '@/lib/api/endpoints/activity';
 import type { StateType } from '@/lib/api/endpoints/columns';
 
-// Discussions: the comments of the issues, Docs pages and initiatives a person follows, read
-// as chats. A message is written through the comment routes of its object.
-export type DiscussionKind = 'issue' | 'document' | 'initiative';
+// Discussions: the comments of the issues, Docs pages and initiatives a person follows, and the
+// threads of a project's agent board, read as chats. A message is written through the comment
+// routes of its object, or as a reply on the board.
+export type DiscussionKind = 'issue' | 'document' | 'initiative' | 'board';
 
 export interface DiscussionRef {
   kind: DiscussionKind;

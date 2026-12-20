@@ -45,7 +45,8 @@
   "open": {
     "issue": "開啟工作項目",
     "document": "開啟頁面",
-    "initiative": "開啟計畫"
+    "initiative": "開啟計畫",
+    "board": "開啟代理看板"
   },
   "actions": {
     "reply": "回覆",

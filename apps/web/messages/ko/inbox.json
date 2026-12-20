@@ -19,7 +19,8 @@
     "state_changed": "상태 변경",
     "reacted": "반응",
     "join_request": "참여 요청",
-    "logged": "로그"
+    "logged": "로그",
+    "flagged": "충돌 및 도움 요청"
   },
   "actions": {
     "markRead": "읽음으로 표시",
@@ -39,7 +40,8 @@
     "stateChangedPlain": "{who}님이 상태를 변경했습니다",
     "reacted": "{who}님이 내 댓글에 {emoji} 반응을 남겼습니다",
     "join_request": "워크스페이스 참여를 요청함",
-    "logged": "{who} 님이 로그를 작성했습니다"
+    "logged": "{who} 님이 로그를 작성했습니다",
+    "flagged": "{who} 님이 충돌을 알리거나 도움을 요청했습니다"
   },
   "joinRequest": {
     "label": "참여 요청",

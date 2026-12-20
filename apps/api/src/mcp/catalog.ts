@@ -94,6 +94,7 @@ export const RESOURCES = [
   'chart',
   'action',
   'note board',
+  'board post',
   'project',
   'member',
   'role',

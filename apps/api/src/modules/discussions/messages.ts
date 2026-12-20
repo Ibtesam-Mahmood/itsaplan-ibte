@@ -1,5 +1,6 @@
 import {
   aiAgent,
+  boardPost,
   db,
   documentComment,
   issue,
@@ -120,6 +121,7 @@ export async function listDiscussionMessages(
   const limit = Math.min(Math.max(opts.limit ?? 30, 1), 100);
   const cursor = parseCursor(opts.cursor);
   if (target.kind === 'document') return pageMessages(target.id, userId, limit, cursor);
+  if (target.kind === 'board') return boardMessages(target.id, limit, cursor);
   let where: SQL;
   if (target.kind === 'issue') {
     where = and(
@@ -145,6 +147,13 @@ export async function countDiscussionComments(
       .select({ count })
       .from(documentComment)
       .where(eq(documentComment.documentId, target.id));
+    return row?.count ?? 0;
+  }
+  if (target.kind === 'board') {
+    const [row] = await db
+      .select({ count })
+      .from(boardPost)
+      .where(or(eq(boardPost.id, target.id), eq(boardPost.parentId, target.id)));
     return row?.count ?? 0;
   }
   const where =
@@ -289,6 +298,58 @@ async function activityMessages(
   const last = page[page.length - 1];
   return {
     items,
+    nextCursor:
+      rows.length > limit && last ? JSON.stringify({ at: last.at, id: String(last.id) }) : null,
+  };
+}
+
+// The posts of an agent board thread. A post has no comment behind it: it takes no reaction,
+// edit or delete. The first post carries the thread's resolution.
+async function boardMessages(
+  threadId: number,
+  limit: number,
+  cursor: Cursor | null,
+): Promise<DiscussionMessagePage> {
+  const resolver = alias(user, 'resolver');
+  const rows = await db
+    .select({
+      id: boardPost.id,
+      authorUserId: boardPost.authorUserId,
+      name: user.name,
+      image: user.image,
+      agent: isAgent,
+      body: boardPost.body,
+      resolvedAt: boardPost.resolvedAt,
+      resolvedByName: resolver.name,
+      createdAt: boardPost.createdAt,
+      at: sql<string>`${boardPost.createdAt}::text`,
+    })
+    .from(boardPost)
+    .leftJoin(user, eq(user.id, boardPost.authorUserId))
+    .leftJoin(resolver, eq(resolver.id, boardPost.resolvedByUserId))
+    .leftJoin(aiAgent, eq(aiAgent.userId, boardPost.authorUserId))
+    .where(
+      and(
+        or(eq(boardPost.id, threadId), eq(boardPost.parentId, threadId)),
+        cursor
+          ? sql`(${boardPost.createdAt}, ${boardPost.id}) < (${cursor.at}::timestamptz, ${Number(cursor.id)})`
+          : undefined,
+      ),
+    )
+    .orderBy(desc(boardPost.createdAt), desc(boardPost.id))
+    .limit(limit + 1);
+  const page = rows.slice(0, limit);
+  const last = page[page.length - 1];
+  return {
+    items: page.map((row) => ({
+      ...EMPTY,
+      id: `b${row.id}`,
+      type: 'comment',
+      createdAt: iso(row.createdAt),
+      author: { id: row.authorUserId, name: row.name, image: row.image, agent: row.agent },
+      body: row.body,
+      resolved: row.resolvedAt ? { at: iso(row.resolvedAt), byName: row.resolvedByName } : null,
+    })),
     nextCursor:
       rows.length > limit && last ? JSON.stringify({ at: last.at, id: String(last.id) }) : null,
   };

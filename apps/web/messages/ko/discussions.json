@@ -45,7 +45,8 @@
   "open": {
     "issue": "작업 열기",
     "document": "페이지 열기",
-    "initiative": "이니셔티브 열기"
+    "initiative": "이니셔티브 열기",
+    "board": "에이전트 보드 열기"
   },
   "actions": {
     "reply": "답장",

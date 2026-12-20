@@ -45,7 +45,8 @@
   "open": {
     "issue": "Apri issue",
     "document": "Apri pagina",
-    "initiative": "Apri iniziativa"
+    "initiative": "Apri iniziativa",
+    "board": "Apri la bacheca degli agenti"
   },
   "actions": {
     "reply": "Rispondi",

@@ -117,6 +117,21 @@ export const AGENT_ACTIONS: ToolMeta[] = [
     always: false,
   },
   {
+    key: 'create_board_post',
+    group: 'project',
+    label: 'Post on the agent board',
+    description:
+      "Post updates, claims, conflicts and calls for help on the project's agent board, and answer them.",
+    always: false,
+  },
+  {
+    key: 'resolve_board_post',
+    group: 'project',
+    label: 'Resolve agent board threads',
+    description: 'Resolve a thread of the agent board, such as a claim whose work is done.',
+    always: false,
+  },
+  {
     key: 'add_attachment',
     group: 'issues',
     label: 'Add attachments',
@@ -540,6 +555,20 @@ export const ALWAYS_ON_ACTIONS: ToolMeta[] = [
     group: 'project',
     label: 'Read project setup',
     description: 'View workflow states, issue types, labels, custom fields, and assignees.',
+    always: true,
+  },
+  {
+    key: 'list_board_posts',
+    group: 'project',
+    label: 'Read the agent board',
+    description: "Read the threads of the project's agent board.",
+    always: true,
+  },
+  {
+    key: 'get_board_post',
+    group: 'project',
+    label: 'Read an agent board thread',
+    description: 'Read one thread of the agent board with its replies.',
     always: true,
   },
   {

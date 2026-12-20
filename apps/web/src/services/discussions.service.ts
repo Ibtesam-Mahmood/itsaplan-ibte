@@ -8,6 +8,7 @@ import {
 } from '@/lib/api/endpoints/activity';
 import type { Embeddable } from '@/components/common/editor/attachmentEmbed';
 import { uploadAttachment, uploadInitiativeAttachment } from '@/lib/api/endpoints/attachments';
+import { createBoardPost } from '@/lib/api/endpoints/boardPosts';
 import {
   getDiscussion,
   getUnreadDiscussions,
@@ -102,11 +103,16 @@ function documentThreadOf(message: DiscussionMessage): string | undefined {
   return message.documentCommentId ?? undefined;
 }
 
-// Posts a message, or a reply to `replyTo`, as a comment of the object it belongs to.
-export function useSendDiscussionMessage(ref: DiscussionRef) {
+// Posts a message, or a reply to `replyTo`, as a comment of the object it belongs to. In a board
+// thread every message is a reply to the thread, posted in its project `projectRef`.
+export function useSendDiscussionMessage(ref: DiscussionRef, projectRef: string | null) {
   const invalidate = useInvalidateDiscussion(ref);
   return useMutation({
     mutationFn: async ({ body, replyTo }: { body: string; replyTo: DiscussionMessage | null }) => {
+      if (ref.kind === 'board') {
+        await createBoardPost(projectRef!, { kind: 'reply', body, parentId: ref.id });
+        return;
+      }
       const owner = commentOwner(ref, replyTo);
       if (owner.on === 'issue')
         await createComment(owner.issueId, { body, replyToId: owner.commentId ?? undefined });

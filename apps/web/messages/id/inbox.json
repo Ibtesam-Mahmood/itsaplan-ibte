@@ -19,7 +19,8 @@
     "state_changed": "Status diubah",
     "reacted": "Reaksi",
     "join_request": "Permintaan bergabung",
-    "logged": "Log"
+    "logged": "Log",
+    "flagged": "Konflik dan bantuan"
   },
   "actions": {
     "markRead": "Tandai sudah dibaca",
@@ -39,7 +40,8 @@
     "stateChangedPlain": "{who} mengubah status",
     "reacted": "{who} bereaksi pada komentar Anda dengan {emoji}",
     "join_request": "Minta bergabung ke workspace",
-    "logged": "{who} menulis log"
+    "logged": "{who} menulis log",
+    "flagged": "{who} menandai konflik atau meminta bantuan"
   },
   "joinRequest": {
     "label": "Permintaan bergabung",

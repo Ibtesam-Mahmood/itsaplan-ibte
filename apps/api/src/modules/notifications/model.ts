@@ -36,6 +36,10 @@ const NotificationResponse = t.Object({
   fromState: t.Nullable(t.String()),
   toState: t.Nullable(t.String()),
   reactionEmoji: t.Nullable(t.String()),
+  boardPostId: t.Nullable(
+    t.Number({ description: "The thread of the project's agent board the event is in." }),
+  ),
+  boardPostText: t.Nullable(t.String({ description: "The start of the thread's first post." })),
   joinRequestId: t.Nullable(
     t.Number({ description: 'The request to join the workspace a join_request event is about.' }),
   ),
@@ -115,6 +119,7 @@ export const markAllReadBody = t.Optional(
           t.Literal('reacted'),
           t.Literal('join_request'),
           t.Literal('logged'),
+          t.Literal('flagged'),
         ]),
         { minItems: 1 },
       ),

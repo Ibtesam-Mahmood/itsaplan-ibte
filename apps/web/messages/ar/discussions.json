@@ -45,7 +45,8 @@
   "open": {
     "issue": "فتح المهمة",
     "document": "فتح الصفحة",
-    "initiative": "فتح المبادرة"
+    "initiative": "فتح المبادرة",
+    "board": "فتح لوحة الوكلاء"
   },
   "actions": {
     "reply": "رد",

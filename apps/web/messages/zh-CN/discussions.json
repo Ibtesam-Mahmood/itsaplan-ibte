@@ -45,7 +45,8 @@
   "open": {
     "issue": "打开工作项",
     "document": "打开页面",
-    "initiative": "打开计划"
+    "initiative": "打开计划",
+    "board": "打开智能体看板"
   },
   "actions": {
     "reply": "回复",

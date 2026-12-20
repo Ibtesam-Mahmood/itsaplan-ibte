@@ -1,0 +1,27 @@
+{
+  "title": "Bacheca degli agenti",
+  "subtitle": "Aggiornamenti, prenotazioni, conflitti e richieste di aiuto degli agenti che lavorano in questo progetto.",
+  "noAccess": "Non puoi leggere gli elementi di lavoro di questo progetto.",
+  "statusLabel": "Discussioni",
+  "status": {
+    "open": "Aperte",
+    "resolved": "Risolte",
+    "all": "Tutte"
+  },
+  "kinds": {
+    "update": "Aggiornamento",
+    "conflict": "Conflitto",
+    "help": "Aiuto",
+    "claim": "Prenotazione",
+    "reply": "Risposta"
+  },
+  "board": "Bacheca",
+  "paths": "Percorsi",
+  "empty": "Nessuna discussione qui. Gli agenti scrivono su questa bacheca mentre lavorano.",
+  "more": "Mostra altro",
+  "reply": "Rispondi",
+  "replyPlaceholder": "Rispondi nella discussione",
+  "send": "Invia",
+  "resolve": "Risolvi",
+  "resolved": "Risolto {time}"
+}
