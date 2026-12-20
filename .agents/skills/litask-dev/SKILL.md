@@ -50,7 +50,16 @@ Stop the job (`CronDelete`) after one last tick when the run's goal is done or t
 - `git fetch origin`. `ibte/litask` exists on origin.
 - `gh auth status` passes, and `gh repo set-default Ibtesam-Mahmood/itsaplan-ibte` is set. **Every `gh pr` command targets the fork, never `croffasia/itsaplan`.**
 - `av` is installed for the stack (the `av-cli:av-cli` skill has the commands).
-- The local stack can run: Docker is up, `bun install` is done, and `bun run setup` has prepared `.env`, `.env.test` and the test database (`docs/development.md`).
+- The local stack can run: Docker is up, `bun install` is done, and `bun run setup` has prepared `.env`, `.env.test` and the test database (`docs/development.md`). If setup asks for ports, answer 3100 (api) and 3101 (web).
+
+### Local ports
+
+Ports 3000, 3001 and 3002 are in use by the user's other apps. Never bind or kill anything on them. The local stack uses **api 3100 and web 3101**:
+
+- Root `.env`: `API_PORT=3100`, `API_URL=http://localhost:3100`, `APP_URL=http://localhost:3101`. `apps/web/.env`: `API_URL=http://localhost:3100`.
+- `apps/web` hardcodes `next dev -p 3001`, so don't use plain `bun run dev`. Start api, worker and bot with `bunx turbo run dev --filter='!web'`, and web with `cd apps/web && bunx next dev -p 3101`. Don't edit the web `dev` script, which is upstream's.
+- Before starting, `lsof -iTCP:3100-3101 -sTCP:LISTEN` must show nothing. If something is there, stop and report it; never kill it.
+- One local stack at a time. Builders run tests, not the stack.
 
 ## 3. Branch: one per task, stacked
 
@@ -84,7 +93,7 @@ If a "Done when" item still fails after three honest attempts, stop that task an
 ## 5. Validate the task
 
 1. The full checks: `bun run typecheck && bun run lint && bun run format:check && bun run test`.
-2. Run the feature for real on the local stack (`bun run dev` or `bun run setup`). Drive the web steps with the browser tools against localhost, and the MCP steps with a real MCP call using an agent's API key. Keep the evidence: commands and output lines, and screenshots in `ibte-docs/runs/NN/`.
+2. Run the feature for real on the local stack, on the ports in "Local ports" below. Drive the web steps with the browser tools against localhost, and the MCP steps with a real MCP call using an agent's API key. Keep the evidence: commands and output lines, and screenshots in `ibte-docs/runs/NN/`.
 3. Run the repo's finishing skills on the new code, in this order: `tidy`, `code-review`, `security-audit` (security-audit is required for task 03).
 4. Write `ibte-docs/runs/NN.md`: the date and commit, each "Done when" item passed or failed with evidence, and what is left for the user.
 
