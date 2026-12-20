@@ -36,5 +36,6 @@ Status is the source of truth for `/litask-dev`: `todo`, `doing`, `review` or `d
 | 05 | [Tags across entities](05-cross-entity-tags.md) | 11 Should | 🟡 days | 01, 03 | review |
 | 06 | [Audit log](06-audit-log.md) | 13 Should | 🟡 days | — | review |
 | 07 | [Unified search](07-unified-search.md) | 13 Should | 🟡 days | 01, 02, 03 | review |
+| 08 | [MCP coverage for the new features](08-mcp-coverage.md) | 1 Must | 🟢 hours | 01–07 | doing |
 
 01 goes first: it is the smallest Must and 02 links to it. 01, 03 and 06 have no dependencies and can be built at the same time. Every task ships in PR #1 (`ibte/litask`), one commit per task.
