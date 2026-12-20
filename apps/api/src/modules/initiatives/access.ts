@@ -6,6 +6,7 @@ import { requiresPermission } from '#shared/guards';
 import { HttpError } from '#shared/lib';
 import { getLimits } from '#shared/limits';
 import { boundProjectIds, isMcpRequest } from '#shared/mcp-request';
+import { noteRequestWorkspace } from '#shared/request-tracker';
 import { hasPermission, type PermissionAction } from '#shared/permissions';
 import type { ProjectAccess } from '#shared/workspace-roles';
 import { assertWorkspaceOpen, lockedWorkspaceIds } from '#shared/workspace-locks';
@@ -369,6 +370,7 @@ export async function assertInitiativeAction(
 ): Promise<void> {
   const userId = requireUser(user).id;
   const headers = request.headers;
+  noteRequestWorkspace(headers, { workspaceId: owner.workspaceId });
   const read = await initiativeReach(owner.workspaceId, userId, 'read', headers);
   if (!(await seesInitiative(owner, read))) throw new HttpError(404, notFound);
   if (action === 'read') return;

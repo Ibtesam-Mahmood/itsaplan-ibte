@@ -30,6 +30,7 @@ import {
 import { escapeLike, HttpError, iso } from '#shared/lib';
 import { getLimits } from '#shared/limits';
 import { hasPermission, type PermissionResource } from '#shared/permissions';
+import { noteRequestWorkspace } from '#shared/request-tracker';
 import { getIssueProjectId } from '#modules/issues/service';
 import { listIssueWatchers, setIssueWatching } from '#modules/issues/watchers';
 import { snippetOf } from '#modules/issues/search';
@@ -103,6 +104,7 @@ export async function resolveDiscussion(
     if ((await getLimits(space.workspaceId)).blockedFeatures.includes('documents'))
       throw new HttpError(403, 'Docs are turned off for this workspace');
     if (space.projectId !== null) await assertProjectFeature(space.projectId, 'documents');
+    noteRequestWorkspace(request.headers, { workspaceId: space.workspaceId });
     return { kind, id, space };
   }
   const owner = await getInitiativeOwner(id);

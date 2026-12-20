@@ -51,6 +51,20 @@ export function requestProjectOf(headers: Headers): { projectId: number; teamId?
   return projects.get(headers) ?? null;
 }
 
+type NotedPlace = { workspaceId: number } | { teamId: number };
+
+const places = new WeakMap<Headers, NotedPlace>();
+
+// Notes the workspace, or the team, of an object a guard resolved by its id outside any
+// project: an initiative, a team or workspace page, an invite.
+export function noteRequestWorkspace(headers: Headers, place: NotedPlace): void {
+  places.set(headers, place);
+}
+
+export function requestWorkspaceOf(headers: Headers): NotedPlace | null {
+  return places.get(headers) ?? null;
+}
+
 // Elysia reads a request's body only for the routes whose handler or hooks name `body`,
 // and a hook on every route that named it would read the body of each one, which leaves
 // nothing for a route that reads the raw request: better-auth, the git webhooks. Read by

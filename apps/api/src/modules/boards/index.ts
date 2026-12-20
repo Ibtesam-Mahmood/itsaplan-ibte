@@ -3,6 +3,7 @@ import { noContent } from '#shared/http';
 import { authContext } from '#shared/auth-context';
 import { requireUser } from '#shared/access';
 import { HttpError } from '#shared/lib';
+import { noteRequestWorkspace } from '#shared/request-tracker';
 import { accessErrors, commonErrors } from '#shared/responses';
 import { addFavorite, removeFavorite } from '#modules/favorites/service';
 import { BoardResponse, boardParams, createBoardBody, updateBoardBody } from './model';
@@ -23,9 +24,10 @@ async function visibleBoard(boardId: number, userId: string): Promise<BoardRow> 
   return board;
 }
 
-async function managedBoard(boardId: number, userId: string): Promise<BoardRow> {
+async function managedBoard(boardId: number, userId: string, headers: Headers): Promise<BoardRow> {
   const board = await visibleBoard(boardId, userId);
   if (!board.isPrivate) await assertManagesShared('board', board.workspaceId, userId);
+  noteRequestWorkspace(headers, { workspaceId: board.workspaceId });
   return board;
 }
 
@@ -76,9 +78,9 @@ export const boardRoutes = new Elysia({ name: 'boards', detail: { tags: ['Boards
 
   .patch(
     '/boards/:boardId',
-    async ({ params, body, user }) => {
+    async ({ params, body, user, request }) => {
       const userId = requireUser(user).id;
-      const board = await managedBoard(params.boardId, userId);
+      const board = await managedBoard(params.boardId, userId, request.headers);
       await assertSourcesChange('board', userId, board, body);
       if (body.isPrivate === false && board.isPrivate) {
         await assertManagesShared('board', board.workspaceId, userId);
@@ -101,8 +103,8 @@ export const boardRoutes = new Elysia({ name: 'boards', detail: { tags: ['Boards
 
   .delete(
     '/boards/:boardId',
-    async ({ params, user }) => {
-      const board = await managedBoard(params.boardId, requireUser(user).id);
+    async ({ params, user, request }) => {
+      const board = await managedBoard(params.boardId, requireUser(user).id, request.headers);
       await deleteBoard(board.id);
       return noContent();
     },

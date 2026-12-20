@@ -17,6 +17,7 @@ import { assertReachable, permissionDetail } from '#shared/guards';
 import { getLimits } from '#shared/limits';
 import { boundProjectIds, isMcpRequest } from '#shared/mcp-request';
 import { hasPermission } from '#shared/permissions';
+import { noteRequestWorkspace } from '#shared/request-tracker';
 import { HttpError } from '#shared/lib';
 import { lockedWorkspaceIds } from '#shared/workspace-locks';
 import { getTeamPermissions } from '#modules/members/service';
@@ -312,6 +313,7 @@ export async function requireSpaceAccess(
   whileOff = false,
 ): Promise<SpaceAccess> {
   if (!user) throw new HttpError(401, 'Authentication required');
+  noteRequestWorkspace(request.headers, { workspaceId: space.workspaceId });
   if (space.projectId !== null) {
     const found = await assertPermission(space.projectId, user, 'documents', action);
     assertReachable(found, request, whileOff ? undefined : 'documents');

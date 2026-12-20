@@ -3,6 +3,7 @@ import { noContent } from '#shared/http';
 import { authContext } from '#shared/auth-context';
 import { requireUser } from '#shared/access';
 import { HttpError } from '#shared/lib';
+import { noteRequestWorkspace } from '#shared/request-tracker';
 import { accessErrors, commonErrors } from '#shared/responses';
 import {
   assertManagesShared,
@@ -28,10 +29,15 @@ import {
 // Dashboards over several projects of a workspace, listed under Home. Who sees and changes
 // one follows a board (modules/boards/sources). The figures come from modules/analytics/home.
 
-async function managedDashboard(dashboardId: number, userId: string): Promise<HomeDashboardRow> {
+async function managedDashboard(
+  dashboardId: number,
+  userId: string,
+  headers: Headers,
+): Promise<HomeDashboardRow> {
   const dashboard = await getHomeDashboard(dashboardId, userId);
   if (!dashboard) throw new HttpError(404, 'Dashboard not found');
   if (!dashboard.isPrivate) await assertManagesShared('dashboard', dashboard.workspaceId, userId);
+  noteRequestWorkspace(headers, { workspaceId: dashboard.workspaceId });
   return dashboard;
 }
 
@@ -85,9 +91,9 @@ export const homeDashboardRoutes = new Elysia({
 
   .patch(
     '/home-dashboards/:dashboardId',
-    async ({ params, body, user }) => {
+    async ({ params, body, user, request }) => {
       const userId = requireUser(user).id;
-      const dashboard = await managedDashboard(params.dashboardId, userId);
+      const dashboard = await managedDashboard(params.dashboardId, userId, request.headers);
       await assertSourcesChange('dashboard', userId, dashboard, body);
       if (body.isPrivate === false && dashboard.isPrivate) {
         await assertManagesShared('dashboard', dashboard.workspaceId, userId);
@@ -110,8 +116,12 @@ export const homeDashboardRoutes = new Elysia({
 
   .delete(
     '/home-dashboards/:dashboardId',
-    async ({ params, user }) => {
-      const dashboard = await managedDashboard(params.dashboardId, requireUser(user).id);
+    async ({ params, user, request }) => {
+      const dashboard = await managedDashboard(
+        params.dashboardId,
+        requireUser(user).id,
+        request.headers,
+      );
       await deleteHomeDashboard(dashboard.id);
       return noContent();
     },

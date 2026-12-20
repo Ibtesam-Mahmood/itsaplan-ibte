@@ -2,7 +2,12 @@ import { eq } from 'drizzle-orm';
 import { aiAgent, auditEvent, db, project, team } from '@repo/db';
 import { PG_INT_MAX } from '#shared/lib';
 import { getMcpClientRequest, getMcpToolName } from '#shared/mcp-request';
-import { requestProjectOf, type TrackedAnswer, type TrackedRequest } from '#shared/request-tracker';
+import {
+  requestProjectOf,
+  requestWorkspaceOf,
+  type TrackedAnswer,
+  type TrackedRequest,
+} from '#shared/request-tracker';
 
 const VERBS: Record<string, string> = {
   POST: 'create',
@@ -35,6 +40,7 @@ export async function trackAudit({ request, route, params, body }: TrackedReques
     const workspaceId =
       fromParams ??
       (await guardedWorkspace(request.headers)) ??
+      (await notedWorkspace(request.headers)) ??
       positiveInt(field(value, 'workspaceId')) ??
       (agent ? await teamWorkspace(agent.teamId) : null);
     if (workspaceId == null) return;
@@ -101,6 +107,13 @@ async function guardedWorkspace(headers: Headers): Promise<number | null> {
     .innerJoin(team, eq(team.id, project.teamId))
     .where(eq(project.id, noted.projectId));
   return row?.workspaceId ?? null;
+}
+
+// The workspace a guard noted for an object it resolved outside any project.
+async function notedWorkspace(headers: Headers): Promise<number | null> {
+  const noted = requestWorkspaceOf(headers);
+  if (!noted) return null;
+  return 'workspaceId' in noted ? noted.workspaceId : teamWorkspace(noted.teamId);
 }
 
 async function teamWorkspace(teamId: number): Promise<number | null> {

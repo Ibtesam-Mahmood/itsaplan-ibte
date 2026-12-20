@@ -8,6 +8,7 @@ import { HttpError } from '#shared/lib';
 import { getLimits, getTeamLimits } from '#shared/limits';
 import { boundProjectIds, isMcpRequest, noteWorkedProjects } from '#shared/mcp-request';
 import { hasPermission, type PermissionAction, type PermissionResource } from '#shared/permissions';
+import { noteRequestWorkspace } from '#shared/request-tracker';
 import type { ProjectAccess } from '#shared/workspace-roles';
 import { lockedWorkspaceIds } from '#shared/workspace-locks';
 import { runsTeam, type TeamStanding } from '#modules/teams/service';
@@ -195,6 +196,7 @@ async function holdCycle(
   const ref = await getCycleRef(cycleId);
   if (!ref) throw new HttpError(404, 'Cycle not found');
   if (ref.teamId != null) {
+    noteRequestWorkspace(request.headers, { teamId: ref.teamId });
     const held = await assertTeamCycles(ref.teamId, user, action, request, 'Cycle not found');
     return { owner: { teamId: ref.teamId }, ...held };
   }

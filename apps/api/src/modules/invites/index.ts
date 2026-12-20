@@ -4,6 +4,7 @@ import { noContent } from '#shared/http';
 import { paginate } from '#shared/pagination';
 import { authContext } from '#shared/auth-context';
 import { guards } from '#shared/guards';
+import { noteRequestWorkspace } from '#shared/request-tracker';
 import {
   assertGrantablePermissions,
   checkMemberAdmin,
@@ -56,7 +57,11 @@ import { enqueueInviteEmail, sendTeamInviteEmail } from './email';
 
 // Shared by accept and reject: an invite is actionable only by the account whose
 // email it names, and only while it is still pending.
-async function loadActionableInvite(token: string, user: AuthUser | undefined | null) {
+async function loadActionableInvite(
+  token: string,
+  user: AuthUser | undefined | null,
+  headers: Headers,
+) {
   const current = requireUser(user);
   const invite = await getInviteRowByToken(token);
   if (!invite) throw new HttpError(404, 'Invite not found');
@@ -66,6 +71,7 @@ async function loadActionableInvite(token: string, user: AuthUser | undefined | 
   if ((current.email ?? '').toLowerCase() !== invite.email) {
     throw new HttpError(403, 'This invite was sent to a different email');
   }
+  noteRequestWorkspace(headers, { teamId: invite.teamId });
   return { invite, current };
 }
 
@@ -531,8 +537,8 @@ export const inviteRoutes = new Elysia({ name: 'invites', detail: { tags: ['Invi
 
   .post(
     '/invites/:token/accept',
-    async ({ params, user }) => {
-      const { invite, current } = await loadActionableInvite(params.token, user);
+    async ({ params, user, request }) => {
+      const { invite, current } = await loadActionableInvite(params.token, user, request.headers);
       await assertStillGrantable(invite);
       return acceptInvite(invite, current.id);
     },
@@ -551,8 +557,8 @@ export const inviteRoutes = new Elysia({ name: 'invites', detail: { tags: ['Invi
 
   .post(
     '/invites/:token/reject',
-    async ({ params, user }) => {
-      const { invite } = await loadActionableInvite(params.token, user);
+    async ({ params, user, request }) => {
+      const { invite } = await loadActionableInvite(params.token, user, request.headers);
       await rejectInvite(invite.id);
       return noContent();
     },

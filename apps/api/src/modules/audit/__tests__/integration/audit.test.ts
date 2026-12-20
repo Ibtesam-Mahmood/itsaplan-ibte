@@ -96,6 +96,58 @@ describe('audit log', () => {
     expect(actors.data).toEqual([{ id: owner.userId, name: 'Owner', image: null }]);
   });
 
+  // These routes resolve their object by id outside any project and answer without a
+  // workspaceId, so only the workspace their guard notes names it.
+  describe('writes resolved by id', () => {
+    const actions = async (api: ReturnType<typeof authedApi>, workspaceId: number) =>
+      (await api.workspaces({ workspaceId })['audit-events'].get({ query: {} })).data?.items.map(
+        (e) => [e.action, e.targetId, e.actor?.id],
+      );
+
+    it('records the permanent delete of an initiative', async () => {
+      const { owner, api, workspaceId } = await setup();
+      const made = await api.projects({ projectKey: 'MKT' }).initiatives.post({ title: 'Q3' });
+      const initiativeId = made.data!.id;
+      expect((await api.initiatives({ initiativeId }).delete()).status).toBe(204);
+      expect((await actions(api, workspaceId))?.[0]).toEqual([
+        'initiatives.delete',
+        String(initiativeId),
+        owner.userId,
+      ]);
+    });
+
+    it('records the delete of a team page', async () => {
+      const { owner, api, project, workspaceId } = await setup();
+      const page = await api.teams({ teamId: project.teamId }).documents.post({ title: 'Plan' });
+      const documentId = page.data!.id;
+      const archived = await api.documents({ documentId }).archive.post({ version: 1 });
+      const version = archived.data!.version;
+      expect((await api.documents({ documentId }).delete({}, { query: { version } })).status).toBe(
+        204,
+      );
+      expect((await actions(api, workspaceId))?.[0]).toEqual([
+        'documents.delete',
+        String(documentId),
+        owner.userId,
+      ]);
+    });
+
+    it('records the accept of an invite', async () => {
+      const { api, project, workspaceId } = await setup();
+      const invitee = await signUpTestUser({ name: 'Invitee' });
+      const invite = await api
+        .teams({ teamId: project.teamId })
+        .invites.post({ email: invitee.email, role: 'member' });
+      const token = invite.data!.token;
+      expect((await authedApi(invitee.cookie).invites({ token }).accept.post()).status).toBe(200);
+      expect((await actions(api, workspaceId))?.[0]).toEqual([
+        'invites.accept',
+        token,
+        invitee.userId,
+      ]);
+    });
+  });
+
   it('is read by the workspace managers only', async () => {
     const { workspaceId } = await setup();
     const stranger = await signUpTestUser();
