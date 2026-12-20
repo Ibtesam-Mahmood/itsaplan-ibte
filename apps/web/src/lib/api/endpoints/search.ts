@@ -18,5 +18,8 @@ export interface SearchHit {
   sequenceNumber: number | null;
 }
 
-export const searchWorkspace = (workspaceId: number, q: string) =>
-  request<SearchHit[]>(`/workspaces/${workspaceId}/search?${new URLSearchParams({ q })}`);
+// `types` asks for those hit types only; all of them when left out.
+export const searchWorkspace = (workspaceId: number, q: string, types?: SearchHitType[]) =>
+  request<SearchHit[]>(
+    `/workspaces/${workspaceId}/search?${new URLSearchParams(types ? { q, types: types.join(',') } : { q })}`,
+  );

@@ -44,3 +44,12 @@ export function holdsEveryWord(
     ),
   );
 }
+
+// How well a title matches the whole query, for an ORDER BY: 0 equal to it, 1 starting with it,
+// 2 holding it, 3 otherwise. Case and the title's outer spaces are ignored.
+export function titleRank(title: SQLWrapper, q: string): SQL {
+  const text = sql`lower(trim(${title}))`;
+  const word = q.toLowerCase();
+  return sql`case when ${text} = ${word} then 0 when starts_with(${text}, ${word}) then 1
+    when strpos(${text}, ${word}) > 0 then 2 else 3 end`;
+}

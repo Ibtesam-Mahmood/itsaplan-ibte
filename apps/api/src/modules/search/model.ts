@@ -1,4 +1,5 @@
 import { t } from 'elysia';
+import { valueListQuery } from '#shared/schemas';
 
 export const searchQuery = t.Object({
   q: t.String({
@@ -6,6 +7,10 @@ export const searchQuery = t.Object({
     maxLength: 200,
     description: 'Words to find. Every word must be in the text; a long word also matches a typo.',
   }),
+  types: valueListQuery(
+    '(issue|document|initiative|board_post|log)',
+    'Only hits of these types, comma-separated, such as "board_post,log". All types when left out.',
+  ),
 });
 
 // SearchHit from service.ts.

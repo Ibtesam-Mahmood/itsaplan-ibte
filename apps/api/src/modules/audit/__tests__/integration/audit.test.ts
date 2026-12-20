@@ -163,6 +163,20 @@ describe('audit log', () => {
         invitee.userId,
       ]);
     });
+
+    it('leaves the reject of an invite out of the workspace it declines', async () => {
+      const { api, project, workspaceId } = await setup();
+      const invitee = await signUpTestUser({ name: 'Invitee' });
+      const invite = await api
+        .teams({ teamId: project.teamId })
+        .invites.post({ email: invitee.email, role: 'member' });
+      const token = invite.data!.token;
+      expect((await authedApi(invitee.cookie).invites({ token }).reject.post()).status).toBe(204);
+      expect((await actions(api, workspaceId))?.map(([action]) => action)).toEqual([
+        'invites.create',
+        'projects.create',
+      ]);
+    });
   });
 
   it('is read by the workspace managers only', async () => {

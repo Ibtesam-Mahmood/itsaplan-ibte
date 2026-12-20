@@ -284,7 +284,7 @@ export async function getSpaceAccess(
 
 // An internal agent's run works in its projects: of a team space and the workspace space it
 // reaches those of its projects' teams and workspace.
-async function assertSpaceCarried(space: DocumentSpace, headers: Headers): Promise<void> {
+export async function assertSpaceCarried(space: DocumentSpace, headers: Headers): Promise<void> {
   const bound = boundProjectIds(headers);
   if (bound !== null) {
     const rows = await db

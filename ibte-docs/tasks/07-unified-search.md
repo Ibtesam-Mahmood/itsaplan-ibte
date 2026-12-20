@@ -27,3 +27,5 @@
 - The command palette keeps its issue, Docs and initiative groups, which search the open project
   first and mark the matched words. With "All projects" it adds one group from the unified
   endpoint with the board posts and logs, each row labelled with its type.
+- `types` (comma-separated hit types) limits the search; the palette asks for `board_post,log`.
+  Pages, posts and logs are cut to 10 after ranking by title, so an exact title is kept.

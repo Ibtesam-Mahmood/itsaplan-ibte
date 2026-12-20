@@ -1,7 +1,7 @@
 import { agentRun, db, issue, issueLog, issueLogLabel, user } from '@repo/db';
 import { and, desc, eq, exists, inArray, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
-import { holdsEveryWord } from '#shared/search';
+import { holdsEveryWord, titleRank } from '#shared/search';
 import { assertLabelsIn, labelInProject } from '#modules/labels/service';
 import { notifyIssueLog } from '#modules/notifications/service';
 import { recordActivity } from './activity';
@@ -85,7 +85,8 @@ export async function listIssueLogs(
   return rows.map(mapLog);
 }
 
-// The logs on the issues of projectIds whose title or body holds every word of q, newest first.
+// The logs on the issues of projectIds whose title or body holds every word of q: by how well
+// the title matches q, then newest first.
 export async function searchIssueLogs(
   projectIds: number[],
   q: string,
@@ -103,7 +104,7 @@ export async function searchIssueLogs(
         holdsEveryWord(q, [issueLog.title, issueLog.body], issueLog.title),
       ),
     )
-    .orderBy(desc(issueLog.id))
+    .orderBy(titleRank(issueLog.title, q), desc(issueLog.id))
     .limit(limit);
   return rows.map(({ projectId, sequenceNumber, ...row }) => ({
     ...mapLog(row),

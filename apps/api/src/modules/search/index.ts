@@ -6,7 +6,8 @@ import { errors } from '#shared/responses';
 import { mcpTool } from '#mcp/generate';
 import { workspaceParams } from '#modules/workspaces/model';
 import { SearchHitListResponse, searchQuery } from './model';
-import { searchWorkspace } from './service';
+import { searchWorkspace, type SearchHitType } from './service';
+import { valueList } from '#shared/schemas';
 
 // decision: a workspace the caller reaches nothing in answers an empty list, as the Docs search
 // of a workspace does, not 403. Each hit is filtered by the read permission of its own list route.
@@ -15,7 +16,13 @@ export const searchRoutes = new Elysia({ name: 'search', detail: { tags: ['Searc
   .get(
     '/workspaces/:workspaceId/search',
     ({ params, user, query, request }) =>
-      searchWorkspace(params.workspaceId, requireUser(user), query.q, request),
+      searchWorkspace(
+        params.workspaceId,
+        requireUser(user),
+        query.q,
+        request,
+        valueList(query.types) as SearchHitType[] | undefined,
+      ),
     {
       params: workspaceParams,
       query: searchQuery,

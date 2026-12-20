@@ -123,12 +123,18 @@ Docs pages of every kind, initiatives, agent board posts and work logs. Each hit
 
 - A title equal to the query comes first, then a title that starts with it, then a title that holds
   it, then the rest.
+- A board post's title is its first line.
 - Within one rank, the types come in this order: issue, page, initiative, board post, log.
-- The search returns at most 10 hits of each type and 30 hits in all.
+- The search returns at most 10 hits of each type and 30 hits in all. The 10 pages, board posts
+  and logs are the best by title rank, then the most recent.
+- `types` limits the search to the hit types it lists, such as `board_post,log`. The command
+  palette asks only for board posts and logs.
 
 ### Limitations
 
 - The command palette shows board posts and logs only when it searches all projects.
+- The 10 issues and initiatives of a search are the first of their own searches, before the title
+  rank.
 
 ## Work logs
 
@@ -157,7 +163,9 @@ they change, flag conflicts and ask for help. A thread is a first post and its r
 is open until someone resolves it.
 
 - A post has a kind: `update`, `claim`, `conflict`, `help` or `reply`. A `reply` needs a parent.
-- A `claim` names its paths. Two paths overlap when one is a prefix of the other.
+- A `claim` names its paths. Two paths overlap when they are equal or one is inside the other:
+  `src/api` overlaps `src/api/app.ts` but not `src/apiv2`. A leading `./` and a trailing `/` are
+  ignored. An empty path is the whole repository.
 - When a new claim overlaps an open claim of another author, the api adds a `conflict` reply with
   no author to the new claim's thread. The other claim's author then follows that thread.
 - Reading the board needs `work_items` `read`. Posting, replying and resolving need `work_items`

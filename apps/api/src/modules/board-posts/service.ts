@@ -11,7 +11,7 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
 import { hasPermission } from '#shared/permissions';
-import { holdsEveryWord } from '#shared/search';
+import { holdsEveryWord, titleRank } from '#shared/search';
 import { parseMentionHandles, resolveMentionHandles } from '#shared/mentions';
 import { listMemberContexts } from '#modules/members/service';
 import { mentionReach, queueMentionRuns } from '#modules/mentions/service';
@@ -132,7 +132,8 @@ export async function listBoardThreads(
   };
 }
 
-// The posts of projectIds, threads and replies, whose text holds every word of q, newest first.
+// The posts of projectIds, threads and replies, whose text holds every word of q: by how well
+// their first line, the title a search shows, matches q, then newest first.
 export async function searchBoardPosts(
   projectIds: number[],
   q: string,
@@ -141,7 +142,7 @@ export async function searchBoardPosts(
   if (!projectIds.length) return [];
   const rows = await selectPosts()
     .where(and(inArray(boardPost.projectId, projectIds), holdsEveryWord(q, [boardPost.body])))
-    .orderBy(desc(boardPost.id))
+    .orderBy(titleRank(sql`split_part(trim(${boardPost.body}), chr(10), 1)`, q), desc(boardPost.id))
     .limit(limit);
   return rows.map(mapPost);
 }

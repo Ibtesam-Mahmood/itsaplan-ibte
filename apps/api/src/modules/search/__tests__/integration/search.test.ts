@@ -124,4 +124,44 @@ describe('GET /workspaces/:workspaceId/search', () => {
     const off = await mcpCall(created.data!.apiKey!, 'search', { workspaceId, q: 'quasar' });
     expect(off.data).toEqual([]);
   });
+
+  it('asks only for the types given', async () => {
+    const { asOwner, workspaceId } = await setup();
+    const res = await asOwner
+      .workspaces({ workspaceId })
+      .search.get({ query: { q: 'quasar', types: 'board_post,log' } });
+    expect(typed(res.data!)).toEqual(['board_post:Started the quasar rollout', 'log:Parser']);
+    const bad = await asOwner
+      .workspaces({ workspaceId })
+      .search.get({ query: { q: 'quasar', types: 'user' } });
+    expect(bad.status).toBe(400);
+  });
+
+  it('keeps an exact title among more recent matches of each type', async () => {
+    const { asOwner, workspaceId } = await setup();
+    const mkt = asOwner.projects({ projectKey: 'MKT' });
+    const columnId = (await mkt.get()).data!.columns[0].id;
+    const issueId = (await mkt.issues.post({ columnId, title: 'Other' })).data!.id;
+    await mkt.documents.post({ title: 'Nebula' });
+    await asOwner.issues({ issueId }).logs.post({ kind: 'dev', title: 'Nebula', body: 'b' });
+    await mkt['board-posts'].post({ kind: 'update', body: 'Nebula' });
+    for (let i = 0; i < 11; i++) {
+      await mkt.documents.post({ title: `About the nebula ${i}` });
+      await asOwner
+        .issues({ issueId })
+        .logs.post({ kind: 'dev', title: `About the nebula ${i}`, body: 'b' });
+      await mkt['board-posts'].post({ kind: 'update', body: `About the nebula ${i}` });
+    }
+    const hits = typed((await search(asOwner, workspaceId, 'nebula')).data!);
+    expect(hits).toEqual(
+      expect.arrayContaining(['board_post:Nebula', 'document:Nebula', 'log:Nebula']),
+    );
+  });
+
+  it('reads a NUL in the query as any other character', async () => {
+    const { asOwner, workspaceId } = await setup();
+    const res = await search(asOwner, workspaceId, 'qua\u0000sar');
+    expect(res.status).toBe(200);
+    expect(res.data).toEqual([]);
+  });
 });

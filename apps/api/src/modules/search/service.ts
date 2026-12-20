@@ -1,11 +1,12 @@
 import { db, project, team } from '@repo/db';
 import { eq } from 'drizzle-orm';
-import { readableProjectIds, type AuthUser } from '#shared/access';
+import { projectAccesses, type AuthUser } from '#shared/access';
+import { storable } from '#shared/lib';
 import { boundProjectIds, isMcpRequest, noteWorkedProjects } from '#shared/mcp-request';
-import type { PermissionResource } from '#shared/permissions';
+import { hasPermission, type PermissionResource } from '#shared/permissions';
 import { searchBoardPosts } from '#modules/board-posts/service';
 import { homeSpaces, listDocuments } from '#modules/documents/service';
-import { projectSpace, requireSpaceAccess } from '#modules/documents/space';
+import { assertSpaceCarried, projectSpace } from '#modules/documents/space';
 import { searchInitiatives } from '#modules/initiatives/service';
 import { searchIssueLogs } from '#modules/issues/logs';
 import { searchIssuesInProjects } from '#modules/issues/service';
@@ -41,21 +42,27 @@ const blank = {
   sequenceNumber: null,
 };
 
-// The projects of the workspace where the caller may read `resource`, as a route guard sees
+// The projects of the workspace where the caller may read a resource, as a route guard sees
 // them: over MCP only the MCP-enabled ones, in an agent run only the run's projects.
 async function readableIn(
   workspaceProjects: number[],
   userId: string,
   headers: Headers,
-  resource: PermissionResource,
-): Promise<number[]> {
-  if (!workspaceProjects.length) return [];
-  const ids = await readableProjectIds(userId, [[resource, 'read']], {
-    mcpOnly: isMcpRequest(headers),
-    projectIds: workspaceProjects,
-  });
+): Promise<(resource: PermissionResource) => number[]> {
+  const accesses = workspaceProjects.length
+    ? await projectAccesses(userId, {
+        mcpOnly: isMcpRequest(headers),
+        projectIds: workspaceProjects,
+      })
+    : new Map();
   const bound = boundProjectIds(headers);
-  return bound == null ? ids : ids.filter((id) => bound.includes(id));
+  return (resource) =>
+    [...accesses]
+      .filter(
+        ([id, access]) =>
+          hasPermission(access.permissions, resource, 'read') && (bound?.includes(id) ?? true),
+      )
+      .map(([id]) => id);
 }
 
 function titleRank(title: string, q: string): number {
@@ -72,15 +79,17 @@ const firstLine = (text: string, max: number) => text.trim().split('\n')[0]!.sli
 // with each one's own search, and only where the caller may open the hit.
 // Ranking: a title equal to q, then one starting with q, then one holding q, then the rest; within
 // a rank the types come in the order above, each in its own search's order. PER_TYPE hits a type,
-// TOTAL in all.
+// TOTAL in all. `types` runs only the searches of those types.
 export async function searchWorkspace(
   workspaceId: number,
   user: AuthUser,
   rawQuery: string,
   request: Request,
+  types?: SearchHitType[],
 ): Promise<SearchHit[]> {
-  const q = rawQuery.trim();
+  const q = storable(rawQuery.trim());
   if (!q) return [];
+  const wants = (type: SearchHitType) => types?.includes(type) ?? true;
   const { headers } = request;
   const projects = await db
     .select({ id: project.id, key: project.key, teamId: team.id, teamSlug: team.slug })
@@ -92,39 +101,50 @@ export async function searchWorkspace(
   );
   const keyOf = new Map(projects.map((p) => [p.id, p.key]));
   const ids = projects.map((p) => p.id);
-  const [workItems, docProjects, initiativeProjects] = await Promise.all([
-    readableIn(ids, user.id, headers, 'work_items'),
-    readableIn(ids, user.id, headers, 'documents'),
-    readableIn(ids, user.id, headers, 'initiatives'),
-  ]);
+  const readable = await readableIn(ids, user.id, headers);
+  const workItems = readable('work_items');
   noteWorkedProjects(headers, workItems);
 
   const documents = async () => {
+    const docProjects = readable('documents');
     const { others, projects: docSpaces } = await homeSpaces(workspaceId, user.id, docProjects);
-    // A team's or the workspace's own Docs also follow the MCP switch and the run's projects.
+    // readableSpaces checked the rest; a team's or the workspace's own Docs also follow the MCP
+    // switch and the run's projects.
     const reached = await Promise.all(
-      others.map((access) =>
-        requireSpaceAccess(access.space, user, 'read', request).then(
-          () => access.space,
-          () => null,
+      others
+        .filter((access) => access.rights.read)
+        .map((access) =>
+          assertSpaceCarried(access.space, headers).then(
+            () => access.space,
+            () => null,
+          ),
         ),
-      ),
     );
     const spaces = [...reached.filter((space) => space !== null), ...docSpaces.map(projectSpace)];
+    // ponytail: reads every matching page to rank by title; a SQL rank and limit when Docs grow.
     const pages = await listDocuments(spaces, user.id, { q });
-    return pages.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, PER_TYPE);
+    return pages
+      .map((page) => ({ page, rank: titleRank(page.title, q) }))
+      .sort((a, b) => a.rank - b.rank || b.page.updatedAt.localeCompare(a.page.updatedAt))
+      .slice(0, PER_TYPE)
+      .map(({ page }) => page);
   };
 
+  const none = Promise.resolve([]);
   const [issues, pages, initiatives, posts, logs] = await Promise.all([
-    searchIssuesInProjects(workItems, q, {
-      limit: PER_TYPE,
-      perProjectLimit: PER_TYPE,
-      scope: workItems,
-    }),
-    documents(),
-    searchInitiatives(user.id, initiativeProjects, q, undefined, headers),
-    searchBoardPosts(workItems, q, PER_TYPE),
-    searchIssueLogs(workItems, q, PER_TYPE),
+    wants('issue')
+      ? searchIssuesInProjects(workItems, q, {
+          limit: PER_TYPE,
+          perProjectLimit: PER_TYPE,
+          scope: workItems,
+        })
+      : none,
+    wants('document') ? documents() : none,
+    wants('initiative')
+      ? searchInitiatives(user.id, readable('initiatives'), q, undefined, headers)
+      : none,
+    wants('board_post') ? searchBoardPosts(workItems, q, PER_TYPE) : none,
+    wants('log') ? searchIssueLogs(workItems, q, PER_TYPE) : none,
   ]);
 
   const hits: SearchHit[] = [

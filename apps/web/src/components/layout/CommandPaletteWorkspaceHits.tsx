@@ -5,6 +5,7 @@ import MarkedText from '@/components/common/MarkedText';
 import { CommandGroup, CommandItem, CommandSeparator } from '@/components/ui/command';
 import { useCurrentWorkspace } from '@/hooks/useCurrentWorkspace';
 import { useWorkspaceSlug } from '@/hooks/useWorkspaceSlug';
+import type { SearchHitType } from '@/lib/api/endpoints/search';
 import { useWorkspaceSearchQuery } from '@/services/search.service';
 import { WORKSPACE_PREFIX } from '@/utils/commandFilter';
 import { agentBoardPath, issuePath } from '@/utils/paths';
@@ -13,6 +14,9 @@ import { agentBoardPath, issuePath } from '@/utils/paths';
 // groups above already list its issues, pages and initiatives.
 // decision: the palette keeps its own issue, page and initiative groups, which search the open
 // project first and highlight the matched words; the workspace search adds the types they lack.
+// Asked for alone, so the other types' hits do not take the places of these.
+const HIT_TYPES: SearchHitType[] = ['board_post', 'log'];
+
 export default function CommandPaletteWorkspaceHits({
   query,
   shown,
@@ -25,10 +29,8 @@ export default function CommandPaletteWorkspaceHits({
   const t = useTranslations('palette');
   const router = useRouter();
   const ws = useWorkspaceSlug();
-  const search = useWorkspaceSearchQuery(useCurrentWorkspace()?.id ?? null, query);
-  const hits = (search.data ?? []).filter(
-    (hit) => (hit.type === 'board_post' || hit.type === 'log') && hit.projectRef,
-  );
+  const search = useWorkspaceSearchQuery(useCurrentWorkspace()?.id ?? null, query, HIT_TYPES);
+  const hits = (search.data ?? []).filter((hit) => hit.projectRef);
   if (!shown || !hits.length) return null;
   const words = query.split(/\s+/);
   return (

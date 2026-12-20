@@ -57,11 +57,7 @@ import { enqueueInviteEmail, sendTeamInviteEmail } from './email';
 
 // Shared by accept and reject: an invite is actionable only by the account whose
 // email it names, and only while it is still pending.
-async function loadActionableInvite(
-  token: string,
-  user: AuthUser | undefined | null,
-  headers: Headers,
-) {
+async function loadActionableInvite(token: string, user: AuthUser | undefined | null) {
   const current = requireUser(user);
   const invite = await getInviteRowByToken(token);
   if (!invite) throw new HttpError(404, 'Invite not found');
@@ -71,7 +67,6 @@ async function loadActionableInvite(
   if ((current.email ?? '').toLowerCase() !== invite.email) {
     throw new HttpError(403, 'This invite was sent to a different email');
   }
-  noteRequestWorkspace(headers, { teamId: invite.teamId });
   return { invite, current };
 }
 
@@ -538,7 +533,9 @@ export const inviteRoutes = new Elysia({ name: 'invites', detail: { tags: ['Invi
   .post(
     '/invites/:token/accept',
     async ({ params, user, request }) => {
-      const { invite, current } = await loadActionableInvite(params.token, user, request.headers);
+      const { invite, current } = await loadActionableInvite(params.token, user);
+      // The audit log of the invite's workspace records an accept. A reject is not recorded there.
+      noteRequestWorkspace(request.headers, { teamId: invite.teamId });
       await assertStillGrantable(invite);
       return acceptInvite(invite, current.id);
     },
@@ -557,8 +554,8 @@ export const inviteRoutes = new Elysia({ name: 'invites', detail: { tags: ['Invi
 
   .post(
     '/invites/:token/reject',
-    async ({ params, user, request }) => {
-      const { invite } = await loadActionableInvite(params.token, user, request.headers);
+    async ({ params, user }) => {
+      const { invite } = await loadActionableInvite(params.token, user);
       await rejectInvite(invite.id);
       return noContent();
     },

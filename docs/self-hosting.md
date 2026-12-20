@@ -407,8 +407,8 @@ Deleting a workspace deletes its events. Deleting an account keeps its events wi
 
 - A change to no workspace, such as an account's own settings or a god-mode setting, is not
   recorded.
-- Sign-in, a page visit, and the claims, heartbeats and progress reports of a runner, are not
-  recorded.
+- Sign-in, a page visit, the reject of an invite, and the claims, heartbeats and progress reports
+  of a runner, are not recorded.
 - A change made by the SCIM provisioning client is not recorded: it acts with no account.
 - The api writes an event after it answers the request. If that write fails, the api logs the
   error and the event is missing.
