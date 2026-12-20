@@ -37,4 +37,4 @@ Status is the source of truth for `/litask-dev`: `todo`, `doing`, `review` or `d
 | 06 | [Audit log](06-audit-log.md) | 13 Should | 🟡 days | — | doing |
 | 07 | [Unified search](07-unified-search.md) | 13 Should | 🟡 days | 01, 02, 03 | todo |
 
-01 goes first: it is the smallest Must and 02 links to it. 01, 03 and 06 have no dependencies and can be built at the same time. The PRs stack in table order.
+01 goes first: it is the smallest Must and 02 links to it. 01, 03 and 06 have no dependencies and can be built at the same time. Every task ships in PR #1 (`ibte/litask`), one commit per task.

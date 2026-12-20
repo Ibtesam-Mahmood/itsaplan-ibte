@@ -62,8 +62,8 @@ Decisions taken during `/litask-dev` runs. Each one is `taken, awaiting review` 
 - **Alternatives:** dragging images into the GitHub editor, which needs a person. Release assets, which add a release per PR.
 - **Status:** taken, awaiting review.
 
-## D-11 · The stack is built with plain git and `gh` while `av` is blocked
+## D-11 · Every task ships in PR #1, one commit per task
 
-- **Chosen:** branches `ibte/litask-NN-<slug>` are created with `git switch -c` from their parent, rebased with `git rebase` and pushed with `--force-with-lease`. PRs are opened with `gh pr create --base <parent branch>`. `av` is not on the lean-ctx shell allowlist.
-- **Alternatives:** none without `av`. Once `av` is allowed, `av adopt --parent <parent>` on each branch puts the stack under `av`.
-- **Status:** taken, awaiting review.
+- **Chosen:** the user asked for one PR, not a stack. Builders work on `ibte/wt-NN` in worktrees; each finished task is rebased onto `ibte/litask` and fast-forwarded in. A migration that conflicts with one merged earlier is regenerated with `bun run db:generate` on the rebased branch, so migrations stay in merge order.
+- **Alternatives:** a PR per task stacked with `av`. Smaller reviews, but the user chose one PR. Splitting later: each task is one commit, so `git cherry-pick` onto new branches recreates per-task PRs.
+- **Status:** taken, from the user.

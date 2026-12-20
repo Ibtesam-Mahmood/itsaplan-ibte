@@ -26,3 +26,7 @@ In each PR description, include screenshots taken with Playwright, added through
 
 - Each builder uses its own test database, `itsaplan_test_wtNN` (created from the migrated `itsaplan_test`): branches built in parallel carry different migrations, and Drizzle skips a migration older than the last one a database applied. Builders still run the database suites one at a time through the lock directory `/private/tmp/claude-501/-Users-ibte-Documents-Programming-Personal-litetask/15a78d2e-7d8e-4939-b127-f4e67260c752/scratchpad/test-db.lock` (`mkdir` to hold, `rmdir` to release).
 - `av` is not on the lean-ctx allowlist, so the stack is plain git and `gh` (D-11).
+
+## Change from the user (2026-12-20)
+
+"Ensure it's not a stack and it's all just in this same PR." Every task is merged into `ibte/litask` and ships in PR #1. There are no per-task branches or PRs. Builders still work on `ibte/wt-NN` in worktrees; each finished task is rebased onto the tip of `ibte/litask` (its migration regenerated when another task's migration landed first) and fast-forwarded in, one commit per task. Validation, the review passes and the Addressed comments run on PR #1, and the PR body carries a section per task with its Try it yourself steps, evidence and screenshots.
