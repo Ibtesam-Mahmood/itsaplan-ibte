@@ -18,10 +18,11 @@ const VERBS: Record<string, string> = {
 };
 
 // Writes no one reads in the log: POST /mcp itself (its tool calls are recorded one by one),
-// sign-in, a page visit, an artifact's state writes, and a runner's claims, heartbeats and
-// progress reports. An artifact script can write its state many times a second.
+// sign-in, a page visit, a discussion marked read, an artifact's state writes, and a runner's
+// claims, heartbeats and progress reports. An artifact script can write its state many times
+// a second.
 const UNTRACKED =
-  /^\/(mcp|api\/auth\/\*|documents\/:documentId\/(visit|state)|agent-(runs|chats)\/(claim|:\w+\/(heartbeat|events|trace)))$/;
+  /^\/(mcp|api\/auth\/\*|documents\/:documentId\/(visit|state)|discussions\/:kind\/:id\/read|agent-(runs|chats)\/(claim|:\w+\/(heartbeat|events|trace)))$/;
 
 const clientIpHeader = process.env.CLIENT_IP_HEADER;
 
@@ -89,7 +90,12 @@ export function targetOf(
   const at = parts.map((part) => part.startsWith(':')).lastIndexOf(true);
   if (at < 0) return { type: last || null, id: null, action: `${last}.${VERBS[method]}` };
   const name = parts[at].slice(1);
-  const type = at > 0 ? parts[at - 1] : name;
+  // The type is the nearest segment before it that is no parameter: `/discussions/:kind/:id`.
+  const type =
+    parts
+      .slice(0, at)
+      .reverse()
+      .find((part) => !part.startsWith(':')) ?? name;
   const rest = parts.slice(at + 1);
   return {
     type,

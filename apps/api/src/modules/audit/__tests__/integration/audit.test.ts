@@ -173,6 +173,20 @@ describe('audit log', () => {
       ]);
     });
 
+    it('records leaving a discussion and leaves marking it read out', async () => {
+      const { owner, api, workspaceId } = await setup();
+      const board = api.projects({ projectKey: 'MKT' });
+      const columnId = (await board.get()).data!.columns[0].id;
+      const issueId = (await board.issues.post({ columnId, title: 'Bug' })).data!.id;
+      const thread = api.discussions({ kind: 'issue' })({ id: issueId });
+      expect((await thread.read.post()).status).toBe(204);
+      expect((await thread.following.put({ following: false })).status).toBe(204);
+      expect((await actions(api, workspaceId))?.slice(0, 2)).toEqual([
+        ['discussions.following', String(issueId), owner.userId],
+        ['issues.create', String(issueId), owner.userId],
+      ]);
+    });
+
     it("leaves an artifact's state writes out", async () => {
       const { api, workspaceId } = await setup();
       const made = await api

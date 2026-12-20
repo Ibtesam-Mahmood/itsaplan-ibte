@@ -26,7 +26,7 @@ import { HttpError, iso, shareLive } from '#shared/lib';
 import { getProjectById, projectFeatures, type ProjectRow } from '#modules/projects/service';
 import { listColumns } from '#modules/columns/service';
 import { listIssueTypes } from '#modules/issue-types/service';
-import { listLabels, listLabelGroups } from '#modules/labels/service';
+import { listLabels, listLabelGroups, type LabelRow } from '#modules/labels/service';
 import { listCustomFields } from '#modules/custom-fields/service';
 import { listAssigneeCandidates } from '#modules/members/service';
 import { getIssue, getIssueFieldValues, listIssues, type IssueRow } from '#modules/issues/service';
@@ -137,6 +137,13 @@ async function buildScaffold(project: ProjectRow, extended: boolean): Promise<Sh
   };
 }
 
+// A public link names a workspace label only when one of its issues carries it: the
+// workspace's other labels can belong to projects the link does not share.
+function carriedLabels(labels: LabelRow[], issues: { labelIds: number[] }[]): LabelRow[] {
+  const carried = new Set(issues.flatMap((row) => row.labelIds));
+  return labels.filter((row) => row.projectId !== null || carried.has(row.id));
+}
+
 // Cuts an issue down to what a non-extended share exposes: its title, description,
 // state, type, priority, dates, and its place among the other issues. The people on
 // it, its planning (initiative, cycle), its labels and its custom field values stay
@@ -197,7 +204,7 @@ async function issueBundle(
   const shownParent = parent && shown(parent.id) ? visibleRef(parent) : null;
   const visible = extended ? issueRow : redactIssue(issueRow);
   return {
-    project: scaffold,
+    project: { ...scaffold, labels: carriedLabels(scaffold.labels, [visible]) },
     issue: {
       ...visible,
       parentId: withParent ? visible.parentId : null,
@@ -407,7 +414,7 @@ export async function getSharedView(token: string): Promise<SharedViewBundle | n
       subtaskCounts.set(row.parentId, (subtaskCounts.get(row.parentId) ?? 0) + 1);
   const cards = await attachBoardLinks(visible, [project.id]);
   return {
-    project: scaffold,
+    project: { ...scaffold, labels: carriedLabels(scaffold.labels, visible) },
     // The filters stay on the server: they can name assignees, labels and custom
     // field values a link without `extended` withholds, and the bundle already
     // carries only the issues they match.

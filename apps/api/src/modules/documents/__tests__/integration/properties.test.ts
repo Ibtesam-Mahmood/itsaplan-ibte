@@ -180,6 +180,22 @@ describe('document kinds and properties', () => {
     expect((await settings({ kind: 'report' }).put({ properties: [] })).data).toEqual([]);
   });
 
+  it('copies the properties with the pages of a project copy', async () => {
+    const { api } = await setup();
+    await defineReport(api);
+    const copied = await api
+      .projects({ projectKey: 'MKT' })
+      .copy.post({ key: 'CPY', name: 'Copy', include: { documents: true } });
+    expect(copied.status).toBe(201);
+    const list = async (projectKey: string) =>
+      (await api.projects({ projectKey })['document-properties'].get()).data!.map(
+        ({ id: _id, ...property }) => property,
+      );
+    const source = await list('MKT');
+    expect(source).toHaveLength(REPORT.length);
+    expect(await list('CPY')).toEqual(source);
+  });
+
   it('creates a personal page private to its creator', async () => {
     const { owner, api } = await setup();
     const docs = api.projects({ projectKey: 'MKT' }).documents;

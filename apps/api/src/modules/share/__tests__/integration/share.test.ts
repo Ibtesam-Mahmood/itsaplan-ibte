@@ -585,6 +585,28 @@ describe('share', () => {
         expect(opened.data.feed.length).toBeGreaterThan(0);
       });
 
+      it('names only the workspace labels its issues carry', async () => {
+        const { asOwner, viewId, issueId } = await withAssignedIssue();
+        const workspaceId = (await asOwner.workspaces.get()).data![0].id;
+        const labels = asOwner.workspaces({ workspaceId }).labels;
+        const carried = (await labels.post({ name: 'security', color: '#ff0000' })).data!;
+        await labels.post({ name: 'Reorg 2027', color: '#00ff00' });
+        const own = (await asOwner.issues({ issueId }).get()).data!.labelIds;
+        await asOwner.issues({ issueId }).patch({ labelIds: [...own, carried.id] });
+        const token = (await asOwner.views({ viewId }).share.post({ extended: true })).data!.token;
+
+        const shared = await api.share.view({ token }).get();
+        expect(shared.data.project.labels.map((l: { name: string }) => l.name).sort()).toEqual([
+          'security',
+          'urgent',
+        ]);
+        const opened = await api.share.view({ token }).issues({ issueId }).get();
+        expect(opened.data.project.labels.map((l: { name: string }) => l.name).sort()).toEqual([
+          'security',
+          'urgent',
+        ]);
+      });
+
       it('starts a re-created link without the full issues', async () => {
         const { asOwner, viewId } = await withAssignedIssue();
         await asOwner.views({ viewId }).share.post({ extended: true });

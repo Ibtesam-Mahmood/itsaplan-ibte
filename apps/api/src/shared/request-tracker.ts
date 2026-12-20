@@ -40,6 +40,9 @@ export function addRequestTracker(next: RequestTracker): () => void {
   return () => trackers.delete(next);
 }
 
+// The earlier name of addRequestTracker, kept for extensions built against it.
+export const setRequestTracker = addRequestTracker;
+
 const pending = new WeakMap<Request, FinishTracking[]>();
 const addresses = new WeakMap<Request, string>();
 

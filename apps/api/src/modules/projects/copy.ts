@@ -14,6 +14,7 @@ import {
   projectDashboard,
   projectDocument,
   documentAsset,
+  documentProperty,
   projectAction,
   webhook,
   projectSetting,
@@ -744,6 +745,16 @@ export async function copyProject(
           })
           .returning({ id: projectDocument.id });
         documentMap.set(d.id, created.id);
+      }
+      // A copied page's kind keeps its properties, so its values stay valid to edit.
+      const properties = await tx
+        .select()
+        .from(documentProperty)
+        .where(eq(documentProperty.projectId, sourceProjectId));
+      if (properties.length > 0) {
+        await tx
+          .insert(documentProperty)
+          .values(properties.map(({ id: _id, ...row }) => ({ ...row, projectId: proj.id })));
       }
       for (const d of documentRows) {
         if (d.parentId == null) continue;
