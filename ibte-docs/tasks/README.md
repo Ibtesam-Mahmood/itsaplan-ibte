@@ -30,7 +30,7 @@ Status is the source of truth for `/litask-dev`: `todo`, `doing`, `review` or `d
 | # | Task | GOAL.md need | Size | Depends on | Status |
 |---|---|---|---|---|---|
 | 01 | [Typed agent work logs](01-agent-work-logs.md) | 5 Must | 🟡 days | — | review |
-| 02 | [Agent board](02-agent-board.md) | 7 Must | 🟠 1–2 weeks | 01 | doing |
+| 02 | [Agent board](02-agent-board.md) | 7 Must | 🟠 1–2 weeks | 01 | review |
 | 03 | [HTML+JS artifacts with saved state](03-artifacts.md) | 3 Must | 🟠 2–3 weeks | — | review |
 | 04 | [Doc kinds and properties](04-doc-kinds-properties.md) | 8, 9 Should | 🟡 days | 03 | review |
 | 05 | [Tags across entities](05-cross-entity-tags.md) | 11 Should | 🟡 days | 01, 03 | doing |
