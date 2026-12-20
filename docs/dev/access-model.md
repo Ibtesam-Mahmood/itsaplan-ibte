@@ -154,7 +154,9 @@ or on the request body is checked in the handler or the service.
 - **Where a label goes:** an issue or a log takes its project's labels and its workspace's. A Docs
   page or artifact takes its workspace's labels, and its project's labels on a project page. Any
   other label answers 400. Labelling a log needs `work_items` `edit`, not authorship. Labelling a
-  page needs `documents` `edit` on it.
+  page needs `documents` `edit` on it. An archived page's labels cannot change (409); a locked
+  page's can. Moving an issue or a page drops the labels of its logs or of the page that the new
+  project or space does not take.
 - **SCIM** is set up in god mode (`/god/scim`) for the instance. The `workspaceScim` routes are the
   workspace owner's, and answer 403 unless SCIM is set up per workspace. See `docs/dev/scim.md`.
 

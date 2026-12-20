@@ -19,7 +19,8 @@ import {
   projectSetting,
   type DbExecutor,
 } from '@repo/db';
-import { and, eq, inArray, ne, or } from 'drizzle-orm';
+import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
+import { labelInProject } from '#modules/labels/service';
 import { HttpError } from '#shared/lib';
 import {
   DEFAULT_COLUMNS,
@@ -528,6 +529,24 @@ async function applyProjectSnapshot(
     }
   }
 
+  // A template keeps the workspace labels the copy's workspace has.
+  const templateLabelIds = snapshot.issueTemplates.flatMap((tpl) => tpl.labelIds);
+  const workspaceLabelIds = new Set(
+    templateLabelIds.length === 0
+      ? []
+      : (
+          await tx
+            .select({ id: label.id })
+            .from(label)
+            .where(
+              and(
+                isNull(label.projectId),
+                inArray(label.id, templateLabelIds),
+                labelInProject(projectId),
+              ),
+            )
+        ).map((row) => row.id),
+  );
   for (const { typeId, columnId, labelIds, ...tpl } of snapshot.issueTemplates) {
     const [created] = await tx
       .insert(issueTemplate)
@@ -538,7 +557,9 @@ async function applyProjectSnapshot(
         columnId: mapped(maps.column, columnId),
       })
       .returning({ id: issueTemplate.id });
-    const newLabelIds = labelIds.flatMap((labelId) => maps.label.get(labelId) ?? []);
+    const newLabelIds = labelIds.flatMap(
+      (labelId) => maps.label.get(labelId) ?? (workspaceLabelIds.has(labelId) ? [labelId] : []),
+    );
     if (newLabelIds.length > 0) {
       await tx
         .insert(issueTemplateLabel)

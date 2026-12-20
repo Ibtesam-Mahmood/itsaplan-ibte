@@ -166,9 +166,11 @@ export async function getBoardThread(postId: number): Promise<BoardThread> {
   return (await withReplies(roots))[0];
 }
 
-// Plain prefix match in either direction: `src/api` and `src/api/app.ts` overlap.
+// A path overlaps itself and what is under it, in either direction: `src/api` and
+// `./src/api/app.ts` overlap, `src/api` and `src/apiv2` do not. An empty path is the whole repo.
 export function pathsOverlap(a: string, b: string): boolean {
-  return a.startsWith(b) || b.startsWith(a);
+  const [x, y] = [a, b].map((path) => path.replace(/^(\.\/)+/, '').replace(/\/+$/, ''));
+  return !x || !y || x === y || x.startsWith(`${y}/`) || y.startsWith(`${x}/`);
 }
 
 // The open claims of other authors in the project whose paths overlap `paths`.

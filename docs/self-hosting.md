@@ -409,6 +409,7 @@ Deleting a workspace deletes its events. Deleting an account keeps its events wi
   recorded.
 - Sign-in, a page visit, and the claims, heartbeats and progress reports of a runner, are not
   recorded.
+- A change made by the SCIM provisioning client is not recorded: it acts with no account.
 - The api writes an event after it answers the request. If that write fails, the api logs the
   error and the event is missing.
 - Behind a chain of proxies listed in `TRUSTED_PROXIES`, an event has no client address unless

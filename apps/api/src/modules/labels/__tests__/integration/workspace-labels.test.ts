@@ -170,8 +170,54 @@ describe('workspace labels', () => {
     const ops = (await createProject(asOwner, { key: 'OPS', name: 'Ops' })).data!;
     const issue = await newIssue('Task');
     await asOwner.issues({ issueId: issue.id }).patch({ labelIds: [tag.id] });
+    const own = (await asOwner.projects({ projectKey: 'MKT' }).labels.post({ name: 'mkt' })).data!;
+    const logs = asOwner.issues({ issueId: issue.id }).logs;
+    const log = (await logs.post({ kind: 'dev', title: 't', body: 'b' })).data!;
+    await asOwner['issue-logs']({ logId: log.id }).labels.put({ labelIds: [tag.id, own.id] });
     const moved = await asOwner.issues({ issueId: issue.id }).move.post({ projectId: ops.id });
     expect(moved.status).toBe(200);
     expect(moved.data!.labelIds).toEqual([tag.id]);
+    // The log drops the old project's label.
+    expect((await logs.get({ query: {} })).data!.map((l) => l.labelIds)).toEqual([[tag.id]]);
+  });
+
+  it("drops the old project's labels from a page moved to the workspace's Docs", async () => {
+    const { asOwner, tag } = await setup();
+    const own = (await asOwner.projects({ projectKey: 'MKT' }).labels.post({ name: 'mkt' })).data!;
+    const page = (await asOwner.projects({ projectKey: 'MKT' }).documents.post({ title: 'P' }))
+      .data!;
+    const document = asOwner.documents({ documentId: page.id });
+    await document.labels.put({ labelIds: [tag.id, own.id] });
+    const moved = await document.move.post({ version: page.version, parentId: null });
+    expect(moved.status).toBe(200);
+    expect((await document.get()).data!.labelIds).toEqual([tag.id]);
+  });
+
+  it('keeps the labels of an archived page and labels a locked one', async () => {
+    const { asOwner, tag } = await setup();
+    const page = (await asOwner.projects({ projectKey: 'MKT' }).documents.post({ title: 'P' }))
+      .data!;
+    const document = asOwner.documents({ documentId: page.id });
+    const locked = await document.lock.post({ version: page.version });
+    expect(locked.status).toBe(200);
+    expect((await document.labels.put({ labelIds: [tag.id] })).status).toBe(200);
+    const unlocked = await document.unlock.post({ version: locked.data!.version });
+    await document.archive.post({ version: unlocked.data!.version });
+    expect((await document.labels.put({ labelIds: [] })).status).toBe(409);
+    expect((await document.get()).data!.labelIds).toEqual([tag.id]);
+  });
+
+  it('keeps the workspace labels of an issue template in a copied project', async () => {
+    const { asOwner, tag } = await setup();
+    await asOwner
+      .projects({ projectKey: 'MKT' })
+      ['issue-templates'].post({ name: 'Bug', labelIds: [tag.id] });
+    const copied = await asOwner.projects({ projectKey: 'MKT' }).copy.post({
+      key: 'DST',
+      name: 'Destination',
+    });
+    expect(copied.status).toBe(201);
+    const templates = await asOwner.projects({ projectKey: 'DST' })['issue-templates'].get();
+    expect(templates.data!.map((tpl) => tpl.labelIds)).toEqual([[tag.id]]);
   });
 });

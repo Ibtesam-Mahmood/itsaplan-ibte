@@ -126,6 +126,19 @@ describe('document kinds and properties', () => {
       .documents({ documentId: created.data!.id })
       .patch({ version: updated.data!.version, properties: { status: 'lost' } });
     expect(refused.status).toBe(400);
+
+    // A stored value whose option was removed does not refuse an edit of another property.
+    await api
+      .projects({ projectKey: 'MKT' })
+      ['document-properties']({ kind: 'report' })
+      .put({
+        properties: REPORT.map((p) => (p.key === 'status' ? { ...p, options: ['final'] } : p)),
+      });
+    const stale = await api.documents({ documentId: created.data!.id }).patch({
+      version: updated.data!.version,
+      properties: { status: 'draft', score: null, summary: 'Edited' },
+    });
+    expect(stale.status).toBe(200);
   });
 
   it('lets project admins define the properties and members read them', async () => {

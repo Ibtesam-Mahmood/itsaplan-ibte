@@ -29,7 +29,9 @@
 - An issue, a log and a template take the labels of their project and of its workspace. A Docs
   page takes its workspace's labels, and its project's on a project page. A project's view lists
   its workspace's labels after its own, so every issue label picker, board and filter shows them.
-  An issue moved to another project of the workspace keeps its workspace labels.
+  An issue moved to another project of the workspace keeps its workspace labels; its logs drop the
+  old project's labels, and so does a page moved to another space. A copied project's templates
+  keep their workspace labels. An archived page's labels cannot change (409).
 - Web: a label pill under the doc title (workspace labels), a Label filter in the Docs rail's sort
   and filter menu, workspace labels in the issue label picker. Project settings list only the
   project's own labels.

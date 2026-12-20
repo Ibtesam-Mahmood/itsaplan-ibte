@@ -106,12 +106,14 @@ async function validValue(
 }
 
 // Each key must be a property of the page's kind in its project; a null value clears it. Pages
-// outside a project have no properties.
-export async function assertValidProperties(
+// outside a project have no properties. A value equal to the stored one is not checked again: a
+// removed option, a member who left or a deleted issue must not refuse every later edit.
+async function assertValidProperties(
   executor: Executor,
   space: DocumentSpace,
   kind: DocumentKind,
   properties: unknown,
+  stored: unknown,
 ): Promise<void> {
   if (typeof properties !== 'object' || properties === null || Array.isArray(properties)) {
     throw new HttpError(400, 'properties must be an object.');
@@ -125,7 +127,12 @@ export async function assertValidProperties(
           .where(
             and(eq(documentProperty.projectId, space.projectId), eq(documentProperty.kind, kind)),
           );
+  const before = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<
+    string,
+    unknown
+  >;
   for (const [key, value] of Object.entries(properties)) {
+    if (key in before && before[key] === value) continue;
     const property = schema.find((one) => one.key === key);
     if (!property) {
       throw new HttpError(
@@ -153,7 +160,7 @@ export async function metadataWithProperties(
       ? input.metadata
       : { ...(input.metadata ?? current), properties: input.properties };
   if (metadata?.properties !== undefined) {
-    await assertValidProperties(executor, space, kind, metadata.properties);
+    await assertValidProperties(executor, space, kind, metadata.properties, current.properties);
   }
   return metadata;
 }

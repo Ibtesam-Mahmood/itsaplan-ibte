@@ -5,6 +5,7 @@ import {
   documentComment,
   documentLabel,
   favorite,
+  label,
   lockWorkspaceStorage,
   notification,
   project,
@@ -986,7 +987,7 @@ function mapForReader(
 }
 
 // Replaces the labels of a page. A page takes its workspace's labels, and its project's in a
-// project space.
+// project space. An archived page keeps its labels; a locked one takes new ones.
 export async function setDocumentLabels(
   space: DocumentSpace,
   documentId: number,
@@ -994,12 +995,16 @@ export async function setDocumentLabels(
   labelIds: number[],
 ): Promise<DocumentRow | null> {
   const ids = await assertLabelsIn(labelInSpace(space), labelIds);
-  await db.transaction(async (tx) => {
+  const found = await db.transaction(async (tx) => {
+    const current = await selectDocument(tx, space, documentId, userId);
+    if (!current) return false;
+    assertActive(current);
     await tx.delete(documentLabel).where(eq(documentLabel.documentId, documentId));
     if (ids.length > 0)
       await tx.insert(documentLabel).values(ids.map((labelId) => ({ documentId, labelId })));
+    return true;
   });
-  return getDocument(space, documentId, userId);
+  return found ? getDocument(space, documentId, userId) : null;
 }
 
 async function mapDocumentForUser(
@@ -2093,6 +2098,18 @@ export async function moveDocumentToSpace(input: {
         and(
           inArray(projectDocumentIssue.documentId, ids),
           notInArray(projectDocumentIssue.issueId, linkableIssueIds(target)),
+        ),
+      );
+    // The labels of the old project stay behind; the workspace's stay on the page.
+    await tx
+      .delete(documentLabel)
+      .where(
+        and(
+          inArray(documentLabel.documentId, ids),
+          notInArray(
+            documentLabel.labelId,
+            tx.select({ id: label.id }).from(label).where(labelInSpace(target)),
+          ),
         ),
       );
     const readers = await spaceShareCandidateIds(target);

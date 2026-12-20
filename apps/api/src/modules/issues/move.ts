@@ -11,6 +11,8 @@ import {
   issueKeyAlias,
   issueLabel,
   issueLink,
+  issueLog,
+  issueLogLabel,
   issueType,
   issueWatcher,
   initiative,
@@ -224,6 +226,24 @@ export async function moveIssue(
 
     await tx.delete(issueLabel).where(inArray(issueLabel.issueId, movedIds));
     if (labels.length) await tx.insert(issueLabel).values(labels);
+    // A log keeps only the labels the target project takes.
+    await tx
+      .delete(issueLogLabel)
+      .where(
+        and(
+          inArray(
+            issueLogLabel.logId,
+            tx
+              .select({ id: issueLog.id })
+              .from(issueLog)
+              .where(inArray(issueLog.issueId, movedIds)),
+          ),
+          notInArray(
+            issueLogLabel.labelId,
+            tx.select({ id: label.id }).from(label).where(labelInProject(target.id)),
+          ),
+        ),
+      );
 
     await tx.delete(issueFieldOption).where(inArray(issueFieldOption.issueId, movedIds));
     if (fields.options.length) await tx.insert(issueFieldOption).values(fields.options);
