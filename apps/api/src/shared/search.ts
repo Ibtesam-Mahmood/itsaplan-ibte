@@ -1,4 +1,5 @@
-import { sql, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { and, ilike, or, sql, type AnyColumn, type SQL, type SQLWrapper } from 'drizzle-orm';
+import { likePattern } from './lib';
 
 // The words of a text query, each matched on its own: "transport current" finds
 // "Transport - current". Words past MAX_QUERY_WORDS are left out: each one is looked
@@ -25,4 +26,21 @@ export function typoMatch(word: string, text: SQLWrapper): SQL | undefined {
     from regexp_split_to_table(lower(${text}), '[[:space:][:punct:]]+') as part(word)
     where starts_with(part.word, lower(${letters.slice(0, 2)}))
       and word_similarity(${word}, part.word) >= ${TYPO_SIMILARITY})`;
+}
+
+// Every word of raw in one of texts, a long word also with a typo in title, as a Docs page is
+// matched. The typo is looked for only in a title: typoMatch splits the whole text into words.
+export function holdsEveryWord(
+  raw: string,
+  texts: AnyColumn[],
+  title?: AnyColumn,
+): SQL | undefined {
+  return and(
+    ...queryWords(raw).map((word) =>
+      or(
+        ...texts.map((text) => ilike(text, likePattern(word))),
+        title ? typoMatch(word, title) : undefined,
+      ),
+    ),
+  );
 }

@@ -17,5 +17,8 @@
   "board": "Tableau",
   "commands": "Commandes",
   "switchProject": "Changer de projet",
-  "switchWorkspace": "Changer d’espace de travail"
+  "switchWorkspace": "Changer d’espace de travail",
+  "boardAndLogs": "Tableau des agents et journaux",
+  "typeBoardPost": "Message du tableau",
+  "typeLog": "Journal"
 }

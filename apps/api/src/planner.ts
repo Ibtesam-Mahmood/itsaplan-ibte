@@ -38,6 +38,7 @@ import { dashboardRoutes } from './modules/dashboards';
 import { homeDashboardRoutes } from './modules/home-dashboards';
 import { noteBoardRoutes } from './modules/note-boards';
 import { boardPostRoutes } from './modules/board-posts';
+import { searchRoutes } from './modules/search';
 import { documentRoutes } from './modules/documents';
 import { mentionRoutes } from './modules/mentions';
 import { analyticsRoutes } from './modules/analytics';
@@ -130,6 +131,7 @@ export const planner = new Elysia({ name: 'planner' })
   .use(homeDashboardRoutes)
   .use(noteBoardRoutes)
   .use(boardPostRoutes)
+  .use(searchRoutes)
   .use(documentRoutes)
   .use(mentionRoutes)
   .use(analyticsRoutes)

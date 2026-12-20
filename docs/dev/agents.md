@@ -97,6 +97,39 @@ person or the agent in the project sets what it may do.
 
 An internal agent does not work through MCP, so the MCP switches do not apply to it.
 
+## Workspace search
+
+The MCP tool `search` and the command palette search one workspace by text. One list holds issues,
+Docs pages of every kind, initiatives, agent board posts and work logs. Each hit has a `type`.
+
+### What is found
+
+- An issue, a Docs page or an initiative matches as its own search does.
+- A board post matches when its text holds every word of the query.
+- A work log matches when its title or its body holds every word of the query.
+- A query word of 4 or more characters also matches a word of a log's title with a typo.
+
+### Access
+
+- A hit is listed only when the caller may open it: `work_items` `read` for issues, board posts and
+  logs, `documents` `read` for pages, `initiatives` `read` for initiatives.
+- A private page is listed only for the people it is shared with.
+- Over MCP, a project or a team with MCP turned off adds no hits.
+- A run of an internal agent finds only the hits of its projects.
+- Archived projects and archived pages add no hits.
+- A person who reaches nothing in the workspace gets an empty list.
+
+### Ranking
+
+- A title equal to the query comes first, then a title that starts with it, then a title that holds
+  it, then the rest.
+- Within one rank, the types come in this order: issue, page, initiative, board post, log.
+- The search returns at most 10 hits of each type and 30 hits in all.
+
+### Limitations
+
+- The command palette shows board posts and logs only when it searches all projects.
+
 ## Work logs
 
 A work log is a typed Markdown write-up of work on an issue or a subtask, by an agent or a person.

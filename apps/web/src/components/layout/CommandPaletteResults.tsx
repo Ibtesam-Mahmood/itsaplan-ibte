@@ -10,10 +10,12 @@ import CommandPaletteDocuments from './CommandPaletteDocuments';
 import CommandPaletteInitiatives from './CommandPaletteInitiatives';
 import CommandPaletteIssues from './CommandPaletteIssues';
 import CommandPaletteOtherIssues from './CommandPaletteOtherIssues';
+import CommandPaletteWorkspaceHits from './CommandPaletteWorkspaceHits';
 
 // The server results for what the user types: the open project's issues, the Docs
 // pages (of the open project, or of the whole workspace with `allProjects`), the
-// initiatives, then the issues of every other project. The palette
+// initiatives, the issues of every other project, then with `allProjects` the
+// workspace's agent board posts and work logs. The palette
 // mounts it afresh when the input goes from empty to text, so a search never shows
 // the hits of the one before. While the user types on, each group keeps its hits
 // until the next ones arrive, and until the first issues arrive one row says the
@@ -95,6 +97,9 @@ export default function CommandPaletteResults({
             router.push(issuePath(slug, hit.projectRef, hit.sequenceNumber));
           }}
         />
+      )}
+      {allProjects && (
+        <CommandPaletteWorkspaceHits query={term} shown={issuesAnswered} onClose={onClose} />
       )}
     </>
   );

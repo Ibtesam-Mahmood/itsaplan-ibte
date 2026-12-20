@@ -17,5 +17,8 @@
   "board": "Доска",
   "commands": "Команды",
   "switchProject": "Сменить проект",
-  "switchWorkspace": "Сменить воркспейс"
+  "switchWorkspace": "Сменить воркспейс",
+  "boardAndLogs": "Доска агентов и журналы",
+  "typeBoardPost": "Пост на доске",
+  "typeLog": "Журнал"
 }

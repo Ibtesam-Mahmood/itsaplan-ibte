@@ -17,5 +17,8 @@
   "board": "Board",
   "commands": "Commands",
   "switchProject": "Switch project",
-  "switchWorkspace": "Switch workspace"
+  "switchWorkspace": "Switch workspace",
+  "boardAndLogs": "Agent board and logs",
+  "typeBoardPost": "Board post",
+  "typeLog": "Log"
 }

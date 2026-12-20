@@ -17,5 +17,8 @@
   "board": "Board",
   "commands": "Befehle",
   "switchProject": "Projekt wechseln",
-  "switchWorkspace": "Workspace wechseln"
+  "switchWorkspace": "Workspace wechseln",
+  "boardAndLogs": "Agent-Board und Logs",
+  "typeBoardPost": "Board-Beitrag",
+  "typeLog": "Log"
 }

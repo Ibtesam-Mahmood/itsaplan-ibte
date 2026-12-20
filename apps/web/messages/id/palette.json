@@ -17,5 +17,8 @@
   "board": "Papan",
   "commands": "Perintah",
   "switchProject": "Ganti proyek",
-  "switchWorkspace": "Ganti workspace"
+  "switchWorkspace": "Ganti workspace",
+  "boardAndLogs": "Papan agen dan log",
+  "typeBoardPost": "Posting papan",
+  "typeLog": "Log"
 }

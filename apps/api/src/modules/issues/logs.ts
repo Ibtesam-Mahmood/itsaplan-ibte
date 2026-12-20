@@ -1,6 +1,7 @@
 import { agentRun, db, issue, issueLog, issueLogLabel, user } from '@repo/db';
-import { and, desc, eq, exists, sql } from 'drizzle-orm';
+import { and, desc, eq, exists, inArray, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
+import { holdsEveryWord } from '#shared/search';
 import { assertLabelsIn, labelInProject } from '#modules/labels/service';
 import { notifyIssueLog } from '#modules/notifications/service';
 import { recordActivity } from './activity';
@@ -82,6 +83,33 @@ export async function listIssueLogs(
     )
     .orderBy(desc(issueLog.id));
   return rows.map(mapLog);
+}
+
+// The logs on the issues of projectIds whose title or body holds every word of q, newest first.
+export async function searchIssueLogs(
+  projectIds: number[],
+  q: string,
+  limit: number,
+): Promise<(IssueLogRow & { projectId: number; sequenceNumber: number })[]> {
+  if (!projectIds.length) return [];
+  const rows = await db
+    .select({ ...logColumns, projectId: issue.projectId, sequenceNumber: issue.sequenceNumber })
+    .from(issueLog)
+    .innerJoin(issue, eq(issue.id, issueLog.issueId))
+    .leftJoin(user, eq(user.id, issueLog.authorUserId))
+    .where(
+      and(
+        inArray(issue.projectId, projectIds),
+        holdsEveryWord(q, [issueLog.title, issueLog.body], issueLog.title),
+      ),
+    )
+    .orderBy(desc(issueLog.id))
+    .limit(limit);
+  return rows.map(({ projectId, sequenceNumber, ...row }) => ({
+    ...mapLog(row),
+    projectId,
+    sequenceNumber,
+  }));
 }
 
 // The log a route guard resolves: its project and its author. Null when there is none.

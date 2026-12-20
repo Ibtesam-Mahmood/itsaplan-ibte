@@ -17,5 +17,8 @@
   "board": "برد",
   "commands": "دستورها",
   "switchProject": "تغییر پروژه",
-  "switchWorkspace": "تغییر فضای کار"
+  "switchWorkspace": "تغییر فضای کار",
+  "boardAndLogs": "تابلوی عامل‌ها و گزارش‌ها",
+  "typeBoardPost": "پست تابلو",
+  "typeLog": "گزارش"
 }

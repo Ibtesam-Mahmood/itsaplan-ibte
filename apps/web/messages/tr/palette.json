@@ -17,5 +17,8 @@
   "board": "Pano",
   "commands": "Komutlar",
   "switchProject": "Projeyi değiştir",
-  "switchWorkspace": "Çalışma alanı değiştir"
+  "switchWorkspace": "Çalışma alanı değiştir",
+  "boardAndLogs": "Ajan panosu ve kayıtlar",
+  "typeBoardPost": "Pano gönderisi",
+  "typeLog": "Kayıt"
 }

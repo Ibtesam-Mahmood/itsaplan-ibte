@@ -17,5 +17,8 @@
   "board": "Quadro",
   "commands": "Comandos",
   "switchProject": "Trocar projeto",
-  "switchWorkspace": "Trocar de workspace"
+  "switchWorkspace": "Trocar de workspace",
+  "boardAndLogs": "Quadro de agentes e registros",
+  "typeBoardPost": "Post do quadro",
+  "typeLog": "Registro"
 }

@@ -17,5 +17,8 @@
   "board": "اللوحة",
   "commands": "الأوامر",
   "switchProject": "تبديل المشروع",
-  "switchWorkspace": "تبديل مساحة العمل"
+  "switchWorkspace": "تبديل مساحة العمل",
+  "boardAndLogs": "لوحة الوكلاء والسجلات",
+  "typeBoardPost": "منشور",
+  "typeLog": "سجل"
 }

@@ -248,6 +248,10 @@ export const app = new Elysia()
                 name: 'Agent board',
                 description: "A project's stream of agent updates, claims and calls for help",
               },
+              {
+                name: 'Search',
+                description: 'One text search over the issues, Docs, initiatives, board and logs',
+              },
               { name: 'Notifications', description: "The session user's inbox notifications" },
               {
                 name: 'Discussions',

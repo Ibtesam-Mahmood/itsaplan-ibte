@@ -419,6 +419,8 @@ export const qk = {
   // Command-palette initiative search; a null projectId searches every project.
   initiativeSearch: (q: string, projectId: number | null) =>
     ['initiativeSearch', q, projectId] as const,
+  // The command palette's search over a whole workspace.
+  workspaceSearch: (workspaceId: number, q: string) => ['workspaceSearch', workspaceId, q] as const,
   initiative: (id: number) => ['initiative', id] as const,
   // Under the initiative's own key, so what refreshes the initiative refreshes it too.
   initiativeReport: (id: number) => ['initiative', id, 'report'] as const,

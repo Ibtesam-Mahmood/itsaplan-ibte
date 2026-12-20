@@ -8,16 +8,18 @@ export const ISSUE_PREFIX = 'issue-hit:';
 export const DOCUMENT_PREFIX = 'document-hit:';
 export const INITIATIVE_PREFIX = 'initiative-hit:';
 export const OTHER_ISSUE_PREFIX = 'other-issue-hit:';
+export const WORKSPACE_PREFIX = 'workspace-hit:';
 
 // cmdk moves each group to its best score, and the results arrive one request at a
 // time. A fixed score per kind, below any matching command, keeps the groups in this
 // order whatever answers first: the open project's issues, its documents, the
-// initiatives, then the other projects' issues.
+// initiatives, the other projects' issues, then the board posts and logs.
 const RESULT_SCORES: [string, number][] = [
   [ISSUE_PREFIX, 0.9],
   [DOCUMENT_PREFIX, 0.8],
   [INITIATIVE_PREFIX, 0.7],
   [OTHER_ISSUE_PREFIX, 0.6],
+  [WORKSPACE_PREFIX, 0.5],
 ];
 
 // Match/rank the static action items. cmdk's default scorer is a fuzzy

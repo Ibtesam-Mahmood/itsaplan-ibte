@@ -17,5 +17,8 @@
   "board": "보드",
   "commands": "명령",
   "switchProject": "프로젝트 전환",
-  "switchWorkspace": "워크스페이스 전환"
+  "switchWorkspace": "워크스페이스 전환",
+  "boardAndLogs": "에이전트 보드와 로그",
+  "typeBoardPost": "보드 게시물",
+  "typeLog": "로그"
 }

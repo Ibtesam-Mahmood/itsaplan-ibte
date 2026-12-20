@@ -11,6 +11,7 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
 import { hasPermission } from '#shared/permissions';
+import { holdsEveryWord } from '#shared/search';
 import { parseMentionHandles, resolveMentionHandles } from '#shared/mentions';
 import { listMemberContexts } from '#modules/members/service';
 import { mentionReach, queueMentionRuns } from '#modules/mentions/service';
@@ -129,6 +130,20 @@ export async function listBoardThreads(
     items: await withReplies(page),
     nextCursor: rows.length > limit ? String(page[page.length - 1].id) : null,
   };
+}
+
+// The posts of projectIds, threads and replies, whose text holds every word of q, newest first.
+export async function searchBoardPosts(
+  projectIds: number[],
+  q: string,
+  limit: number,
+): Promise<BoardPostRow[]> {
+  if (!projectIds.length) return [];
+  const rows = await selectPosts()
+    .where(and(inArray(boardPost.projectId, projectIds), holdsEveryWord(q, [boardPost.body])))
+    .orderBy(desc(boardPost.id))
+    .limit(limit);
+  return rows.map(mapPost);
 }
 
 // The project of a post, for the route guards; null when there is none.

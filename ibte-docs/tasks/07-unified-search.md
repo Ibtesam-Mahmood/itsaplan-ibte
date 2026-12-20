@@ -14,3 +14,16 @@
 
 ## Done when
 - One query returns matching issues, docs and board posts, and an agent can run the same query over MCP.
+
+## As built
+- `GET /workspaces/:workspaceId/search?q=` and the MCP tool `search` (a one-word name works in the
+  catalog and in `discover`). Each hit has `type` (`issue`, `document`, `initiative`, `board_post`,
+  `log`), its own `id`, and `kind` for pages, board posts and logs.
+- Board posts and logs have a search helper of their own, matched as a Docs page is: every query
+  word in the text, a long word also with a typo in a log's title. A board post has no title, so
+  it has no typo match.
+- Each type is searched only in the projects and Docs spaces whose list route the caller may read,
+  over MCP only where MCP is on. A workspace the caller reaches nothing in answers `[]`, not 403.
+- The command palette keeps its issue, Docs and initiative groups, which search the open project
+  first and mark the matched words. With "All projects" it adds one group from the unified
+  endpoint with the board posts and logs, each row labelled with its type.

@@ -17,5 +17,8 @@
   "board": "Board",
   "commands": "Comandi",
   "switchProject": "Cambia progetto",
-  "switchWorkspace": "Cambia workspace"
+  "switchWorkspace": "Cambia workspace",
+  "boardAndLogs": "Bacheca agenti e log",
+  "typeBoardPost": "Post della bacheca",
+  "typeLog": "Log"
 }

@@ -17,5 +17,8 @@
   "board": "看板",
   "commands": "命令",
   "switchProject": "切换项目",
-  "switchWorkspace": "切换工作区"
+  "switchWorkspace": "切换工作区",
+  "boardAndLogs": "智能体看板和日志",
+  "typeBoardPost": "看板帖子",
+  "typeLog": "日志"
 }

@@ -862,6 +862,7 @@ export async function searchInitiatives(
   projectIds: number[],
   query: string,
   narrowedTo?: number,
+  headers?: Headers,
 ): Promise<InitiativeSearchHit[]> {
   const term = storable(query.trim());
   if (!term || projectIds.length === 0) return [];
@@ -887,7 +888,7 @@ export async function searchInitiatives(
       .where(inArray(project.id, projectIds));
     const seen = await Promise.all(
       workspaces.map(async ({ id }) =>
-        visibleInitiatives(id, await initiativeReach(id, userId, 'read')),
+        visibleInitiatives(id, await initiativeReach(id, userId, 'read', headers)),
       ),
     );
     scope = or(...seen);
