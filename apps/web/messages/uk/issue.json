@@ -10,6 +10,7 @@
   "noComments": "Коментарів ще немає.",
   "noHistory": "Змін ще немає.",
   "noWorklog": "Час ще не списано.",
+  "noLogs": "Логів поки немає.",
   "noActivityInStretch": "Немає активності за цей період.",
   "activityLoadFailed": "Не вдалося завантажити активність.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "змержив(-ла) пул-реквест <v>{pr}</v>",
     "pullRequestOpened": "відкрив(-ла) пул-реквест <v>{pr}</v>",
     "worklogAdded": "записав(-ла) <v>{time}</v> за <v>{date}</v>",
+    "logAdded": "написав(ла) лог <v>{title}</v> ({kind})",
     "worklogChanged": "змінив(-ла) запис <v>{from}</v> за <v>{fromDate}</v> на <v>{to}</v> за <v>{date}</v>",
     "worklogRemoved": "видалив(-ла) запис <v>{time}</v> за <v>{date}</v>",
     "commentEdited": "змінив коментар",
@@ -471,6 +473,7 @@
   "feedTabComments": "Коментарі",
   "feedTabHistory": "Історія",
   "feedTabWorklog": "Облік часу",
+  "feedTabLogs": "Логи",
   "feedStatus": "Статуси",
   "feedGroupByStatus": "Групувати за статусами",
   "feedNewest": "Спочатку нові",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "Для цієї спроби кроки не записано.",
     "contextTokens": "{size} токенів",
     "tokensSplit": "{input} на вході · {output} на виході"
+  },
+  "logs": {
+    "allKinds": "Усі типи",
+    "kind": "Тип",
+    "kinds": {
+      "dev": "Розробка",
+      "review": "Рев’ю",
+      "other": "Інше"
+    }
   },
   "hiddenParents": "Інші батьківські задачі"
 }

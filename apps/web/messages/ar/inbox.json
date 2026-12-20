@@ -18,7 +18,8 @@
     "commented": "تعليق",
     "state_changed": "تغيّرت الحالة",
     "reacted": "تفاعل",
-    "join_request": "طلبات الانضمام"
+    "join_request": "طلبات الانضمام",
+    "logged": "السجلات"
   },
   "actions": {
     "markRead": "تعليم كمقروء",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} غيّر الحالة من {from} لـ {to}",
     "stateChangedPlain": "غيّر {who} الحالة",
     "reacted": "تفاعل {who} مع تعليقك بـ {emoji}",
-    "join_request": "يطلب الانضمام إلى مساحة العمل"
+    "join_request": "يطلب الانضمام إلى مساحة العمل",
+    "logged": "كتب {who} سجلًا"
   },
   "joinRequest": {
     "label": "طلب انضمام",

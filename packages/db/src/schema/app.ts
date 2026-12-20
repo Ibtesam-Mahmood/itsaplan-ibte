@@ -2643,6 +2643,30 @@ export const issueWorklog = pgTable(
   ],
 );
 
+// A typed write-up of work done on an issue, mostly by an agent: what it built (`dev`),
+// what it reviewed (`review`), or anything else. Read on the issue's Logs tab.
+export const issueLog = pgTable(
+  'issue_log',
+  {
+    id: serial('id').primaryKey(),
+    issueId: integer('issue_id')
+      .notNull()
+      .references(() => issue.id, { onDelete: 'cascade' }),
+    // A person or an agent's bot user. Only the author changes or deletes the log; the
+    // log stays when the account is deleted.
+    authorUserId: text('author_user_id').references(() => user.id, { onDelete: 'set null' }),
+    kind: text('kind').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    agentRunId: integer('agent_run_id').references(() => agentRun.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('issue_log_kind_check', sql`${t.kind} IN ('dev', 'review', 'other')`),
+    index('issue_log_issue_idx').on(t.issueId, t.id.desc()),
+  ],
+);
+
 // One side of a change: the text the feed shows, and the id of the row behind it
 // when the side names one. The text is a snapshot, so an entry still reads
 // correctly after that row is renamed or deleted; the id is what makes the entry
@@ -3511,7 +3535,7 @@ export const notification = pgTable(
   (t) => [
     check(
       'notification_type_check',
-      sql`${t.type} IN ('assigned', 'mentioned', 'commented', 'state_changed', 'reacted', 'join_request')`,
+      sql`${t.type} IN ('assigned', 'mentioned', 'commented', 'state_changed', 'reacted', 'join_request', 'logged')`,
     ),
     check(
       'notification_target_check',

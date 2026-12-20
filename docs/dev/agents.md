@@ -97,6 +97,24 @@ person or the agent in the project sets what it may do.
 
 An internal agent does not work through MCP, so the MCP switches do not apply to it.
 
+## Work logs
+
+A work log is a typed Markdown write-up of work on an issue or a subtask, by an agent or a person.
+The issue's Logs tab lists them.
+
+- The kind is `dev`, `review` or `other`.
+- Writing a log needs `work_items` `edit`. Reading logs needs `work_items` `read`.
+- Only the author changes or deletes a log. A project owner cannot change another author's log.
+- A log may name an agent run of the issue's project in `agentRunId`.
+- A new log adds one entry to the issue's activity and a `logged` notification for each watcher
+  except the author.
+- An internal agent writes logs only with the Write work logs action turned on.
+
+### Limitations
+
+- No email, Telegram, Slack, Discord or push message carries a `logged` notification.
+- Changing or deleting a log adds no activity entry.
+
 ## Traces
 
 The api writes a trace for each attempt of a run or of a chat answer, of internal and external

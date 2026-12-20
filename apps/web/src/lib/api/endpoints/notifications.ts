@@ -4,7 +4,7 @@ import type { StateType } from '@/lib/api/endpoints/columns';
 // Inbox notifications. Each row is enriched with the issue or the document and the
 // place it is in, so the list renders without extra calls.
 export type NotificationType =
-  'assigned' | 'mentioned' | 'commented' | 'state_changed' | 'reacted' | 'join_request';
+  'assigned' | 'mentioned' | 'commented' | 'state_changed' | 'reacted' | 'join_request' | 'logged';
 
 // The issue fields are set on an issue's notification, the document fields on a
 // document's.

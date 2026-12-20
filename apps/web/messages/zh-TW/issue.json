@@ -10,6 +10,7 @@
   "noComments": "暫無留言。",
   "noHistory": "暫無變更。",
   "noWorklog": "暫無工時記錄。",
+  "noLogs": "尚無日誌。",
   "noActivityInStretch": "此時間段內沒有活動。",
   "activityLoadFailed": "無法載入活動。",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "合併了 Pull Request <v>{pr}</v>",
     "pullRequestOpened": "開啟了 Pull Request <v>{pr}</v>",
     "worklogAdded": "記錄了 <v>{date}</v> 的 <v>{time}</v>",
+    "logAdded": "寫了日誌 <v>{title}</v>（{kind}）",
     "worklogChanged": "將 <v>{fromDate}</v> 的 <v>{from}</v> 改為 <v>{date}</v> 的 <v>{to}</v>",
     "worklogRemoved": "刪除了 <v>{date}</v> 的 <v>{time}</v>",
     "commentEdited": "編輯了一則留言",
@@ -471,6 +473,7 @@
   "feedTabComments": "留言",
   "feedTabHistory": "歷史",
   "feedTabWorklog": "工時記錄",
+  "feedTabLogs": "日誌",
   "feedStatus": "狀態",
   "feedGroupByStatus": "按狀態分組",
   "feedNewest": "最新優先",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "此次嘗試沒有記錄步驟。",
     "contextTokens": "{size} Token",
     "tokensSplit": "輸入 {input} · 輸出 {output}"
+  },
+  "logs": {
+    "allKinds": "全部類型",
+    "kind": "類型",
+    "kinds": {
+      "dev": "開發",
+      "review": "審查",
+      "other": "其他"
+    }
   },
   "hiddenParents": "更多父工作項目"
 }

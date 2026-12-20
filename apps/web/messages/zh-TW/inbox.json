@@ -18,7 +18,8 @@
     "commented": "有新留言",
     "state_changed": "狀態已變更",
     "reacted": "有新回應",
-    "join_request": "加入申請"
+    "join_request": "加入申請",
+    "logged": "日誌"
   },
   "actions": {
     "markRead": "標為已讀",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} 將狀態從 {from} 更改為 {to}",
     "stateChangedPlain": "{who} 更改了狀態",
     "reacted": "{who} 用 {emoji} 回應了你的留言",
-    "join_request": "申請加入工作區"
+    "join_request": "申請加入工作區",
+    "logged": "{who} 寫了日誌"
   },
   "joinRequest": {
     "label": "加入申請",

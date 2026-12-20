@@ -11,12 +11,14 @@ import IssueActivityToolbar from './IssueActivityToolbar';
 import IssueFeedList from './IssueFeedList';
 import IssueGroupedFeed from './IssueGroupedFeed';
 import IssueAgentRunsPanel from './IssueAgentRunsPanel';
+import IssueLogsPanel from './IssueLogsPanel';
 
 const EMPTY_TEXT = {
   all: 'noActivity',
   comments: 'noComments',
   history: 'noHistory',
   worklog: 'noWorklog',
+  logs: 'noLogs',
   agentRuns: 'agentRuns.empty',
 } as const satisfies Record<ActivityTab, string>;
 
@@ -60,6 +62,8 @@ export default function IssueActivityFeed({
   let content;
   if (view.tab === 'agentRuns') {
     content = <IssueAgentRunsPanel issueId={issueId} canRead={canReadAgentRuns} />;
+  } else if (view.tab === 'logs') {
+    content = <IssueLogsPanel issueId={issueId} emptyText={emptyText} />;
   } else if (view.grouped) {
     content = (
       <IssueGroupedFeed

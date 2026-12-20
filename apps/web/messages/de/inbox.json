@@ -18,7 +18,8 @@
     "commented": "Kommentiert",
     "state_changed": "Status geändert",
     "reacted": "Reagiert",
-    "join_request": "Beitrittsanfragen"
+    "join_request": "Beitrittsanfragen",
+    "logged": "Logs"
   },
   "actions": {
     "markRead": "Als gelesen markieren",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} hat den Status von {from} auf {to} geändert",
     "stateChangedPlain": "{who} hat den Status geändert",
     "reacted": "{who} hat mit {emoji} auf Ihren Kommentar reagiert",
-    "join_request": "Möchte dem Workspace beitreten"
+    "join_request": "Möchte dem Workspace beitreten",
+    "logged": "{who} hat ein Log geschrieben"
   },
   "joinRequest": {
     "label": "Beitrittsanfrage",

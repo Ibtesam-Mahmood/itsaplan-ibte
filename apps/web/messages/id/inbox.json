@@ -18,7 +18,8 @@
     "commented": "Diberi komentar",
     "state_changed": "Status diubah",
     "reacted": "Reaksi",
-    "join_request": "Permintaan bergabung"
+    "join_request": "Permintaan bergabung",
+    "logged": "Log"
   },
   "actions": {
     "markRead": "Tandai sudah dibaca",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} mengubah status dari {from} ke {to}",
     "stateChangedPlain": "{who} mengubah status",
     "reacted": "{who} bereaksi pada komentar Anda dengan {emoji}",
-    "join_request": "Minta bergabung ke workspace"
+    "join_request": "Minta bergabung ke workspace",
+    "logged": "{who} menulis log"
   },
   "joinRequest": {
     "label": "Permintaan bergabung",

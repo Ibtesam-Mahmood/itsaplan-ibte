@@ -18,7 +18,8 @@
     "commented": "Comentado",
     "state_changed": "Status alterado",
     "reacted": "Reação",
-    "join_request": "Pedidos de acesso"
+    "join_request": "Pedidos de acesso",
+    "logged": "Registros"
   },
   "actions": {
     "markRead": "Marcar como lida",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} alterou o status de {from} para {to}",
     "stateChangedPlain": "{who} alterou o status",
     "reacted": "{who} reagiu ao seu comentário com {emoji}",
-    "join_request": "Pede para entrar no workspace"
+    "join_request": "Pede para entrar no workspace",
+    "logged": "{who} escreveu um registro"
   },
   "joinRequest": {
     "label": "Pedido de acesso",

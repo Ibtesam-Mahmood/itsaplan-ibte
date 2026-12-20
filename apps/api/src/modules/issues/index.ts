@@ -90,6 +90,13 @@ import {
   listWorklogs,
   updateWorklog,
 } from './worklogs';
+import {
+  createIssueLog,
+  deleteIssueLog,
+  getIssueLogRef,
+  listIssueLogs,
+  updateIssueLog,
+} from './logs';
 import { listIssueCycles } from './cycle-history';
 import { moveIssue } from './move';
 import { boardIssues } from './board';
@@ -146,6 +153,10 @@ import {
   WorklogResponse,
   createWorklogBody,
   updateWorklogBody,
+  issueLogParams,
+  IssueLogResponse,
+  createIssueLogBody,
+  updateIssueLogBody,
   IssueWithFieldsResponse,
   IssueSearchHitResponse,
   CrossProjectIssueHitResponse,
@@ -343,6 +354,21 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
           const project = await assertPermission(entry.projectId, user, 'work_items', 'edit');
           if (entry.userId !== requireUser(user).id)
             await assertProjectOwner(entry.projectId, user);
+          assertReachable(project, request);
+          return { projectId: entry.projectId };
+        },
+      };
+    },
+    // A log is its author's account of their work: only the author changes or deletes
+    // it, with the work_items edit this asserts. No owner override, unlike a time entry.
+    issueLog(_enabled: boolean) {
+      return {
+        async resolve({ params, user, request }) {
+          const entry = await getIssueLogRef(Number((params as { logId: string }).logId));
+          if (!entry) throw new HttpError(404, 'Log not found');
+          const project = await assertPermission(entry.projectId, user, 'work_items', 'edit');
+          if (entry.authorUserId !== requireUser(user).id)
+            throw new HttpError(403, 'Only the author can change a log');
           assertReachable(project, request);
           return { projectId: entry.projectId };
         },
@@ -1590,6 +1616,73 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
           'Delete a time entry. Your own entry needs work_items edit. Only a project owner can ' +
           "delete another member's entry.",
         ...mcpTool('delete_worklog'),
+      },
+    },
+  )
+
+  // decision: MCP names follow the verb_resource convention the catalog search reads
+  // (create_issue_log), not the task file's issue_log_create.
+  .get('/issues/:issueId/logs', async ({ params }) => listIssueLogs(params.issueId), {
+    params: issueParams,
+    workItem: 'read',
+    response: { 200: t.Array(IssueLogResponse), ...commonErrors },
+    detail: {
+      summary: "List an issue's logs",
+      description:
+        'List the typed work logs (dev, review, other) on an issue or subtask, newest first. ' +
+        'The body is Markdown.',
+      ...mcpTool('list_issue_logs'),
+    },
+  })
+
+  .post(
+    '/issues/:issueId/logs',
+    async ({ params, body, user, projectId, set }) => {
+      set.status = 201;
+      return createIssueLog(projectId, params.issueId, requireUser(user).id, body);
+    },
+    {
+      body: createIssueLogBody,
+      params: issueParams,
+      workItem: 'edit',
+      response: { 201: IssueLogResponse, ...commonErrors },
+      detail: {
+        summary: 'Write a log on an issue',
+        description:
+          'Write a typed log on an issue or subtask: dev for work done, review for a review, ' +
+          'other for anything else. The body is Markdown. The log belongs to you, shows on the ' +
+          "issue's Logs tab and timeline, and tells the issue's watchers.",
+        ...mcpTool('create_issue_log'),
+      },
+    },
+  )
+
+  .patch('/issue-logs/:logId', async ({ params, body }) => updateIssueLog(params.logId, body), {
+    body: updateIssueLogBody,
+    params: issueLogParams,
+    issueLog: true,
+    response: { 200: IssueLogResponse, ...commonErrors },
+    detail: {
+      summary: 'Change a log',
+      description: 'Change the kind, title or body of a log you wrote.',
+      ...mcpTool('update_issue_log'),
+    },
+  })
+
+  .delete(
+    '/issue-logs/:logId',
+    async ({ params }) => {
+      if (!(await deleteIssueLog(params.logId))) throw new HttpError(404, 'Log not found');
+      return noContent();
+    },
+    {
+      params: issueLogParams,
+      issueLog: true,
+      response: { 204: t.Void(), ...commonErrors },
+      detail: {
+        summary: 'Delete a log',
+        description: 'Delete a log you wrote.',
+        ...mcpTool('delete_issue_log'),
       },
     },
   )

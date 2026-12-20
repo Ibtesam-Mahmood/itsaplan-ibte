@@ -18,7 +18,8 @@
     "commented": "Commented",
     "state_changed": "Status changed",
     "reacted": "Reacted",
-    "join_request": "Requests to join"
+    "join_request": "Requests to join",
+    "logged": "Logs"
   },
   "actions": {
     "markRead": "Mark as read",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} changed the status from {from} to {to}",
     "stateChangedPlain": "{who} changed the status",
     "reacted": "{who} reacted to your comment with {emoji}",
-    "join_request": "Asks to join the workspace"
+    "join_request": "Asks to join the workspace",
+    "logged": "{who} wrote a log"
   },
   "joinRequest": {
     "label": "Request to join",

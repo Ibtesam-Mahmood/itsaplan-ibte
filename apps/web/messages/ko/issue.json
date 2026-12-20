@@ -10,6 +10,7 @@
   "noComments": "아직 댓글이 없습니다.",
   "noHistory": "아직 변경 사항이 없습니다.",
   "noWorklog": "아직 기록된 작업 시간이 없습니다.",
+  "noLogs": "아직 로그가 없습니다.",
   "noActivityInStretch": "이 기간에는 활동이 없습니다.",
   "activityLoadFailed": "활동을 불러올 수 없습니다.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "님이 Pull Request <v>{pr}</v>을(를) 병합하였습니다",
     "pullRequestOpened": "님이 Pull Request <v>{pr}</v>을(를) 생성하였습니다",
     "worklogAdded": "님이 <v>{date}</v>에 <v>{time}</v>을(를) 기록하였습니다",
+    "logAdded": "로그를 작성했습니다 <v>{title}</v> ({kind})",
     "worklogChanged": "님이 <v>{fromDate}</v>의 작업 시간 <v>{from}</v>을(를) <v>{date}</v>의 <v>{to}</v>(으)로 변경하였습니다",
     "worklogRemoved": "님이 <v>{date}</v>에 기록된 <v>{time}</v>을(를) 삭제하였습니다",
     "commentEdited": "님이 댓글을 편집하였습니다",
@@ -471,6 +473,7 @@
   "feedTabComments": "댓글",
   "feedTabHistory": "변경 기록",
   "feedTabWorklog": "작업 시간",
+  "feedTabLogs": "로그",
   "feedStatus": "상태",
   "feedGroupByStatus": "상태별로 그룹화",
   "feedNewest": "최신순",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "이 시도에는 기록된 단계가 없습니다.",
     "contextTokens": "{size} 토큰",
     "tokensSplit": "입력 {input} · 출력 {output}"
+  },
+  "logs": {
+    "allKinds": "모든 종류",
+    "kind": "종류",
+    "kinds": {
+      "dev": "개발",
+      "review": "리뷰",
+      "other": "기타"
+    }
   },
   "hiddenParents": "다른 상위 이슈"
 }

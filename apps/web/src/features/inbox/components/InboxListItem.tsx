@@ -6,6 +6,7 @@ import {
   CircleDot,
   Clock,
   MessageSquare,
+  NotebookPen,
   MoreHorizontal,
   SmilePlus,
   UserPlus,
@@ -50,6 +51,7 @@ const TYPE_ICON: Record<NotificationType, LucideIcon> = {
   state_changed: CircleDot,
   reacted: SmilePlus,
   join_request: UserPlus,
+  logged: NotebookPen,
 };
 
 const dropdownMenu = {

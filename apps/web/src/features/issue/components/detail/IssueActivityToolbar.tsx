@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useFeedCountsQuery } from '../../services/comments.service';
+import { useIssueLogsQuery } from '../../services/logs.service';
 import type { ActivityFeedView, ActivityTab } from '../../hooks/useActivityFeedView';
 
 const TABS = [
@@ -25,6 +26,7 @@ export default function IssueActivityToolbar({
 }) {
   const t = useTranslations('issue');
   const counts = useFeedCountsQuery(issueId).data;
+  const logs = useIssueLogsQuery(issueId).data;
   const statusIcon = useIconHover();
   const orderIcon = useIconHover();
 
@@ -41,13 +43,21 @@ export default function IssueActivityToolbar({
             )}
           </TabsTrigger>
         ))}
+        <TabsTrigger value="logs" className="text-[13px]">
+          {t('feedTabLogs')}
+          {logs && (
+            <span className="text-[11px] font-normal text-muted-foreground tabular-nums">
+              {logs.length}
+            </span>
+          )}
+        </TabsTrigger>
         {canReadAgentRuns && (
           <TabsTrigger value="agentRuns" className="text-[13px]">
             {t('agentRuns.title')}
           </TabsTrigger>
         )}
       </TabsList>
-      {view.tab !== 'agentRuns' && (
+      {view.tab !== 'agentRuns' && view.tab !== 'logs' && (
         <>
           <Button
             variant="ghost"

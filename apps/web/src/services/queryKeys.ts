@@ -375,6 +375,8 @@ export const qk = {
   groupedFeed: (id: number, filter: FeedFilter | null, order: FeedOrder) =>
     ['feed', id, 'grouped', filter, order] as const,
   feedCounts: (id: number) => ['feed', id, 'counts'] as const,
+  // Under the feed, so the issue's live refresh of the feed refreshes its logs too.
+  issueLogs: (id: number) => ['feed', id, 'logs'] as const,
   // The status stretches of the timeline view, and the entries of one stretch read
   // when it is opened. Both keyed under the feed, so every existing feed
   // invalidation refreshes them too.

@@ -27,6 +27,7 @@ const isLongValue = (text: string | null): text is string =>
 export function useActivityText() {
   const t = useTranslations('issue.activity');
   const phrase = byKey(useTranslations('issueLinks.phrases'));
+  const logKind = byKey(useTranslations('issue.logs.kinds'));
   const priorityLabel = usePriorityLabel();
 
   const v = (chunks: ReactNode) => <span className="text-foreground/70">{chunks}</span>;
@@ -160,6 +161,8 @@ export function useActivityText() {
           line: rich('worklogChanged', { from, fromDate: fromDay, to, date: toDay }),
         };
       }
+      case 'log':
+        return { line: rich('logAdded', { title: to ?? '', kind: logKind(subject ?? 'other') }) };
       case 'field':
         if (isLongValue(to))
           return { line: rich('fieldUpdated', { field: subject ?? '' }), popover: to };

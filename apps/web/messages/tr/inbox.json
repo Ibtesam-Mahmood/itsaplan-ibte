@@ -18,7 +18,8 @@
     "commented": "Yorum yapıldı",
     "state_changed": "Durum değişti",
     "reacted": "Tepki",
-    "join_request": "Katılma istekleri"
+    "join_request": "Katılma istekleri",
+    "logged": "Kayıtlar"
   },
   "actions": {
     "markRead": "Okundu olarak işaretle",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} durumu {from} değerinden {to} değerine değiştirdi",
     "stateChangedPlain": "{who} durumu değiştirdi",
     "reacted": "{who}, yorumunuza {emoji} ile tepki verdi",
-    "join_request": "Çalışma alanına katılmak istiyor"
+    "join_request": "Çalışma alanına katılmak istiyor",
+    "logged": "{who} bir kayıt yazdı"
   },
   "joinRequest": {
     "label": "Katılma isteği",

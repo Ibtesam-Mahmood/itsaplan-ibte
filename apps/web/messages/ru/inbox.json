@@ -18,7 +18,8 @@
     "commented": "Прокомментировано",
     "state_changed": "Статус изменён",
     "reacted": "Реакция",
-    "join_request": "Запросы на вступление"
+    "join_request": "Запросы на вступление",
+    "logged": "Логи"
   },
   "actions": {
     "markRead": "Отметить прочитанным",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} изменил(а) статус с {from} на {to}",
     "stateChangedPlain": "{who} изменил(а) статус",
     "reacted": "{who}: реакция {emoji} на ваш комментарий",
-    "join_request": "Просит добавить в воркспейс"
+    "join_request": "Просит добавить в воркспейс",
+    "logged": "{who} написал(а) лог"
   },
   "joinRequest": {
     "label": "Запрос на вступление",

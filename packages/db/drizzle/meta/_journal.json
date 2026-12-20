@@ -1800,6 +1800,13 @@
       "when": 1797791953399,
       "tag": "0256_artifacts",
       "breakpoints": true
+    },
+    {
+      "idx": 257,
+      "version": "7",
+      "when": 1797794057980,
+      "tag": "0257_issue_log",
+      "breakpoints": true
     }
   ]
 }

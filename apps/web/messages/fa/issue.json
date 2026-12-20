@@ -10,6 +10,7 @@
   "noComments": "هنوز دیدگاهی نیست.",
   "noHistory": "هنوز تغییری نیست.",
   "noWorklog": "هنوز زمانی ثبت نشده.",
+  "noLogs": "هنوز گزارشی نیست.",
   "noActivityInStretch": "فعالیتی در این بازه نیست.",
   "activityLoadFailed": "بارگذاری فعالیت ممکن نشد.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "درخواست ادغام <v>{pr}</v> را ادغام کرد",
     "pullRequestOpened": "درخواست ادغام <v>{pr}</v> را باز کرد",
     "worklogAdded": "<v>{time}</v> را در <v>{date}</v> ثبت کرد",
+    "logAdded": "گزارشی نوشت <v>{title}</v> ({kind})",
     "worklogChanged": "ثبت <v>{from}</v> در <v>{fromDate}</v> را به <v>{to}</v> در <v>{date}</v> تغییر داد",
     "worklogRemoved": "<v>{time}</v> ثبت‌شده در <v>{date}</v> را حذف کرد",
     "commentEdited": "یک دیدگاه را ویرایش کرد",
@@ -471,6 +473,7 @@
   "feedTabComments": "دیدگاه‌ها",
   "feedTabHistory": "تاریخچه",
   "feedTabWorklog": "گزارش کار",
+  "feedTabLogs": "گزارش‌ها",
   "feedStatus": "وضعیت",
   "feedGroupByStatus": "گروه‌بندی بر اساس وضعیت",
   "feedNewest": "جدیدترین",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "هیچ گامی برای این تلاش ثبت نشد.",
     "contextTokens": "{size} توکن",
     "tokensSplit": "{input} ورودی · {output} خروجی"
+  },
+  "logs": {
+    "allKinds": "همه انواع",
+    "kind": "نوع",
+    "kinds": {
+      "dev": "توسعه",
+      "review": "بازبینی",
+      "other": "سایر"
+    }
   },
   "hiddenParents": "والدهای بیشتر"
 }

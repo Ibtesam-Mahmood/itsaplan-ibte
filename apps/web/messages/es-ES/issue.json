@@ -10,6 +10,7 @@
   "noComments": "Todavía no hay comentarios.",
   "noHistory": "Todavía no hay cambios.",
   "noWorklog": "Todavía no se ha registrado tiempo.",
+  "noLogs": "Aún no hay registros.",
   "noActivityInStretch": "No hay actividad en este tramo.",
   "activityLoadFailed": "No se ha podido cargar la actividad.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "ha integrado el pull request <v>{pr}</v>",
     "pullRequestOpened": "ha abierto el pull request <v>{pr}</v>",
     "worklogAdded": "ha registrado <v>{time}</v> el <v>{date}</v>",
+    "logAdded": "escribió un registro <v>{title}</v> ({kind})",
     "worklogChanged": "ha cambiado el <v>{from}</v> registrado el <v>{fromDate}</v> a <v>{to}</v> el <v>{date}</v>",
     "worklogRemoved": "ha quitado los <v>{time}</v> registrados el <v>{date}</v>",
     "commentEdited": "editó un comentario",
@@ -471,6 +473,7 @@
   "feedTabComments": "Comentarios",
   "feedTabHistory": "Historial",
   "feedTabWorklog": "Registro de tiempo",
+  "feedTabLogs": "Registros",
   "feedStatus": "Estados",
   "feedGroupByStatus": "Agrupar por estado",
   "feedNewest": "Más recientes",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "No se registró ningún paso en este intento.",
     "contextTokens": "{size} tokens",
     "tokensSplit": "{input} de entrada · {output} de salida"
+  },
+  "logs": {
+    "allKinds": "Todos los tipos",
+    "kind": "Tipo",
+    "kinds": {
+      "dev": "Desarrollo",
+      "review": "Revisión",
+      "other": "Otro"
+    }
   },
   "hiddenParents": "Más elementos padre"
 }

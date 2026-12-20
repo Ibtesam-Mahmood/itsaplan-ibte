@@ -10,6 +10,7 @@
   "noComments": "Комментариев пока нет.",
   "noHistory": "Изменений пока нет.",
   "noWorklog": "Время пока не списано.",
+  "noLogs": "Логов пока нет.",
   "noActivityInStretch": "Нет активности за этот период.",
   "activityLoadFailed": "Не удалось загрузить активность.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "смержил(а) пул-реквест <v>{pr}</v>",
     "pullRequestOpened": "открыл(а) пул-реквест <v>{pr}</v>",
     "worklogAdded": "записал(а) <v>{time}</v> за <v>{date}</v>",
+    "logAdded": "написал(а) лог <v>{title}</v> ({kind})",
     "worklogChanged": "изменил(а) запись <v>{from}</v> за <v>{fromDate}</v> на <v>{to}</v> за <v>{date}</v>",
     "worklogRemoved": "удалил(а) запись <v>{time}</v> за <v>{date}</v>",
     "commentEdited": "изменил комментарий",
@@ -471,6 +473,7 @@
   "feedTabComments": "Комментарии",
   "feedTabHistory": "История",
   "feedTabWorklog": "Учёт времени",
+  "feedTabLogs": "Логи",
   "feedStatus": "Статусы",
   "feedGroupByStatus": "Группировать по статусам",
   "feedNewest": "Сначала новые",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "Для этой попытки шаги не записаны.",
     "contextTokens": "{size} токенов",
     "tokensSplit": "{input} вход · {output} выход"
+  },
+  "logs": {
+    "allKinds": "Все типы",
+    "kind": "Тип",
+    "kinds": {
+      "dev": "Разработка",
+      "review": "Ревью",
+      "other": "Другое"
+    }
   },
   "hiddenParents": "Другие родительские задачи"
 }

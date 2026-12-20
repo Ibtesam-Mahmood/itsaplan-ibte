@@ -10,6 +10,7 @@
   "noComments": "Henüz yorum yok.",
   "noHistory": "Henüz değişiklik yok.",
   "noWorklog": "Henüz süre kaydedilmedi.",
+  "noLogs": "Henüz kayıt yok.",
   "noActivityInStretch": "Bu zaman diliminde etkinlik yok.",
   "activityLoadFailed": "Etkinlikler yüklenemedi.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "<v>{pr}</v> pull request'ini birleştirdi",
     "pullRequestOpened": "<v>{pr}</v> pull request'ini açtı",
     "worklogAdded": "<v>{date}</v> tarihinde <v>{time}</v> kaydetti",
+    "logAdded": "bir kayıt yazdı <v>{title}</v> ({kind})",
     "worklogChanged": "<v>{fromDate}</v> tarihinde kaydedilen <v>{from}</v> süresini <v>{date}</v> tarihinde <v>{to}</v> olarak değiştirdi",
     "worklogRemoved": "<v>{date}</v> tarihinde kaydedilen <v>{time}</v> süresini sildi",
     "commentEdited": "bir yorumu düzenledi",
@@ -471,6 +473,7 @@
   "feedTabComments": "Yorumlar",
   "feedTabHistory": "Geçmiş",
   "feedTabWorklog": "Zaman günlüğü",
+  "feedTabLogs": "Kayıtlar",
   "feedStatus": "Durum",
   "feedGroupByStatus": "Duruma göre grupla",
   "feedNewest": "En yeni",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "Bu deneme için hiç adım kaydedilmedi.",
     "contextTokens": "{size} token",
     "tokensSplit": "{input} girdi · {output} çıktı"
+  },
+  "logs": {
+    "allKinds": "Tüm türler",
+    "kind": "Tür",
+    "kinds": {
+      "dev": "Geliştirme",
+      "review": "İnceleme",
+      "other": "Diğer"
+    }
   },
   "hiddenParents": "Diğer ana işler"
 }

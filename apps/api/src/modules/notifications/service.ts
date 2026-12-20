@@ -64,6 +64,7 @@ import { documentVisibleTo } from '#modules/documents/access';
 // readers of its space. An initiative has no project either: its notifications are read in
 // the app alone. 'commented' rows are read in Discussions; the Inbox leaves them out.
 // A request to join a workspace ('join_request') goes to those who answer the workspace's requests.
+// A new log on an issue ('logged') goes to its watchers, in the app alone.
 
 export const NOTIFICATION_TYPES = [
   'assigned',
@@ -72,10 +73,11 @@ export const NOTIFICATION_TYPES = [
   'state_changed',
   'reacted',
   'join_request',
+  'logged',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 // The events about an issue or a page: the ones the delivery channels carry.
-export type EventType = Exclude<NotificationType, 'join_request'>;
+export type EventType = Exclude<NotificationType, 'join_request' | 'logged'>;
 
 // Points at an issue, a document or an initiative: then documentId or initiativeId is set and
 // issueId is null. A page of a team or of the workspace and an initiative have no project and
@@ -530,6 +532,35 @@ export async function notifyInitiativeComment(input: {
       if (!skip.has(userId)) rows.push(row(userId, 'commented'));
   }
   await insertNotifications(rows, input.commentId);
+}
+
+// Tells the watchers of an issue about a new log on it, except its author. No delivery
+// channel carries it: a log is read on the issue.
+export async function notifyIssueLog(
+  projectId: number,
+  log: { issueId: number; activityId: number; authorUserId: string },
+): Promise<void> {
+  const watchers = await watcherUserIds(projectId, log.issueId);
+  watchers.delete(log.authorUserId);
+  if (watchers.size === 0) return;
+  const [space] = await db
+    .select({ workspaceId: team.workspaceId })
+    .from(project)
+    .innerJoin(team, eq(team.id, project.teamId))
+    .where(eq(project.id, projectId));
+  const name = await actorName(log.authorUserId);
+  await db.insert(notification).values(
+    [...watchers].map((userId) => ({
+      userId,
+      projectId,
+      workspaceId: space!.workspaceId,
+      issueId: log.issueId,
+      sourceActivityId: log.activityId,
+      type: 'logged',
+      actorUserId: log.authorUserId,
+      actorName: name,
+    })),
+  );
 }
 
 // Tells those who answer a workspace's requests that someone asks to join it, except the person

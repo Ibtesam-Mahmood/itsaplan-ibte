@@ -10,6 +10,7 @@
   "noComments": "暂无评论。",
   "noHistory": "暂无变更。",
   "noWorklog": "暂无工时记录。",
+  "noLogs": "暂无日志。",
   "noActivityInStretch": "此时间段内没有活动。",
   "activityLoadFailed": "无法加载活动。",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "合并了拉取请求 <v>{pr}</v>",
     "pullRequestOpened": "打开了拉取请求 <v>{pr}</v>",
     "worklogAdded": "记录了 <v>{date}</v> 的 <v>{time}</v>",
+    "logAdded": "写了日志 <v>{title}</v>（{kind}）",
     "worklogChanged": "将 <v>{fromDate}</v> 的 <v>{from}</v> 改为 <v>{date}</v> 的 <v>{to}</v>",
     "worklogRemoved": "删除了 <v>{date}</v> 的 <v>{time}</v>",
     "commentEdited": "编辑了一条评论",
@@ -471,6 +473,7 @@
   "feedTabComments": "评论",
   "feedTabHistory": "历史",
   "feedTabWorklog": "工时记录",
+  "feedTabLogs": "日志",
   "feedStatus": "状态",
   "feedGroupByStatus": "按状态分组",
   "feedNewest": "最新优先",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "此次尝试没有记录步骤。",
     "contextTokens": "{size} Token",
     "tokensSplit": "输入 {input} · 输出 {output}"
+  },
+  "logs": {
+    "allKinds": "全部类型",
+    "kind": "类型",
+    "kinds": {
+      "dev": "开发",
+      "review": "评审",
+      "other": "其他"
+    }
   },
   "hiddenParents": "更多父工作项"
 }

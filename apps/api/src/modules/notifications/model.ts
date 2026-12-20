@@ -114,6 +114,7 @@ export const markAllReadBody = t.Optional(
           t.Literal('state_changed'),
           t.Literal('reacted'),
           t.Literal('join_request'),
+          t.Literal('logged'),
         ]),
         { minItems: 1 },
       ),

@@ -78,6 +78,7 @@ export const RESOURCES = [
   'comment',
   'checklist',
   'worklog',
+  'log',
   'attachment',
   'watcher',
   'label',

@@ -20,3 +20,11 @@
 
 ## Open questions
 - Should a log also be allowed on a document or a project, or only on issues? Issues only until there is a need.
+
+## As built
+- MCP tools are `list_issue_logs`, `create_issue_log`, `update_issue_log` and `delete_issue_log`, after the catalog's verb_resource naming (its search reads the first word as the verb). The internal agent action is "Write work logs" (`create_issue_log`).
+- `PATCH` and `DELETE` are on `/issue-logs/:logId`. Only the author passes; a project owner gets 403 on another author's log.
+- `author_user_id` and `agent_run_id` are `set null` FKs, so a log stays when its author or run is deleted. `agentRunId` must name a run of the issue's project (400 otherwise).
+- The activity entry has action `log`. Watchers get a `logged` inbox notification; no delivery channel (email, Telegram, Slack, Discord, push) carries it.
+- The Logs tab is read-only: writing, changing and deleting a log go through the API or MCP.
+- The MCP server instructions tell agents to put the breakdown of their work in a log rather than in a comment.

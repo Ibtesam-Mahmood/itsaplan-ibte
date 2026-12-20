@@ -76,6 +76,7 @@ export type ActivityAction =
   | 'checklist_item_add'
   | 'checklist_item_remove'
   | 'worklog'
+  | 'log'
   | 'field'
   | 'archived'
   | 'restored'

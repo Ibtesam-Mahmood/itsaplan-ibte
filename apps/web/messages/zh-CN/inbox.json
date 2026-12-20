@@ -18,7 +18,8 @@
     "commented": "有新评论",
     "state_changed": "状态已变更",
     "reacted": "有新回应",
-    "join_request": "加入申请"
+    "join_request": "加入申请",
+    "logged": "日志"
   },
   "actions": {
     "markRead": "标为已读",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} 将状态从 {from} 更改为 {to}",
     "stateChangedPlain": "{who} 更改了状态",
     "reacted": "{who} 用 {emoji} 回应了你的评论",
-    "join_request": "申请加入工作区"
+    "join_request": "申请加入工作区",
+    "logged": "{who} 写了日志"
   },
   "joinRequest": {
     "label": "加入申请",

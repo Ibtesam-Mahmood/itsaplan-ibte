@@ -10,6 +10,7 @@
   "noComments": "No comments yet.",
   "noHistory": "No changes yet.",
   "noWorklog": "No time logged yet.",
+  "noLogs": "No logs yet.",
   "noActivityInStretch": "No activity in this stretch.",
   "activityLoadFailed": "Could not load the activity.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "merged pull request <v>{pr}</v>",
     "pullRequestOpened": "opened pull request <v>{pr}</v>",
     "worklogAdded": "logged <v>{time}</v> on <v>{date}</v>",
+    "logAdded": "wrote a log <v>{title}</v> ({kind})",
     "worklogChanged": "changed the logged <v>{from}</v> on <v>{fromDate}</v> to <v>{to}</v> on <v>{date}</v>",
     "worklogRemoved": "removed the <v>{time}</v> logged on <v>{date}</v>",
     "commentEdited": "edited a comment",
@@ -471,6 +473,7 @@
   "feedTabComments": "Comments",
   "feedTabHistory": "History",
   "feedTabWorklog": "Work log",
+  "feedTabLogs": "Logs",
   "feedStatus": "Status",
   "feedGroupByStatus": "Group by status",
   "feedNewest": "Newest",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "No steps were recorded for this attempt.",
     "contextTokens": "{size} tokens",
     "tokensSplit": "{input} in · {output} out"
+  },
+  "logs": {
+    "allKinds": "All kinds",
+    "kind": "Kind",
+    "kinds": {
+      "dev": "Dev",
+      "review": "Review",
+      "other": "Other"
+    }
   },
   "hiddenParents": "More parent issues"
 }

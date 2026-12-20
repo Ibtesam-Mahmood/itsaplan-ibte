@@ -37,7 +37,7 @@ one extra read.
 | ---------------------------- | ----------------------------- | ----------------------------------------------------------------- |
 | `board:<projectId>`          | the work items board          | any issue, label, relation, checklist, worklog or cycle in the project changes, or an initiative that holds its issues |
 | `documents:<projectId>`      | the Docs pages                | a page of the project, its comments or files change               |
-| `issue:<issueId>`            | the issue screen              | the issue, its comments, checklists, worklogs, attachments or field values change |
+| `issue:<issueId>`            | the issue screen              | the issue, its comments, checklists, worklogs, logs, attachments or field values change |
 | `initiative:<initiativeId>`  | the initiative screen         | the initiative or any issue inside it changes                     |
 | `agentRuns:<projectId>`      | the header's count of running runs | any agent run of the project is written, or the steps of such a run are recorded |
 | `runnerQueue:1`              | the run list, the issue's run panel, the agent's run history, the trace views, the header's count while a run works, a delegate's avatar on a board | a run of a project the user's run list covers is written or its steps are recorded, a lease runs out, or a runner goes online or offline |

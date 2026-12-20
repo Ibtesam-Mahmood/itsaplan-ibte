@@ -18,7 +18,8 @@
     "commented": "دیدگاه داده",
     "state_changed": "وضعیت تغییر کرد",
     "reacted": "واکنش",
-    "join_request": "درخواست‌های پیوستن"
+    "join_request": "درخواست‌های پیوستن",
+    "logged": "گزارش‌ها"
   },
   "actions": {
     "markRead": "علامت‌گذاری به‌عنوان خوانده‌شده",
@@ -37,7 +38,8 @@
     "stateChanged": "{who} وضعیت را از {from} به {to} تغییر داد",
     "stateChangedPlain": "{who} وضعیت را تغییر داد",
     "reacted": "{who} با {emoji} به دیدگاه شما واکنش نشان داد",
-    "join_request": "درخواست پیوستن به فضای کار دارد"
+    "join_request": "درخواست پیوستن به فضای کار دارد",
+    "logged": "{who} گزارشی نوشت"
   },
   "joinRequest": {
     "label": "درخواست پیوستن",

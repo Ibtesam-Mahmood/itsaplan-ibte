@@ -10,6 +10,7 @@
   "noComments": "لا توجد تعليقات بعد.",
   "noHistory": "لا توجد تغييرات بعد.",
   "noWorklog": "لم يُسجَّل وقت بعد.",
+  "noLogs": "لا توجد سجلات بعد.",
   "noActivityInStretch": "لا يوجد نشاط في هذه الفترة.",
   "activityLoadFailed": "تعذّر تحميل النشاط.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "دمج طلب السحب <v>{pr}</v>",
     "pullRequestOpened": "فتح طلب السحب <v>{pr}</v>",
     "worklogAdded": "سجّل <v>{time}</v> ليوم <v>{date}</v>",
+    "logAdded": "كتب سجلًا <v>{title}</v> ({kind})",
     "worklogChanged": "غيّر التسجيل من <v>{from}</v> ليوم <v>{fromDate}</v> إلى <v>{to}</v> ليوم <v>{date}</v>",
     "worklogRemoved": "حذف تسجيل <v>{time}</v> ليوم <v>{date}</v>",
     "commentEdited": "عدّل تعليقًا",
@@ -471,6 +473,7 @@
   "feedTabComments": "التعليقات",
   "feedTabHistory": "السجل",
   "feedTabWorklog": "سجل الوقت",
+  "feedTabLogs": "السجلات",
   "feedStatus": "الحالات",
   "feedGroupByStatus": "التجميع حسب الحالة",
   "feedNewest": "الأحدث أولاً",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "لم تُسجَّل أي خطوات لهذه المحاولة.",
     "contextTokens": "{size} رمز",
     "tokensSplit": "إدخال {input} · إخراج {output}"
+  },
+  "logs": {
+    "allKinds": "كل الأنواع",
+    "kind": "النوع",
+    "kinds": {
+      "dev": "تطوير",
+      "review": "مراجعة",
+      "other": "أخرى"
+    }
   },
   "hiddenParents": "مهام أصل أخرى"
 }

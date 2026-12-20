@@ -332,6 +332,37 @@ export const createWorklogBody = t.Object({
 
 export const updateWorklogBody = t.Partial(createWorklogBody);
 
+export const issueLogParams = t.Object({ logId: t.Numeric() });
+
+const IssueLogKind = t.Union([t.Literal('dev'), t.Literal('review'), t.Literal('other')], {
+  description: 'dev: work done. review: a review of work. other: anything else.',
+});
+
+// IssueLogRow from logs.ts.
+export const IssueLogResponse = t.Object({
+  id: t.Number(),
+  issueId: t.Number(),
+  authorUserId: t.Nullable(t.String()),
+  authorName: t.Nullable(t.String()),
+  authorImage: t.Nullable(t.String()),
+  kind: IssueLogKind,
+  title: t.String(),
+  body: t.String(),
+  agentRunId: t.Nullable(t.Number()),
+  createdAt: t.String(),
+});
+
+export const createIssueLogBody = t.Object({
+  kind: IssueLogKind,
+  title: t.String({ minLength: 1, maxLength: 200 }),
+  body: t.String({ minLength: 1, maxLength: ISSUE_TEXT_LIMIT, description: 'Markdown.' }),
+  agentRunId: t.Optional(
+    t.Nullable(t.Integer({ description: 'The agent run that did the work, in the same project.' })),
+  ),
+});
+
+export const updateIssueLogBody = t.Partial(t.Omit(createIssueLogBody, ['agentRunId']));
+
 // GET /issues/:issueId returns the full issue plus its custom field values, its
 // relations to other issues, the members watching it, and its checklists.
 export const IssueWithFieldsResponse = t.Composite([

@@ -10,6 +10,7 @@
   "noComments": "Noch keine Kommentare.",
   "noHistory": "Noch keine Änderungen.",
   "noWorklog": "Noch keine Zeit erfasst.",
+  "noLogs": "Noch keine Logs.",
   "noActivityInStretch": "Keine Aktivität in diesem Zeitraum.",
   "activityLoadFailed": "Aktivität konnte nicht geladen werden.",
   "fields": {
@@ -393,6 +394,7 @@
     "pullRequestMerged": "hat Pull Request <v>{pr}</v> gemergt",
     "pullRequestOpened": "hat Pull Request <v>{pr}</v> geöffnet",
     "worklogAdded": "hat <v>{time}</v> am <v>{date}</v> erfasst",
+    "logAdded": "hat ein Log geschrieben: <v>{title}</v> ({kind})",
     "worklogChanged": "hat den erfassten Wert <v>{from}</v> vom <v>{fromDate}</v> in <v>{to}</v> am <v>{date}</v> geändert",
     "worklogRemoved": "hat die erfasste Zeit <v>{time}</v> vom <v>{date}</v> entfernt",
     "commentEdited": "hat einen Kommentar bearbeitet",
@@ -471,6 +473,7 @@
   "feedTabComments": "Kommentare",
   "feedTabHistory": "Verlauf",
   "feedTabWorklog": "Arbeitsprotokoll",
+  "feedTabLogs": "Logs",
   "feedStatus": "Status",
   "feedGroupByStatus": "Nach Status gruppieren",
   "feedNewest": "Neueste",
@@ -651,6 +654,15 @@
     "attemptNotRecorded": "Für diesen Versuch wurden keine Schritte aufgezeichnet.",
     "contextTokens": "{size} Tokens",
     "tokensSplit": "{input} ein · {output} aus"
+  },
+  "logs": {
+    "allKinds": "Alle Arten",
+    "kind": "Art",
+    "kinds": {
+      "dev": "Entwicklung",
+      "review": "Review",
+      "other": "Sonstiges"
+    }
   },
   "hiddenParents": "Weitere übergeordnete Vorgänge"
 }

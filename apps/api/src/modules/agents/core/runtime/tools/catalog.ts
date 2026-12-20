@@ -109,6 +109,14 @@ export const AGENT_ACTIONS: ToolMeta[] = [
     always: false,
   },
   {
+    key: 'create_issue_log',
+    group: 'issues',
+    label: 'Write work logs',
+    description:
+      'Write a typed log (dev, review, other) on an issue with the breakdown of the work.',
+    always: false,
+  },
+  {
     key: 'add_attachment',
     group: 'issues',
     label: 'Add attachments',

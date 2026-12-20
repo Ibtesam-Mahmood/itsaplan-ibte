@@ -35,7 +35,8 @@ When asked to work on an issue:
 
 Before commenting on a long-running issue, read its activity so you do not repeat
 what is already there. A comment is for the people on the project: no file paths,
-no code, no lists of edits.
+no code, no lists of edits. Put that breakdown in a log on the issue instead, typed
+dev for work done or review for a review.
 
 ## Mentions
 

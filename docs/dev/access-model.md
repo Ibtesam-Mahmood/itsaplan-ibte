@@ -93,7 +93,7 @@ or on the request body is checked in the handler or the service.
 - **`x-permission`:** a guard built on one matrix pair publishes it on the route's OpenAPI detail,
   and `mcp/generate.ts` reads it there. These are `permission`, `memberAdmin`, `memberSelfOrAdmin`,
   `teamPermission` and `entityGuard`. Guards that check only a standing publish nothing, and
-  neither do `worklog`, `comment`, `moveTarget` and `viewableAttachment`, whose rule depends on the
+  neither do `worklog`, `issueLog`, `comment`, `moveTarget` and `viewableAttachment`, whose rule depends on the
   row or the target. The value is one pair, so it can understate a route: `move_issue` reports
   `work_items` `delete` and omits `create` on the target.
 
