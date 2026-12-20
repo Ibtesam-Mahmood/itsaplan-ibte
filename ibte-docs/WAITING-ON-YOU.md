@@ -11,10 +11,11 @@ Run in your own terminal, then tell me:
 
 ## Git stash
 
-Two entries from test checks are left on the shared stash, because `git stash drop` is blocked for agents by lean-ctx's state guard. Their changes are already committed. Find each with `git stash list` and drop it with `git stash drop stash@{N}`:
+Three entries from test checks are left on the shared stash, because `git stash drop` is blocked for agents by lean-ctx's state guard. Their changes are already committed. Find each with `git stash list` and drop it with `git stash drop stash@{N}`:
 
 - `dnav-redcheck-7731`
 - `wt07-check-base`
+- `prfix-check-relay`
 
 ## Review
 
