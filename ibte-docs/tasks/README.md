@@ -17,14 +17,16 @@ Branch: `ibte/litask`. Each task follows the repo rules in `AGENTS.md` and the `
 
 ## Gaps, in build order
 
-| # | Task | GOAL.md need | Size |
-|---|---|---|---|
-| 01 | [Typed agent work logs](01-agent-work-logs.md) | 5 Must | 🟡 days |
-| 02 | [Agent board](02-agent-board.md) | 7 Must | 🟠 1–2 weeks |
-| 03 | [HTML+JS artifacts with saved state](03-artifacts.md) | 3 Must | 🟠 2–3 weeks |
-| 04 | [Doc kinds and properties](04-doc-kinds-properties.md) | 8, 9 Should | 🟡 days |
-| 05 | [Tags across entities](05-cross-entity-tags.md) | 11 Should | 🟡 days |
-| 06 | [Audit log](06-audit-log.md) | 13 Should | 🟡 days |
-| 07 | [Unified search](07-unified-search.md) | 13 Should | 🟡 days |
+Status is the source of truth for `/litask-dev`: `todo`, `doing`, `review` or `done`.
 
-01 goes first: it is the smallest Must and 02 links to it. 03 is the largest and can run in parallel with 04–07.
+| # | Task | GOAL.md need | Size | Depends on | Status |
+|---|---|---|---|---|---|
+| 01 | [Typed agent work logs](01-agent-work-logs.md) | 5 Must | 🟡 days | — | todo |
+| 02 | [Agent board](02-agent-board.md) | 7 Must | 🟠 1–2 weeks | 01 | todo |
+| 03 | [HTML+JS artifacts with saved state](03-artifacts.md) | 3 Must | 🟠 2–3 weeks | — | todo |
+| 04 | [Doc kinds and properties](04-doc-kinds-properties.md) | 8, 9 Should | 🟡 days | 03 | todo |
+| 05 | [Tags across entities](05-cross-entity-tags.md) | 11 Should | 🟡 days | 01, 03 | todo |
+| 06 | [Audit log](06-audit-log.md) | 13 Should | 🟡 days | — | todo |
+| 07 | [Unified search](07-unified-search.md) | 13 Should | 🟡 days | 01, 02, 03 | todo |
+
+01 goes first: it is the smallest Must and 02 links to it. 01, 03 and 06 have no dependencies and can be built at the same time. The PRs stack in table order.
