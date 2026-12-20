@@ -40,8 +40,14 @@ export function addRequestTracker(next: RequestTracker): () => void {
   return () => trackers.delete(next);
 }
 
-// The earlier name of addRequestTracker, kept for extensions built against it.
-export const setRequestTracker = addRequestTracker;
+let removeSet: (() => void) | undefined;
+
+// The single-tracker contract extensions are built against: it replaces the tracker it set
+// before, and a call without one only removes it. Trackers added with addRequestTracker stay.
+export function setRequestTracker(next?: RequestTracker): void {
+  removeSet?.();
+  removeSet = next ? addRequestTracker(next) : undefined;
+}
 
 const pending = new WeakMap<Request, FinishTracking[]>();
 const addresses = new WeakMap<Request, string>();

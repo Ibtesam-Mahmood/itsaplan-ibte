@@ -2,7 +2,12 @@ import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import { app, authedApi } from '../../../__tests__/helpers/app';
 import { signUpTestUser } from '../../../__tests__/helpers/auth';
 import { resetDb } from '../../../__tests__/helpers/db';
-import { addRequestTracker, type TrackedAnswer, type TrackedRequest } from '../../request-tracker';
+import {
+  addRequestTracker,
+  setRequestTracker,
+  type TrackedAnswer,
+  type TrackedRequest,
+} from '../../request-tracker';
 
 let remove: () => void = () => {};
 
@@ -39,6 +44,25 @@ describe('request tracker', () => {
     removeFirst();
     expect(first).toMatchObject([{ answer: { status: 200 } }]);
     expect(second).toMatchObject([{ answer: { status: 200 } }]);
+  });
+
+  it('replaces the tracker it set, clears it without one, and keeps the added ones', async () => {
+    const owner = await signUpTestUser();
+    const teamId = (await authedApi(owner.cookie).teams.get()).data![0].id;
+    const calls: string[] = [];
+    const tracker = (name: string) => () => {
+      calls.push(name);
+      return undefined;
+    };
+    remove = addRequestTracker(tracker('added'));
+    const rename = () =>
+      authedApi(owner.cookie).teams({ teamId }).patch({ name: 'Renamed', slug: 'renamed' });
+    setRequestTracker(tracker('first'));
+    setRequestTracker(tracker('second'));
+    await rename();
+    setRequestTracker();
+    await rename();
+    expect(calls).toEqual(['added', 'second', 'added']);
   });
 
   it('hands over the route, its params and body, then the answer and who asked', async () => {

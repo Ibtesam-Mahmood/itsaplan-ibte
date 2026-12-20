@@ -187,6 +187,30 @@ describe('audit log', () => {
       ]);
     });
 
+    it('records an edit session of a page once and leaves opening it out', async () => {
+      const { owner, api, workspaceId } = await setup();
+      const page = await api.projects({ projectKey: 'MKT' }).documents.post({ title: 'Plan' });
+      const doc = api.documents({ documentId: page.data!.id });
+      const { epoch } = (await doc.session.post()).data!;
+      for (const [version, text] of ['A', 'B'].entries()) {
+        const saved = await doc.steps.post({
+          epoch,
+          version,
+          clientId: 'owner',
+          steps: [
+            { stepType: 'replace', from: 1, to: 1, slice: { content: [{ type: 'text', text }] } },
+          ],
+          content: text,
+        });
+        expect(saved.status).toBe(200);
+        await trackingSettled();
+      }
+      expect((await actions(api, workspaceId))?.slice(0, 2)).toEqual([
+        ['documents.steps', String(page.data!.id), owner.userId],
+        ['documents.create', String(page.data!.id), owner.userId],
+      ]);
+    });
+
     it("leaves an artifact's state writes out", async () => {
       const { api, workspaceId } = await setup();
       const made = await api

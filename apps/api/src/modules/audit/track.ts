@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 import { aiAgent, auditEvent, db, project, team } from '@repo/db';
 import { PG_INT_MAX } from '#shared/lib';
 import { getMcpClientRequest, getMcpToolName } from '#shared/mcp-request';
@@ -18,11 +18,16 @@ const VERBS: Record<string, string> = {
 };
 
 // Writes no one reads in the log: POST /mcp itself (its tool calls are recorded one by one),
-// sign-in, a page visit, a discussion marked read, an artifact's state writes, and a runner's
-// claims, heartbeats and progress reports. An artifact script can write its state many times
-// a second.
+// sign-in, a page visit or edit session opened, a discussion marked read, an artifact's state
+// writes, and a runner's claims, heartbeats and progress reports. An artifact script can write
+// its state many times a second.
 const UNTRACKED =
-  /^\/(mcp|api\/auth\/\*|documents\/:documentId\/(visit|state)|discussions\/:kind\/:id\/read|agent-(runs|chats)\/(claim|:\w+\/(heartbeat|events|trace)))$/;
+  /^\/(mcp|api\/auth\/\*|documents\/:documentId\/(visit|state|session)|discussions\/:kind\/:id\/read|agent-(runs|chats)\/(claim|:\w+\/(heartbeat|events|trace)))$/;
+
+// An editor saves a page every second or two while typing, so each person's edits of a page
+// are one row per window.
+const EDIT_STEPS = '/documents/:documentId/steps';
+const EDIT_WINDOW = sql`now() - interval '10 minutes'`;
 
 const clientIpHeader = process.env.CLIENT_IP_HEADER;
 
@@ -54,6 +59,7 @@ export async function trackAudit({ request, route, params, body }: TrackedReques
       status,
       createdReply(route, value, user.id) ?? value,
     );
+    if (route === EDIT_STEPS && (await editedRecently(workspaceId, user.id, target.id))) return;
     const tool = getMcpToolName(request);
     const client = getMcpClientRequest(request);
     await db.insert(auditEvent).values({
@@ -138,6 +144,27 @@ async function notedWorkspace(headers: Headers): Promise<number | null> {
   const noted = requestWorkspaceOf(headers);
   if (!noted) return null;
   return 'workspaceId' in noted ? noted.workspaceId : teamWorkspace(noted.teamId);
+}
+
+async function editedRecently(
+  workspaceId: number,
+  userId: string,
+  documentId: string | null,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: auditEvent.id })
+    .from(auditEvent)
+    .where(
+      and(
+        eq(auditEvent.workspaceId, workspaceId),
+        gt(auditEvent.createdAt, EDIT_WINDOW),
+        eq(auditEvent.actorUserId, userId),
+        eq(auditEvent.action, 'documents.steps'),
+        eq(auditEvent.targetId, documentId ?? ''),
+      ),
+    )
+    .limit(1);
+  return row != null;
 }
 
 async function teamWorkspace(teamId: number): Promise<number | null> {

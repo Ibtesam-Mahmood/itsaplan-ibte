@@ -22,8 +22,8 @@ async function setup() {
   return { asOwner, workspaceId, projectId: view.project.id, newIssue, tag };
 }
 
-async function projectLabels(client: Api) {
-  return (await client.projects({ projectKey: 'MKT' }).get()).data!.labels;
+async function projectLabels(client: Api, projectKey = 'MKT') {
+  return (await client.projects({ projectKey }).get()).data!.labels;
 }
 
 describe('workspace labels', () => {
@@ -219,5 +219,32 @@ describe('workspace labels', () => {
     expect(copied.status).toBe(201);
     const templates = await asOwner.projects({ projectKey: 'DST' })['issue-templates'].get();
     expect(templates.data!.map((tpl) => tpl.labelIds)).toEqual([[tag.id]]);
+  });
+
+  it('keeps the labels of a duplicated page and of a page in a copied project', async () => {
+    const { asOwner, tag } = await setup();
+    const source = asOwner.projects({ projectKey: 'MKT' });
+    const own = (await source.labels.post({ name: 'mkt' })).data!;
+    const page = (await source.documents.post({ title: 'Report' })).data!;
+    const document = asOwner.documents({ documentId: page.id });
+    await document.labels.put({ labelIds: [tag.id, own.id] });
+    const sorted = (ids: number[]) => [...ids].sort((a, b) => a - b);
+
+    const duplicate = await document.duplicate.post({ version: page.version });
+    expect(sorted(duplicate.data!.labelIds)).toEqual(sorted([tag.id, own.id]));
+
+    const copied = await source.copy.post({
+      key: 'DST',
+      name: 'Destination',
+      include: { documents: true, labels: true },
+    });
+    expect(copied.status).toBe(201);
+    const copiedOwn = (await projectLabels(asOwner, 'DST')).find((l) => l.name === 'mkt')!;
+    const pages = (await asOwner.projects({ projectKey: 'DST' }).documents.get({ query: {} }))
+      .data!;
+    expect(pages.map((d) => sorted(d.labelIds))).toEqual([
+      sorted([tag.id, copiedOwn.id]),
+      sorted([tag.id, copiedOwn.id]),
+    ]);
   });
 });

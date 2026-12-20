@@ -26,4 +26,4 @@
 - The Docs create and update routes take `properties`, which replaces `metadata.properties`. The values in `metadata.properties` are checked on every write that sets them, through `properties` or `metadata`, except a value equal to the stored one, so a removed option, a member who left or a deleted issue does not refuse the next edit. The MCP tools are the existing `create_document` and `list_documents`; `list_documents`, `list_team_documents` and `list_workspace_documents` take `kind`.
 - The server instructions tell agents to read `kind=kb` documents before working in a project.
 - Web: the kind and the properties show under the title and edit by type; the rail's sort and filter popover has a kind filter and, once a kind is chosen, a filter per select property; "My docs" in the rail filters to personal pages; a menu beside "+" creates a page of a kind (it holds "New artifact"). The settings live under the project's custom fields page.
-- Project copy and templates do not copy the property definitions.
+- A project copy with documents copies the property definitions. A project template does not.

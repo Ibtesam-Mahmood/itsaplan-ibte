@@ -2332,6 +2332,15 @@ export async function duplicateDocument(input: {
         })
         .returning();
       if (inherited) await replaceMembers(tx, row.id, inherited);
+      const labels = await tx
+        .select({ labelId: documentLabel.labelId })
+        .from(documentLabel)
+        .where(eq(documentLabel.documentId, source.id));
+      if (labels.length > 0) {
+        await tx
+          .insert(documentLabel)
+          .values(labels.map(({ labelId }) => ({ documentId: row.id, labelId })));
+      }
       const assets = await tx
         .select()
         .from(documentAsset)

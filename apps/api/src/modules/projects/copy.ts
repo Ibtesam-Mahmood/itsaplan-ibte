@@ -14,6 +14,7 @@ import {
   projectDashboard,
   projectDocument,
   documentAsset,
+  documentLabel,
   documentProperty,
   projectAction,
   webhook,
@@ -764,6 +765,32 @@ export async function copyProject(
         await tx.update(projectDocument).set({ parentId }).where(eq(projectDocument.id, id));
       }
       const sourceDocumentIds = documentRows.map((document) => document.id);
+      // A page keeps the project labels the copy carries, and its workspace labels when the
+      // copy is in the same workspace, as an issue template does.
+      const pageLabels =
+        sourceDocumentIds.length === 0
+          ? []
+          : await tx
+              .select({
+                documentId: documentLabel.documentId,
+                labelId: documentLabel.labelId,
+                workspaceId: label.workspaceId,
+              })
+              .from(documentLabel)
+              .innerJoin(label, eq(label.id, documentLabel.labelId))
+              .where(inArray(documentLabel.documentId, sourceDocumentIds));
+      const copiedLabels = pageLabels.flatMap(({ documentId, labelId, workspaceId }) => {
+        const newLabelId =
+          workspaceId == null
+            ? inserted.maps.label.get(labelId)
+            : workspaceId === proj.workspaceId
+              ? labelId
+              : undefined;
+        return newLabelId == null
+          ? []
+          : [{ documentId: documentMap.get(documentId)!, labelId: newLabelId }];
+      });
+      if (copiedLabels.length > 0) await tx.insert(documentLabel).values(copiedLabels);
       if (sourceDocumentIds.length > 0) {
         const assetRows = await tx
           .select()
