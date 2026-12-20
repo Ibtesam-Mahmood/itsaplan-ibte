@@ -67,12 +67,15 @@ export default function DocumentPropertyField({
   }
 
   const numeric = property.type === 'number' || property.type === 'issue';
+  let inputType = 'text';
+  if (numeric) inputType = 'number';
+  else if (property.type === 'date') inputType = 'date';
   return (
     <Input
       // A new value from the server resets the field.
       key={shown}
       id={id}
-      type={numeric ? 'number' : property.type === 'date' ? 'date' : 'text'}
+      type={inputType}
       defaultValue={shown}
       placeholder={property.type === 'issue' ? t('issueId') : t('empty')}
       className="h-7 w-48 border-none bg-muted/70 shadow-none"
@@ -83,7 +86,8 @@ export default function DocumentPropertyField({
       onBlur={(event) => {
         if (property.type === 'date' || event.target.value === shown) return;
         const raw = event.target.value.trim();
-        onChange(raw === '' ? null : numeric ? Number(raw) : raw);
+        if (raw === '') onChange(null);
+        else onChange(numeric ? Number(raw) : raw);
       }}
     />
   );

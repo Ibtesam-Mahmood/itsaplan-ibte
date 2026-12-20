@@ -1632,7 +1632,7 @@ export const issueRoutes = new Elysia({ name: 'issues', detail: { tags: ['Issues
   )
 
   // decision: MCP names follow the verb_resource convention the catalog search reads
-  // (create_issue_log), not the task file's issue_log_create.
+  // (create_issue_log).
   .get('/issues/:issueId/logs', async ({ params, query }) => listIssueLogs(params.issueId, query), {
     params: issueParams,
     query: listIssueLogsQuery,

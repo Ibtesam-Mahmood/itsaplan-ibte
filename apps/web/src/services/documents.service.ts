@@ -73,11 +73,11 @@ export function useDocumentChangesQuery(documentId: number, from: number, to?: n
 }
 
 // The properties each kind of page carries in a project. Pages outside a project have none.
-export function useDocumentPropertiesQuery(projectKey: string | null, enabled = true) {
+export function useDocumentPropertiesQuery(projectKey: string | null) {
   return useQuery({
     queryKey: qk.documentProperties(projectKey ?? ''),
     queryFn: () => listDocumentProperties(projectKey!),
-    enabled: enabled && projectKey !== null,
+    enabled: projectKey !== null,
     staleTime: 60_000,
   });
 }

@@ -13,10 +13,9 @@ import WorkspaceSsoPreview from '@/features/teams/components/workspace/preview/W
 
 // A self-hosted instance lists the core's workspace sections with previews of the sections
 // the hosted build and Pro add, where those builds list them: the dashboard first, the
-// agent budgets after the agent usage. Those of the
-// settings, the requests portal among them, are the owner's, as they are there. The hosted
-// build returns the core's with its own added at any position, such as single sign-on and
-// billing, or with one left out.
+// agent budgets after the agent usage. Those of the settings, the requests portal among
+// them, are the owner's, as they are there. The hosted build returns the core's with its
+// own added at any position, such as single sign-on and billing, or with one left out.
 export default function useWorkspaceSections(
   workspace: WorkspaceSummary,
   core: WorkspaceSection[],

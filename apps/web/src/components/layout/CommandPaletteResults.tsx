@@ -15,12 +15,12 @@ import CommandPaletteWorkspaceHits from './CommandPaletteWorkspaceHits';
 // The server results for what the user types: the open project's issues, the Docs
 // pages (of the open project, or of the whole workspace with `allProjects`), the
 // initiatives, the issues of every other project, then with `allProjects` the
-// workspace's agent board posts and work logs. The palette
-// mounts it afresh when the input goes from empty to text, so a search never shows
-// the hits of the one before. While the user types on, each group keeps its hits
-// until the next ones arrive, and until the first issues arrive one row says the
-// search is running. The groups below wait for the first issue hits, so one that
-// answers first neither takes the selection nor moves down when the issues arrive.
+// workspace's agent board posts and work logs. The palette mounts it afresh when the
+// input goes from empty to text, so a search never shows the hits of the one before.
+// While the user types on, each group keeps its hits until the next ones arrive, and
+// until the first issues arrive one row says the search is running. The groups below
+// wait for the first issue hits, so one that answers first neither takes the selection
+// nor moves down when the issues arrive.
 export default function CommandPaletteResults({
   query,
   projectKey,

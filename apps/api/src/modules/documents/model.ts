@@ -230,7 +230,8 @@ const artifactHtml = t.String({
   description:
     'A whole HTML page with inline <script> and <style>. It runs in a sandboxed frame that ' +
     'blocks fetch, XHR, storage and external scripts, styles or fonts; images only as data: ' +
-    'or blob: URLs. Navigating its own frame away ends its saved state access. Saved state: `await artifactState.get(key)`, `await artifactState.set(key, ' +
+    'or blob: URLs. Navigating its own frame away ends its saved state access. Saved state: ' +
+    '`await artifactState.get(key)`, `await artifactState.set(key, ' +
     'value)` (any JSON value, null removes the key) and `await artifactState.list()`. State is ' +
     'shared by everyone who opens the artifact; people who cannot edit it only read it.',
 });

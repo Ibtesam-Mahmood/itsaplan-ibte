@@ -259,7 +259,7 @@ async function follow(threadId: number, userIds: Iterable<string | null>): Promi
     .onConflictDoNothing();
 }
 
-async function followerIds(threadId: number): Promise<string[]> {
+export async function boardThreadFollowerIds(threadId: number): Promise<string[]> {
   const rows = await db
     .select({ userId: boardPostWatcher.userId })
     .from(boardPostWatcher)
@@ -281,7 +281,7 @@ async function fanOut(
   const flagged = post.kind === 'conflict' || post.kind === 'help' ? [...people] : [];
   await follow(threadId, [post.authorUserId, ...memberIds, ...flagged]);
   const types = new Map<string, BoardNotificationType>();
-  for (const id of await followerIds(threadId)) types.set(id, 'commented');
+  for (const id of await boardThreadFollowerIds(threadId)) types.set(id, 'commented');
   for (const id of flagged) types.set(id, 'flagged');
   for (const id of memberIds) types.set(id, 'mentioned');
   for (const id of types.keys()) if (id === actorUserId || !people.has(id)) types.delete(id);

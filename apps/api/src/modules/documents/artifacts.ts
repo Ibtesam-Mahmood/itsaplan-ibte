@@ -1,8 +1,6 @@
-import { artifactState, db, projectDocument } from '@repo/db';
+import { artifactState, db, projectDocument, type DbExecutor } from '@repo/db';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { HttpError, iso } from '#shared/lib';
-
-type Executor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // ponytail: one cap per artifact on its keys and JSON values together; a workspace quota if
 // artifacts grow in number.
@@ -11,7 +9,7 @@ const STATE_TOO_LARGE = 'An artifact keeps at most 256 KB of saved state.';
 
 // The guard has already checked that the caller sees the page. A write locks its row, so two
 // writes to one artifact check the cap one after the other.
-async function assertArtifact(executor: Executor, documentId: number, write = false) {
+async function assertArtifact(executor: DbExecutor, documentId: number, write = false) {
   const query = executor
     .select({ kind: projectDocument.kind, archivedAt: projectDocument.archivedAt })
     .from(projectDocument)

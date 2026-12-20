@@ -54,6 +54,7 @@ import {
   type InitiativeOwner,
 } from '#modules/initiatives/access';
 import { initiativeWatcherIds, setInitiativeWatching } from '#modules/initiatives/watchers';
+import { boardThreadFollowerIds } from '#modules/board-posts/service';
 import { projectRefSql } from '#modules/teams/ref';
 import { countDiscussionComments, isAgent } from './messages';
 
@@ -891,14 +892,10 @@ async function describeDiscussion(
       .innerJoin(team, eq(team.id, project.teamId))
       .where(eq(boardPost.id, target.id));
     if (!row) throw new HttpError(404, 'Thread not found');
-    const [access, followers] = await Promise.all([
+    const [access, followerIds] = await Promise.all([
       getProjectAccess(target.projectId, userId),
-      db
-        .select({ userId: boardPostWatcher.userId })
-        .from(boardPostWatcher)
-        .where(and(eq(boardPostWatcher.postId, target.id), eq(boardPostWatcher.subscribed, true))),
+      boardThreadFollowerIds(target.id),
     ]);
-    const followerIds = followers.map((one) => one.userId);
     return {
       ...base,
       title: lineOf(row.body).slice(0, 120),

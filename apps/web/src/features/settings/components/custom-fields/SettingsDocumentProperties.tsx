@@ -40,8 +40,9 @@ export default function SettingsDocumentProperties({ projectKey }: { projectKey:
     (query.data ?? [])
       .filter((property) => property.kind === kind)
       .map(({ key, label, type, options }) => ({ key, label, type, options: options.join(', ') }));
-  const update = (index: number, row: PropertyDraft | null) =>
-    setDraft(rows.flatMap((one, at) => (at !== index ? [one] : row ? [row] : [])));
+  const update = (index: number, row: PropertyDraft) =>
+    setDraft(rows.map((one, at) => (at === index ? row : one)));
+  const remove = (index: number) => setDraft(rows.filter((_, at) => at !== index));
 
   const save = async () => {
     await replace.mutateAsync({
@@ -96,7 +97,7 @@ export default function SettingsDocumentProperties({ projectKey }: { projectKey:
           row={row}
           editable={editable}
           onChange={(next) => update(index, next)}
-          onRemove={() => update(index, null)}
+          onRemove={() => remove(index)}
         />
       ))}
       {editable && (

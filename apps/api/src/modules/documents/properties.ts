@@ -1,10 +1,8 @@
-import { db, documentProperty, issue, projectDocument } from '@repo/db';
+import { db, documentProperty, issue, projectDocument, type DbExecutor } from '@repo/db';
 import { and, asc, eq } from 'drizzle-orm';
 import { HttpError } from '#shared/lib';
 import { isSpaceMember } from './access';
 import type { DocumentSpace } from './space';
-
-type Executor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 type DocumentKind = (typeof projectDocument.$inferSelect)['kind'];
 type Property = typeof documentProperty.$inferSelect;
 type PropertyInput = Pick<Property, 'key' | 'label' | 'type'> & { options?: string[] };
@@ -71,7 +69,7 @@ export async function replaceDocumentProperties(
 }
 
 async function validValue(
-  executor: Executor,
+  executor: DbExecutor,
   space: DocumentSpace,
   property: Property,
   value: unknown,
@@ -109,7 +107,7 @@ async function validValue(
 // outside a project have no properties. A value equal to the stored one is not checked again: a
 // removed option, a member who left or a deleted issue must not refuse every later edit.
 async function assertValidProperties(
-  executor: Executor,
+  executor: DbExecutor,
   space: DocumentSpace,
   kind: DocumentKind,
   properties: unknown,
@@ -149,7 +147,7 @@ async function assertValidProperties(
 // The metadata a write stores: `properties`, when given, replaces `metadata.properties`, and the
 // result's properties are checked against the kind.
 export async function metadataWithProperties(
-  executor: Executor,
+  executor: DbExecutor,
   space: DocumentSpace,
   kind: DocumentKind,
   input: { metadata?: Record<string, unknown>; properties?: Record<string, unknown> },

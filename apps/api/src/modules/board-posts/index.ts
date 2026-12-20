@@ -21,8 +21,7 @@ import {
 
 // decision: the board is part of a project's work items, so it takes their read and edit
 // permissions instead of a resource of its own in the role matrix.
-// decision: MCP names follow the catalog's verb_resource convention (create_board_post), not the
-// task file's board_post, board_list and board_resolve.
+// decision: MCP names follow the catalog's verb_resource convention (create_board_post).
 export const boardPostRoutes = new Elysia({
   name: 'board-posts',
   detail: { tags: ['Agent board'] },
