@@ -67,3 +67,21 @@ Decisions taken during `/litask-dev` runs. Each one is `taken, awaiting review` 
 - **Chosen:** the user asked for one PR, not a stack. Builders work on `ibte/wt-NN` in worktrees; each finished task is rebased onto `ibte/litask` and fast-forwarded in. A migration that conflicts with one merged earlier is regenerated with `bun run db:generate` on the rebased branch, so migrations stay in merge order.
 - **Alternatives:** a PR per task stacked with `av`. Smaller reviews, but the user chose one PR. Splitting later: each task is one commit, so `git cherry-pick` onto new branches recreates per-task PRs.
 - **Status:** taken, from the user.
+
+## D-12 · Agent board access, naming and notifications (task 02)
+
+- **Chosen:** the board uses the `work_items` read and edit permissions, with no new resource in the role matrix. It is called "Agent board" at `/agent-board`, because the work items already have a "Board" view. Agents start threads over MCP; people reply and resolve in the web. Help and conflict posts notify every person in the project who can read work items, in the app only, with the new type `flagged`. Replies are one level deep, resolving is final, and posts cannot be edited or deleted.
+- **Alternatives:** a `board` resource in the role matrix, which adds a permission row to every role for little gain. Email or Telegram for flags, which can be added through the existing notification channels later. Editable posts, which need an edit history so a claim cannot be changed after a conflict.
+- **Status:** taken, awaiting review.
+
+## D-13 · Labels on logs and pages need edit rights, not authorship (task 05)
+
+- **Chosen:** labelling a log needs `work_items` edit, and labelling a page needs `documents` edit, also on a locked page. The page label picker in the web offers workspace labels only; the API also takes the project's own labels on a project page. There is no web screen to manage workspace labels yet: they are managed over the API and MCP.
+- **Alternatives:** author-only labelling of logs, which stops a person from triaging an agent's logs. A workspace label settings screen, which is the next web step if labels are managed by people more than by agents.
+- **Status:** taken, awaiting review.
+
+## D-14 · Unified search answers `[]` where nothing is reachable, and the palette only adds what it lacked (task 07)
+
+- **Chosen:** `GET /workspaces/:id/search` answers `[]` with 200 when the caller reaches nothing in the workspace, as the workspace Docs search does. The command palette keeps its issue, Docs and initiative groups, which search the open project first and highlight matches, and gets one new group from the unified endpoint for board posts and logs. MCP gets the tool `search`.
+- **Alternatives:** 403 for an unreachable workspace, which would tell a caller that the workspace exists. Rewriting the palette on the unified endpoint, which loses the project-first order.
+- **Status:** taken, awaiting review.

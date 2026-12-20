@@ -9,6 +9,13 @@ Run in your own terminal, then tell me:
 - `lean-ctx allow infra.sh`, `lean-ctx allow deploy.sh`, `lean-ctx allow ssh`, `lean-ctx allow scp`: for the upstream deploy in `../litetask-deploy`.
 - `lean-ctx allow openssl`: optional. The local `.env` uses fixed dev secrets because `openssl` and `base64` are blocked. They are local only.
 
+## Git stash
+
+Two entries from test checks are left on the shared stash, because `git stash drop` is blocked for agents by lean-ctx's state guard. Their changes are already committed. Find each with `git stash list` and drop it with `git stash drop stash@{N}`:
+
+- `dnav-redcheck-7731`
+- `wt07-check-base`
+
 ## Review
 
 - The decisions in `ibte-docs/DECISIONS.md`, all `taken, awaiting review`.
