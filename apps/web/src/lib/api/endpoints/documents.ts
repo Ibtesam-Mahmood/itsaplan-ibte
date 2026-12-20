@@ -58,6 +58,8 @@ function spacePath(key: DocumentSpaceKey): string {
 // shared with.
 export type DocumentVisibility = 'public' | 'private' | 'restricted';
 
+export type DocumentKind = 'page' | 'artifact';
+
 // Someone a private page can be shared with. `canAccess` false means their role
 // cannot read Docs at all, so the API rejects sharing with them.
 export interface DocumentAccessCandidate {
@@ -70,6 +72,8 @@ export interface DocumentAccessCandidate {
 
 export interface ProjectDocumentSummary extends DocumentSpace {
   id: number;
+  // An `artifact` holds an HTML page in `content`, shown in a sandboxed frame.
+  kind: DocumentKind;
   parentId: number | null;
   title: string;
   icon: string | null;
@@ -133,6 +137,7 @@ export interface IssueDocumentLink extends DocumentSpace {
 
 export interface NewProjectDocumentInput {
   title?: string;
+  kind?: DocumentKind;
   content?: string;
   contentJson?: Record<string, unknown> | null;
   icon?: string | null;
@@ -252,6 +257,23 @@ export const updateDocument = (documentId: number, patch: ProjectDocumentPatch) 
   request<ProjectDocument>(`/documents/${documentId}`, {
     method: 'PATCH',
     body: JSON.stringify(patch),
+  });
+
+export interface ArtifactStateEntry {
+  key: string;
+  value: unknown;
+  updatedByUserId: string | null;
+  updatedAt: string;
+}
+
+export const listArtifactState = (documentId: number) =>
+  request<ArtifactStateEntry[]>(`/documents/${documentId}/state`);
+
+// A null value removes the key.
+export const setArtifactState = (documentId: number, key: string, value: unknown) =>
+  request<void>(`/documents/${documentId}/state`, {
+    method: 'PUT',
+    body: JSON.stringify({ key, value }),
   });
 
 export const deleteDocument = (documentId: number, version: number) =>

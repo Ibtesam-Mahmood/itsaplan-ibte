@@ -11,6 +11,7 @@ import {
 function document(id: number, parentId: number | null, title: string): ProjectDocumentSummary {
   return {
     id,
+    kind: 'page',
     workspaceId: 1,
     teamId: null,
     projectId: 1,

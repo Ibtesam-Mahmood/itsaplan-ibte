@@ -297,7 +297,7 @@ export function useDocumentDraft({
     setSaveState((state) => (state === 'error' ? 'saved' : state));
   };
 
-  const setContent = (value: string, json: Record<string, unknown>) => {
+  const setContent = (value: string, json: Record<string, unknown> | null) => {
     setContentState(value);
     setContentJsonState(json);
     setSaveState((state) => (state === 'error' ? 'saved' : state));

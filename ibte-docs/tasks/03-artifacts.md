@@ -22,3 +22,12 @@
 ## Open questions
 - State per artifact, or per artifact and user? Start per artifact.
 - Separate origin (a `usercontent.` subdomain via Cloudflare) or `blob:`? A separate origin is stronger but needs one more hostname.
+
+## As built
+- `project_document.kind` is `text` with the check `project_document_kind_check`. Task 04 adds values by replacing that check in one migration.
+- API: `POST /projects/:projectKey/artifacts` (MCP `artifact_create`), `PATCH /documents/:documentId/artifact` (MCP `artifact_update`), `GET /documents/:documentId/state` (MCP `artifact_state_get`) and `PUT /documents/:documentId/state` with `{ key, value }` (no MCP tool; `null` removes the key). The key is in the body so an artifact cannot change the route through it. The Docs create routes also take `kind`.
+- The state of one artifact is capped at 256 KB (keys plus JSON values), checked in the write's transaction; over the cap the write returns 413.
+- In the frame, scripts call `artifactState.get(key)`, `artifactState.set(key, value)` and `artifactState.list()`. The bridge script is injected after the CSP meta.
+- Web: "New artifact" is a button in the header of a project's Docs rail. Team and workspace Docs create artifacts through the API only.
+- Comments use the existing "comment on the whole page" box of the comments panel.
+- A public share link of an artifact shows its HTML as text, not the running page.

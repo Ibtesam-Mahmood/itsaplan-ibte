@@ -122,12 +122,14 @@ async function lockSpaceDocumentActors(
 // The three states the UI offers: a private page with members it is shared with is
 // restricted.
 type DocumentVisibility = 'public' | 'private' | 'restricted';
+type DocumentKind = (typeof projectDocument.$inferSelect)['kind'];
 
 export interface DocumentSummaryRow {
   id: number;
   workspaceId: number;
   teamId: number | null;
   projectId: number | null;
+  kind: DocumentKind;
   parentId: number | null;
   title: string;
   icon: string | null;
@@ -1155,6 +1157,7 @@ export async function createDocument(input: {
   fullWidth?: boolean;
   isPrivate?: boolean;
   parentId?: number | null;
+  kind?: DocumentKind;
 }): Promise<DocumentRow> {
   assertValidDocumentContentJson(input.contentJson);
   assertValidMetadata(input.metadata);
@@ -1170,6 +1173,7 @@ export async function createDocument(input: {
       .values({
         ...input.space,
         parentId,
+        kind: input.kind,
         title: input.title ?? '',
         content: input.content ?? '',
         contentJson: input.contentJson ?? null,
@@ -2219,6 +2223,7 @@ export async function duplicateDocument(input: {
         .values({
           ...space,
           parentId,
+          kind: source.kind,
           title: input.title ?? `${source.title || 'Untitled'} (Copy)`,
           content: source.content,
           contentJson: source.contentJson,

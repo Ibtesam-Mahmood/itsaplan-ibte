@@ -2970,6 +2970,8 @@ export const projectDocument = pgTable(
     parentId: integer('parent_id').references((): AnyPgColumn => projectDocument.id, {
       onDelete: 'set null',
     }),
+    // An `artifact` keeps HTML and JavaScript in `content`, and the web runs it in a sandboxed frame.
+    kind: text('kind').$type<'page' | 'artifact'>().notNull().default('page'),
     title: text('title').notNull().default(''),
     content: text('content').notNull().default(''),
     contentJson: jsonb('content_json').$type<Record<string, unknown>>(),
@@ -3025,6 +3027,7 @@ export const projectDocument = pgTable(
     index('project_document_owner_idx').on(t.ownerUserId),
     index('project_document_project_archive_idx').on(t.projectId, t.archivedAt),
     check('project_document_version_check', sql`${t.version} > 0`),
+    check('project_document_kind_check', sql`${t.kind} IN ('page', 'artifact')`),
     check('project_document_space_check', sql`${t.projectId} IS NULL OR ${t.teamId} IS NOT NULL`),
     check(
       'project_document_pin_position_check',
@@ -3199,6 +3202,23 @@ export const documentAsset = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('document_asset_document_idx').on(t.documentId, t.createdAt)],
+);
+
+// The saved state of an artifact page: one JSON value per key, shared by everyone who edits it.
+export const artifactState = pgTable(
+  'artifact_state',
+  {
+    documentId: integer('document_id')
+      .notNull()
+      .references(() => projectDocument.id, { onDelete: 'cascade' }),
+    key: text('key').notNull(),
+    value: jsonb('value').notNull(),
+    updatedByUserId: text('updated_by_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.documentId, t.key] })],
 );
 
 // Note boards: a freeform canvas of sticky notes. canvas is a jsonb blob owned by

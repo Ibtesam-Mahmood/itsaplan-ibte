@@ -27,9 +27,14 @@ const spaceColumns = {
   ),
 };
 
+const documentKind = t.Union([t.Literal('page'), t.Literal('artifact')], {
+  description: '`artifact`: `content` is an HTML page with scripts, shown in a sandboxed frame.',
+});
+
 const DocumentSummaryResponse = t.Object({
   id: t.Number(),
   ...spaceColumns,
+  kind: documentKind,
   parentId: t.Nullable(t.Number()),
   title: t.String(),
   icon: t.Nullable(t.String()),
@@ -143,9 +148,49 @@ const documentFields = {
 
 export const createDocumentBody = t.Object({
   ...documentFields,
+  kind: t.Optional(documentKind),
   parentId: t.Optional(t.Nullable(t.Integer({ minimum: 1 }))),
   isPrivate: t.Optional(t.Boolean()),
 });
+
+const artifactHtml = t.String({
+  maxLength: 250_000,
+  description:
+    'A whole HTML page with inline <script> and <style>. It runs in a sandboxed frame with no ' +
+    'network access: no fetch, no external scripts, styles or fonts; images only as data: or ' +
+    'blob: URLs. Saved state: `await artifactState.get(key)`, `await artifactState.set(key, ' +
+    'value)` (any JSON value, null removes the key) and `await artifactState.list()`. State is ' +
+    'shared by everyone who opens the artifact; people who cannot edit it only read it.',
+});
+
+export const createArtifactBody = t.Object({
+  title: t.String({ minLength: 1, maxLength: 255 }),
+  content: artifactHtml,
+  parentId: t.Optional(t.Nullable(t.Integer({ minimum: 1 }))),
+  isPrivate: t.Optional(t.Boolean()),
+});
+
+export const updateArtifactBody = t.Object({
+  version: t.Integer({ minimum: 1, description: 'The version you last read.' }),
+  title: t.Optional(t.String({ minLength: 1, maxLength: 255 })),
+  content: t.Optional(artifactHtml),
+});
+
+// The key is in the body, not the path: an artifact chooses it, and a key such as `..` must not
+// change the route the viewer's browser calls.
+export const artifactStateBody = t.Object({
+  key: t.String({ minLength: 1, maxLength: 200 }),
+  value: t.Any({ description: 'Any JSON value. null removes the key.' }),
+});
+
+export const ArtifactStateResponse = t.Array(
+  t.Object({
+    key: t.String(),
+    value: t.Any(),
+    updatedByUserId: t.Nullable(t.String()),
+    updatedAt: t.String(),
+  }),
+);
 
 export const updateDocumentBody = t.Object({
   version: t.Integer({ minimum: 1 }),

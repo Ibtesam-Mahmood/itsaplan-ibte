@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Plus, SlidersHorizontal, Upload } from 'lucide-react';
+import { FileCode, Plus, SlidersHorizontal, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ProjectDocumentSummary } from '@/lib/api/endpoints/documents';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -21,6 +21,7 @@ export default function DocumentsRailHeader({
   creating,
   onCreate,
   onUpload,
+  onCreateArtifact,
 }: {
   spaceKey: string;
   count: number | null;
@@ -30,6 +31,7 @@ export default function DocumentsRailHeader({
   creating: boolean;
   onCreate: () => void;
   onUpload: (file: File) => void;
+  onCreateArtifact: () => void;
 }) {
   const t = useTranslations('documents');
   const { filterCount } = useDocumentsRailView(spaceKey);
@@ -82,6 +84,13 @@ export default function DocumentsRailHeader({
                     onClick={() => uploadInput.current?.click()}
                   >
                     <Upload />
+                  </DocumentIconButton>
+                  <DocumentIconButton
+                    label={t('newArtifact')}
+                    disabled={creating}
+                    onClick={onCreateArtifact}
+                  >
+                    <FileCode />
                   </DocumentIconButton>
                   <DocumentIconButton
                     label={t('newDocument')}

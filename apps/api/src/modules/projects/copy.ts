@@ -702,6 +702,7 @@ export async function copyProject(
             projectId: proj.id,
             teamId: proj.teamId,
             workspaceId: proj.workspaceId,
+            kind: d.kind,
             title: d.title,
             content: d.content,
             contentJson: d.contentJson,

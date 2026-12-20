@@ -36,6 +36,10 @@ import {
 } from '#modules/chat-attachments/service';
 import {
   DocumentAccessCandidateListResponse,
+  ArtifactStateResponse,
+  artifactStateBody,
+  createArtifactBody,
+  updateArtifactBody,
   createDocumentBody,
   deleteDocumentQuery,
   documentAssetFromChatBody,
@@ -132,6 +136,12 @@ import {
 import { listDocumentAccessCandidates, listSpaceEditorCandidates } from './access';
 import { listDocumentThreadsForUser } from './comments';
 import { documentGuards } from './guards';
+import {
+  ARTIFACT_STATE_MAX_BYTES,
+  assertArtifactPage,
+  listArtifactState,
+  setArtifactState,
+} from './artifacts';
 import { getDocumentChanges, visitDocument } from './changes';
 import {
   documentRightsOf,
@@ -193,6 +203,7 @@ function createIn(space: DocumentSpace, userId: string, body: CreateBody) {
     fullWidth: body.fullWidth,
     isPrivate: body.isPrivate,
     parentId: body.parentId,
+    kind: body.kind,
   });
 }
 
@@ -1125,6 +1136,90 @@ export const documentRoutes = new Elysia({
           'private document takes its access; a private one that would open to other people ' +
           'this way moves only by its owner (403).',
         ...mcpTool('update_document'),
+      },
+    },
+  )
+  .post(
+    '/projects/:projectKey/artifacts',
+    async ({ project, user, body, set }) => {
+      set.status = 201;
+      return createDocument({
+        space: projectSpace(project),
+        userId: requireUser(user).id,
+        title: body.title,
+        content: body.content,
+        parentId: body.parentId,
+        isPrivate: body.isPrivate,
+        kind: 'artifact',
+      });
+    },
+    {
+      permission: ['documents', 'create'],
+      feature: 'documents',
+      body: createArtifactBody,
+      response: { 201: DocumentResponse, ...commonErrors },
+      detail: {
+        summary: 'Create an artifact',
+        description:
+          'Create an artifact: a Docs page that is an interactive HTML page with saved state. ' +
+          'It has the access, history and comments of other pages.',
+        ...mcpTool('artifact_create'),
+      },
+    },
+  )
+  .patch(
+    '/documents/:documentId/artifact',
+    async ({ docs, user, params, body }) => {
+      await assertArtifactPage(params.documentId);
+      const document = await updateDocument(
+        docs.space,
+        params.documentId,
+        requireUser(user).id,
+        body,
+      );
+      if (!document) throw new HttpError(404, 'Artifact not found');
+      return document;
+    },
+    {
+      document: 'edit',
+      params: documentParams,
+      body: updateArtifactBody,
+      response: { 200: DocumentResponse, ...commonErrors, ...errors(409) },
+      detail: {
+        summary: 'Update an artifact',
+        description:
+          "Replace an artifact's HTML or rename it. Send the last version you read. A stale " +
+          'version or a locked artifact returns 409. Its saved state stays.',
+        ...mcpTool('artifact_update'),
+      },
+    },
+  )
+  .get('/documents/:documentId/state', ({ params }) => listArtifactState(params.documentId), {
+    document: 'read',
+    params: documentParams,
+    response: { 200: ArtifactStateResponse, ...commonErrors },
+    detail: {
+      summary: "Get an artifact's saved state",
+      description:
+        'Every key the artifact saved with artifactState.set, with its JSON value, who wrote ' +
+        'it and when.',
+      ...mcpTool('artifact_state_get'),
+    },
+  })
+  .put(
+    '/documents/:documentId/state',
+    async ({ params, body, user }) => {
+      await setArtifactState(params.documentId, body.key, body.value, requireUser(user).id);
+      return noContent();
+    },
+    {
+      document: 'edit',
+      params: documentParams,
+      body: artifactStateBody,
+      response: { 204: t.Void(), ...commonErrors, ...errors(409, 413) },
+      detail: {
+        summary: 'Save a key of an artifact state',
+        description: `A null value removes the key. The keys and values of one artifact take at most ${ARTIFACT_STATE_MAX_BYTES / 1024} KB.`,
       },
     },
   )

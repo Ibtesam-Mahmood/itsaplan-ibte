@@ -35,6 +35,7 @@ function stubSave(update: Promise<ProjectDocument>): void {
 function projectDocument(version: number, content: string): ProjectDocument {
   return {
     id: 42,
+    kind: 'page',
     workspaceId: 1,
     teamId: null,
     projectId: 7,

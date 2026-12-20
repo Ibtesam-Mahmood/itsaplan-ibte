@@ -36,6 +36,7 @@ export default function DocumentEditorCanvas({
   banner,
   properties,
   subpages,
+  artifact,
   onComment,
   onEditorReady,
   onTitleChange,
@@ -63,6 +64,8 @@ export default function DocumentEditorCanvas({
   banner: ReactNode;
   properties: ReactNode;
   subpages: ReactNode;
+  // Shown in place of the text editor on an artifact page.
+  artifact?: ReactNode;
   onComment: (selection: DocumentSelection) => void;
   onEditorReady: (editor: Editor | null) => void;
   onTitleChange: (title: string) => void;
@@ -85,7 +88,7 @@ export default function DocumentEditorCanvas({
 
   // Until the session is ready the toolbar shows its placeholder, so no command reaches
   // an editor that does not take input yet.
-  const toolbar = editing && (
+  const toolbar = editing && !artifact && (
     <div
       className={cn(
         'relative z-[4] shrink-0 border-b bg-background transition-shadow',
@@ -153,22 +156,24 @@ export default function DocumentEditorCanvas({
             >
               {properties}
             </DocumentPageTitle>
-            <DocumentMarkdownEditor
-              key={`${document.id}:${editorRevision}`}
-              spaceKey={spaceKey}
-              documentId={document.id}
-              onComment={onComment}
-              defaultValue={content}
-              defaultJson={contentJson}
-              editable={editable}
-              collaborative
-              placeholder={t('contentPlaceholder')}
-              onReady={onEditorReady}
-              onChange={onContentChange}
-              onBlur={onContentBlur}
-              onUploadImage={editable ? onUploadImage : undefined}
-            />
-            {editable && editor && (
+            {artifact ?? (
+              <DocumentMarkdownEditor
+                key={`${document.id}:${editorRevision}`}
+                spaceKey={spaceKey}
+                documentId={document.id}
+                onComment={onComment}
+                defaultValue={content}
+                defaultJson={contentJson}
+                editable={editable}
+                collaborative
+                placeholder={t('contentPlaceholder')}
+                onReady={onEditorReady}
+                onChange={onContentChange}
+                onBlur={onContentBlur}
+                onUploadImage={editable ? onUploadImage : undefined}
+              />
+            )}
+            {!artifact && editable && editor && (
               <DocumentEmptyPageActions
                 editor={editor}
                 spaceKey={spaceKey}

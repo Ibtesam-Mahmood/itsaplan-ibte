@@ -20,6 +20,7 @@ import { documentChildren } from '../../utils/documentTree';
 import DocumentDeleteDialog from '../DocumentDeleteDialog';
 import DocumentDiscardDraftDialog from './DocumentDiscardDraftDialog';
 import DocumentEditorBanners from './DocumentEditorBanners';
+import DocumentArtifactView from './DocumentArtifactView';
 import DocumentEditorCanvas from './DocumentEditorCanvas';
 import DocumentEditorHeader from './DocumentEditorHeader';
 import DocumentEditorInspector from './DocumentEditorInspector';
@@ -90,6 +91,7 @@ export default function DocumentEditor({
   const currentUserId = session?.user.id ?? null;
   const ownsPage = currentUserId !== null && document.ownerUserId === currentUserId;
   const archived = document.archivedAt !== null;
+  const isArtifact = document.kind === 'artifact';
   const editable = canEdit && currentUserId !== null && !document.isLocked && !archived;
   const editorEditable = editable && !documentAction.pending;
   const managesPage = managesDocument(document, currentUserId, isProjectOwner);
@@ -103,10 +105,10 @@ export default function DocumentEditor({
     document,
     editable: editorEditable,
     userId: currentUserId,
-    collaborative: editable,
+    collaborative: editable && !isArtifact,
   });
   const { legacyDraft, title, content, contentJson, dirty, saveState, version, save } = draft;
-  const sessionShown = editable && !legacyDraft;
+  const sessionShown = editable && !legacyDraft && !isArtifact;
   const collaboration = useDocumentCollaboration({
     editor,
     spaceKey,
@@ -126,7 +128,7 @@ export default function DocumentEditor({
   );
   // A session that failed to open holds no local steps, so an action goes with the
   // page's own version instead of waiting for a session that may never open.
-  const usesSession = editable && !collaboration.openFailed;
+  const usesSession = editable && !isArtifact && !collaboration.openFailed;
   const actions = useDocumentEditorActions({
     spaceKey,
     document,
@@ -228,8 +230,8 @@ export default function DocumentEditor({
           editorRevision={draft.editorRevision}
           editor={editor}
           titleRef={titleRef}
-          editing={sessionShown}
-          editable={editorEditable && collaboration.ready}
+          editing={sessionShown || (isArtifact && editable)}
+          editable={editorEditable && (isArtifact || collaboration.ready)}
           sidePanelOpen={panels.commentsOpen || panels.inspectorOpen}
           stickyToolbar={stickyToolbar}
           banner={
@@ -270,6 +272,20 @@ export default function DocumentEditor({
                 canCreate && !archived ? () => onCreate(document.id, document.isPrivate) : undefined
               }
             />
+          }
+          artifact={
+            isArtifact ? (
+              <DocumentArtifactView
+                documentId={document.id}
+                title={title}
+                html={content}
+                editable={editorEditable}
+                // decision: a locked artifact keeps taking state writes; the lock covers its HTML.
+                canWriteState={canEdit && !archived}
+                onChange={(html) => draft.setContent(html, null)}
+                onBlur={() => void save()}
+              />
+            ) : undefined
           }
           onComment={() => {
             void collaboration.flush().then((saved) => {

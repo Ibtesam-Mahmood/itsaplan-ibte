@@ -49,6 +49,7 @@ const comment: DocumentComment = {
 
 const projectDocument: ProjectDocument = {
   id: 42,
+  kind: 'page',
   workspaceId: 1,
   teamId: null,
   projectId: 7,
